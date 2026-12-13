@@ -1,4 +1,894 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://mahedee.net/feed.xml" rel="self" type="application/atom+xml" /><link href="https://mahedee.net/" rel="alternate" type="text/html" /><updated>2026-12-13T18:26:44-05:00</updated><id>https://mahedee.net/feed.xml</id><title type="html">Think Simple</title><subtitle>Think Simple</subtitle><author><name>Mahedee Hasan</name></author><entry><title type="html">Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot</title><link href="https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/" rel="alternate" type="text/html" title="Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot" /><published>2026-04-02T00:00:00-04:00</published><updated>2026-04-02T00:00:00-04:00</updated><id>https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot</id><content type="html" xml:base="https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/"><![CDATA[<p><strong>Checkov and tfsec are security scanning tools used to identify security misconfigurations in Infrastructure as Code (IaC).</strong> They help organizations enforce security and compliance policies before infrastructure is deployed to AWS, Azure, Google Cloud, or other cloud platforms.</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://mahedee.net/feed.xml" rel="self" type="application/atom+xml" /><link href="https://mahedee.net/" rel="alternate" type="text/html" /><updated>2026-12-13T18:46:44-05:00</updated><id>https://mahedee.net/feed.xml</id><title type="html">Think Simple</title><subtitle>Think Simple</subtitle><author><name>Mahedee Hasan</name></author><entry><title type="html">GitHub Copilot Agent Skills and Prompt Files: A Practical Guide</title><link href="https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/" rel="alternate" type="text/html" title="GitHub Copilot Agent Skills and Prompt Files: A Practical Guide" /><published>2026-05-03T00:00:00-04:00</published><updated>2026-05-03T00:00:00-04:00</updated><id>https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide</id><content type="html" xml:base="https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/"><![CDATA[<p>GitHub Copilot has evolved beyond simple code completion. You can now customize it to behave like a specialized software engineer, architect, code reviewer, tester, DevOps engineer, or security expert.</p>
+
+<p>Two useful customization mechanisms are:</p>
+
+<ol>
+  <li><strong>Agent Skills</strong> – Reusable knowledge and instructions that teach Copilot how to perform a particular task.</li>
+  <li><strong>Prompt Files</strong> – Reusable prompts that tell Copilot what task to perform and how to perform it.</li>
+</ol>
+
+<p>You can use both together to create a reusable AI-assisted development workflow across multiple projects.</p>
+
+<p>Let’s understand them with a real-world example using a <strong>.NET 10 Web API project with Clean Architecture, Entity Framework Core, unit testing, and security best practices.</strong></p>
+
+<h2 id="1-understanding-agent-skills-and-prompt-files"><strong>1. Understanding Agent Skills and Prompt Files</strong></h2>
+
+<h3 id="a-what-are-github-copilot-agent-skills"><strong>A. What are GitHub Copilot Agent Skills?</strong></h3>
+
+<p>An Agent Skill is a collection of instructions, knowledge, and optional supporting resources that Copilot can use when performing a particular task.</p>
+
+<p>Think of it as training a software engineer with your organization’s development standards and best practices.</p>
+
+<p>For example, you might create these skills:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">dotnet-api-development</code> – How to develop .NET Web APIs.</li>
+  <li><code class="language-plaintext highlighter-rouge">code-review</code> – How to review code according to your standards.</li>
+  <li><code class="language-plaintext highlighter-rouge">unit-testing</code> – How to write unit tests using xUnit.</li>
+  <li><code class="language-plaintext highlighter-rouge">terraform-security</code> – How to identify Terraform security issues.</li>
+  <li><code class="language-plaintext highlighter-rouge">database-migration</code> – How to create and review EF Core migrations.</li>
+</ul>
+
+<p>When Copilot needs to perform a task, it can discover and use the relevant skill.</p>
+
+<p><strong>Where do skills live?</strong></p>
+
+<p>The standard repository structure is:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.github/
+└── skills/
+    ├── dotnet-api-development/
+    │   ├── SKILL.md
+    │   └── references/
+    │       └── coding-standards.md
+    │
+    ├── code-review/
+    │   └── SKILL.md
+    │
+    └── unit-testing/
+        └── SKILL.md
+</code></pre></div></div>
+
+<p>The important file is <code class="language-plaintext highlighter-rouge">SKILL.md</code>.</p>
+
+<p>It contains the skill’s name, description, and instructions.</p>
+
+<h3 id="b-what-are-github-copilot-prompt-files"><strong>B. What are GitHub Copilot Prompt Files?</strong></h3>
+
+<p>Prompt files are reusable Markdown files containing instructions for a specific task.</p>
+
+<p>Instead of repeatedly typing the same instructions into Copilot Chat, you save them and invoke them whenever needed.</p>
+
+<p>For example:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">/create-api</code> – Generate a new Web API endpoint.</li>
+  <li><code class="language-plaintext highlighter-rouge">/review-code</code> – Review code for quality and security.</li>
+  <li><code class="language-plaintext highlighter-rouge">/generate-tests</code> – Generate unit tests.</li>
+  <li><code class="language-plaintext highlighter-rouge">/review-terraform</code> – Review Terraform configurations.</li>
+</ul>
+
+<p><strong>Where do prompt files live?</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.github/
+└── prompts/
+    ├── create-api.prompt.md
+    ├── review-code.prompt.md
+    ├── generate-tests.prompt.md
+    └── review-terraform.prompt.md
+</code></pre></div></div>
+
+<p>A prompt file can include instructions, context, and references to files in your project.</p>
+
+<h3 id="c-agent-skills-vs-prompt-files"><strong>C. Agent Skills vs. Prompt Files</strong></h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>Agent Skills</th>
+      <th>Prompt Files</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Purpose</td>
+      <td>Teach Copilot how to perform a task</td>
+      <td>Tell Copilot what task to perform</td>
+    </tr>
+    <tr>
+      <td>Reusability</td>
+      <td>Across relevant tasks</td>
+      <td>Across repeated executions</td>
+    </tr>
+    <tr>
+      <td>Activation</td>
+      <td>Automatically discovered when relevant, or explicitly invoked</td>
+      <td>Manually invoked</td>
+    </tr>
+    <tr>
+      <td>Content</td>
+      <td>Knowledge, procedures, standards</td>
+      <td>Task-specific instructions</td>
+    </tr>
+    <tr>
+      <td>Structure</td>
+      <td>Folder containing <code class="language-plaintext highlighter-rouge">SKILL.md</code> and optional resources</td>
+      <td>Individual <code class="language-plaintext highlighter-rouge">.prompt.md</code> file</td>
+    </tr>
+    <tr>
+      <td>Example</td>
+      <td>How to review .NET code</td>
+      <td>Review this particular code</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>My recommendation:</strong> Put reusable knowledge and standards in Agent Skills. Put repeatable task instructions in Prompt Files.</p>
+
+<h2 id="2-how-agent-skills-and-prompt-files-work-together"><strong>2. How Agent Skills and Prompt Files work together</strong></h2>
+
+<p>Consider a real-world requirement:</p>
+
+<p>You are developing a banking application. Your team wants every .NET API to follow the same development standards.</p>
+
+<p>Whenever a developer asks Copilot to create an API, the following standards must be followed:</p>
+
+<ul>
+  <li>Use .NET 10 and ASP.NET Core Web API.</li>
+  <li>Follow Clean Architecture.</li>
+  <li>Use Entity Framework Core.</li>
+  <li>Implement dependency injection.</li>
+  <li>Use DTOs instead of exposing database entities.</li>
+  <li>Implement validation and centralized exception handling.</li>
+  <li>Write unit tests using xUnit and Moq.</li>
+  <li>Follow secure coding practices.</li>
+  <li>Generate appropriate API documentation.</li>
+</ul>
+
+<p>Without customization, you might have to explain these requirements every time.</p>
+
+<p>With Agent Skills and Prompt Files, the workflow becomes:</p>
+
+<p><img src="/new_articles/assets/images/agent-skills-workflow.png" alt="" /></p>
+
+<p>The important distinction:</p>
+
+<ul>
+  <li>Prompt file: What should I do?</li>
+  <li>Agent skill: How should I do it?</li>
+  <li>Copilot Agent: Executes the work using the available tools.</li>
+</ul>
+
+<p>This is not model fine-tuning. You are providing contextual instructions and resources to an AI agent.</p>
+
+<h2 id="3-create-an-agent-skill-step-by-step"><strong>3. Create an Agent Skill: Step by Step</strong></h2>
+
+<p>Let’s create a reusable skill for .NET API development.</p>
+
+<h3 id="step-1-create-the-project-structure"><strong>Step 1: Create the project structure</strong></h3>
+
+<p>Open your existing .NET project in Visual Studio Code.</p>
+
+<p>Create the following folders:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>BankingApi/
+│
+├── src/
+│   ├── BankingApi.API/
+│   ├── BankingApi.Application/
+│   ├── BankingApi.Domain/
+│   └── BankingApi.Infrastructure/
+│
+├── tests/
+│   └── BankingApi.UnitTests/
+│
+└── .github/
+    └── skills/
+        └── dotnet-api-development/
+            ├── SKILL.md
+            └── references/
+                └── coding-standards.md
+</code></pre></div></div>
+
+<h3 id="step-2-create-skillmd"><strong>Step 2: Create SKILL.md</strong></h3>
+
+<p>Create this file:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/skills/dotnet-api-development/SKILL.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: dotnet-api-development
+description: Develop and modify secure .NET 10 Web APIs using Clean Architecture, Entity Framework Core, dependency injection, validation, and xUnit testing. Use when creating, modifying, or reviewing API endpoints and application services.
+---
+
+# .NET API Development Skill
+
+## 1. Technology Stack
+
+- .NET 10
+- ASP.NET Core Web API
+- Entity Framework Core
+- SQL Server
+- xUnit
+- Moq
+- FluentValidation
+
+## 2. Architecture Rules
+
+Follow Clean Architecture.
+
+- Domain: Entities and business rules.
+- Application: Use cases, interfaces, DTOs.
+- Infrastructure: Database and external services.
+- API: Controllers, middleware, dependency injection.
+
+Dependency direction must point inward.
+
+## 3. Development Standards
+
+- Use asynchronous methods for I/O operations.
+- Use dependency injection.
+- Use DTOs for API requests and responses.
+- Never expose EF Core entities directly.
+- Use cancellation tokens where appropriate.
+- Apply input validation.
+- Use centralized exception handling.
+- Follow REST API conventions.
+
+## 4. Security Standards
+
+- Never hardcode credentials or secrets.
+- Validate all external inputs.
+- Use authorization policies for protected endpoints.
+- Avoid exposing sensitive information in logs.
+- Use parameterized database operations.
+- Follow OWASP API Security recommendations.
+
+## 5. Testing Standards
+
+- Use xUnit and Moq.
+- Test successful and unsuccessful scenarios.
+- Test validation failures.
+- Test business rules independently.
+- Maintain meaningful test coverage.
+
+## 6. Development Workflow
+
+When implementing a new API:
+
+1. Inspect the existing project structure.
+2. Identify relevant domain entities.
+3. Design request and response DTOs.
+4. Implement application logic.
+5. Implement infrastructure changes if necessary.
+6. Create API endpoints.
+7. Register dependencies.
+8. Write unit tests.
+9. Build the solution.
+10. Run relevant tests.
+11. Summarize modified files and outstanding issues.
+
+## 7. Important Rules
+
+- Reuse existing patterns and abstractions.
+- Do not introduce unnecessary dependencies.
+- Do not modify unrelated code.
+- Do not change database schemas without explaining the impact.
+- Ask for clarification when a business requirement is ambiguous.
+
+</code></pre></div></div>
+
+<h3 id="step-3-add-supporting-documentation"><strong>Step 3: Add supporting documentation</strong></h3>
+
+<p>You can keep detailed standards in separate reference files instead of making <code class="language-plaintext highlighter-rouge">SKILL.md</code> unnecessarily large.</p>
+
+<p>For example:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/skills/dotnet-api-development/references/coding-standards.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+# Banking Application Coding Standards
+
+## Naming Conventions
+
+- Classes: PascalCase
+- Methods: PascalCase
+- Interfaces: IPascalCase
+- Private fields: _camelCase
+- Constants: PascalCase
+
+## API Conventions
+
+- Use plural resource names.
+- Use appropriate HTTP methods.
+- Return correct HTTP status codes.
+- Use consistent error response formats.
+- Version public APIs when required.
+
+## Database Conventions
+
+- Use EF Core migrations.
+- Avoid unnecessary eager loading.
+- Use AsNoTracking for read-only queries.
+- Review indexes for frequently queried columns.
+
+## Banking Security
+
+- Never log account numbers in plain text.
+- Mask sensitive customer information.
+- Apply least-privilege authorization.
+- Audit sensitive financial operations.
+
+</code></pre></div></div>
+
+<p>The benefit is that you can update your coding standards independently without rewriting the entire skill.</p>
+
+<h3 id="step-4-how-does-copilot-use-the-skill"><strong>Step 4: How does Copilot use the skill?</strong></h3>
+
+<p>When you ask:</p>
+
+<blockquote>
+  <p>Create a customer API with CRUD operations.</p>
+</blockquote>
+
+<p>Copilot can recognize that the task matches the <code class="language-plaintext highlighter-rouge">dotnet-api-development</code> skill.</p>
+
+<p>It loads the skill instructions and relevant resources into its context.</p>
+
+<p>You don’t need to copy and paste the contents of <code class="language-plaintext highlighter-rouge">SKILL.md</code> into every conversation.</p>
+
+<p>You can also explicitly ask Copilot to use a particular skill.</p>
+
+<h2 id="4-create-a-prompt-file-step-by-step"><strong>4. Create a Prompt File: Step by Step</strong></h2>
+
+<p>Now let’s create a reusable prompt that uses the skill.</p>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/prompts/create-api.prompt.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: create-api
+description: Create a new REST API endpoint following our .NET development standards.
+argument-hint: Describe the API resource and its business requirements.
+---
+
+# Create a New REST API
+
+Implement the following API requirement:
+
+${input:requirement:Describe the API requirement}
+
+Follow the dotnet-api-development skill.
+
+## Requirements
+
+1. Inspect the existing solution before writing code.
+2. Follow the existing Clean Architecture structure.
+3. Create or reuse domain entities.
+4. Create request and response DTOs.
+5. Implement the application service.
+6. Implement the required repository functionality.
+7. Create REST API endpoints.
+8. Register required dependencies.
+9. Implement validation and error handling.
+10. Generate xUnit unit tests.
+
+## Expected Deliverables
+
+- List all newly created files.
+- List all modified files.
+- Explain the implementation.
+- Explain API endpoints and HTTP status codes.
+- Run dotnet build.
+- Run relevant unit tests.
+- Report any build or test failures.
+
+Do not modify unrelated code.
+Do not assume missing business requirements.
+Ask questions when necessary.
+
+</code></pre></div></div>
+
+<p>Notice this line:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>${input:requirement:Describe the API requirement}
+</code></pre></div></div>
+
+<p>It allows you to provide different requirements each time you execute the prompt.</p>
+
+<p>For example:</p>
+
+<ul>
+  <li>Create a customer API.</li>
+  <li>Create a transaction API.</li>
+  <li>Create an account API.</li>
+  <li>Create a fraud investigation API.</li>
+</ul>
+
+<p>You maintain one prompt file instead of creating a separate prompt for every API.</p>
+
+<h2 id="5-configure-github-copilot-in-visual-studio-code"><strong>5. Configure GitHub Copilot in Visual Studio Code</strong></h2>
+
+<p>Once you have created the files, configure your development environment.</p>
+
+<h3 id="step-1-install-the-required-extensions"><strong>Step 1: Install the required extensions</strong></h3>
+
+<p>In Visual Studio Code, install:</p>
+
+<ul>
+  <li>GitHub Copilot</li>
+  <li>GitHub Copilot Chat</li>
+</ul>
+
+<p>Sign in with your GitHub account and open your project repository.</p>
+
+<h3 id="step-2-enable-prompt-files"><strong>Step 2: Enable Prompt Files</strong></h3>
+
+<p>Open the Command Palette:</p>
+
+<p><code class="language-plaintext highlighter-rouge">Ctrl + Shift + P</code></p>
+
+<p>Select:</p>
+
+<p><code class="language-plaintext highlighter-rouge">Preferences: Open Workspace Settings (JSON)</code></p>
+
+<p>Add the following configuration:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+{
+  "chat.promptFiles": true
+}
+
+</code></pre></div></div>
+
+<p>This enables workspace prompt files in <code class="language-plaintext highlighter-rouge">.github/prompts/</code> in the VS Code configuration documented by GitHub. Check the current IDE documentation if your VS Code version uses a different configuration. </p>
+
+<h3 id="step-3-verify-your-customization-files"><strong>Step 3: Verify your customization files</strong></h3>
+
+<p>Your repository should now look like this:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>BankingApi/
+│
+├── .github/
+│   ├── copilot-instructions.md
+│   │
+│   ├── prompts/
+│   │   └── create-api.prompt.md
+│   │
+│   └── skills/
+│       └── dotnet-api-development/
+│           ├── SKILL.md
+│           └── references/
+│               └── coding-standards.md
+│
+├── src/
+└── tests/
+</code></pre></div></div>
+
+<p>One additional recommendation: create <code class="language-plaintext highlighter-rouge">.github/copilot-instructions.md</code> for short, always-applicable project rules.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+# Project Instructions
+
+- This project uses .NET 10.
+- Follow Clean Architecture.
+- Use SQL Server and Entity Framework Core.
+- Follow the conventions documented in the project.
+- Do not introduce unnecessary dependencies.
+- Run dotnet build after code changes.
+- Run relevant unit tests before completing a task.
+- Never commit credentials or sensitive information.
+
+</code></pre></div></div>
+
+<p>This introduces three useful levels of customization:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>File</th>
+      <th>Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">copilot-instructions.md</code></td>
+      <td>General project rules</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SKILL.md</code></td>
+      <td>Specialized development knowledge</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.prompt.md</code></td>
+      <td>Reusable development task</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="step-4-execute-your-prompt"><strong>Step 4: Execute your prompt</strong></h3>
+
+<p>Open GitHub Copilot Chat and switch to Agent mode.</p>
+
+<p>You can invoke your prompt using the prompt picker or by typing:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/create-api
+</code></pre></div></div>
+
+<p>Provide the requirement:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create a customer API with the following fields:
+
+- CustomerId
+- FirstName
+- LastName
+- Email
+- PhoneNumber
+- CreatedDate
+
+Implement CRUD operations.
+Use SQL Server and Entity Framework Core.
+Follow our Clean Architecture standards.
+</code></pre></div></div>
+
+<p>Copilot will use the prompt and, when relevant, discover the skill.</p>
+
+<p>Review the proposed changes, allow the required tool operations, and inspect the build and test results.</p>
+
+<h2 id="6-how-to-install-existing-agent-skills"><strong>6. How to Install Existing Agent Skills</strong></h2>
+
+<p>You don’t always need to create skills from scratch. You can reuse skills developed by other engineers.</p>
+
+<p>For example, GitHub maintains a community collection:</p>
+
+<p><strong>GitHub Awesome Copilot</strong></p>
+
+<p>Community collection of Copilot instructions, agents, skills and prompts.</p>
+
+<p><a href="https://github.com/github/awesome-copilot">Explore the repository</a></p>
+
+<h3 id="option-a-install-using-github-cli"><strong>Option A: Install using GitHub CLI</strong></h3>
+
+<p>GitHub CLI now provides a skill management command called <code class="language-plaintext highlighter-rouge">gh skill</code>.</p>
+
+<p>First, update GitHub CLI to version 2.90.0 or later, then search:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh skill search dotnet
+</code></pre></div></div>
+
+<p>Preview a skill before installing it:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh skill preview OWNER/REPOSITORY SKILL
+</code></pre></div></div>
+
+<p>Install a skill for your current project:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh skill install OWNER/REPOSITORY SKILL
+</code></pre></div></div>
+
+<p>For example, the general form is:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh skill install github/awesome-copilot SKILL_NAME
+</code></pre></div></div>
+
+<p>Replace <code class="language-plaintext highlighter-rouge">SKILL_NAME</code> with an actual skill found in the repository.</p>
+
+<h3 id="option-b-install-manually"><strong>Option B: Install manually</strong></h3>
+
+<ol>
+  <li>Open the GitHub repository containing the skill.</li>
+  <li>Inspect its <code class="language-plaintext highlighter-rouge">SKILL.md</code> and supporting resources.</li>
+  <li>Download or clone the skill folder.</li>
+  <li>Copy it into your project’s <code class="language-plaintext highlighter-rouge">.github/skills/</code> directory.</li>
+  <li>Review and test it with Copilot.</li>
+</ol>
+
+<p>Security recommendation</p>
+
+<p>Never install an unknown skill without inspecting it. Skills can contain scripts and instructions, including potentially malicious instructions. Treat third-party skills like third-party code. </p>
+
+<h3 id="step-5-update-installed-skills"><strong>Step 5: Update installed skills</strong></h3>
+
+<p>If you install skills using GitHub CLI, you can manage their versions.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Check for updates
+gh skill update
+
+# Update a specific skill
+gh skill update SKILL_NAME
+
+# Update all installed skills
+gh skill update --all
+</code></pre></div></div>
+
+<p>GitHub CLI also supports publishing and validating skills using <code class="language-plaintext highlighter-rouge">gh skill publish</code>. These commands are documented as public preview and may change. </p>
+
+<h2 id="7-project-level-vs-personal-level-skills"><strong>7. Project-Level vs. Personal-Level Skills</strong></h2>
+
+<p>This is particularly important when working with multiple projects.</p>
+
+<p>Suppose you work on three different projects:</p>
+
+<ul>
+  <li>Banking application using .NET.</li>
+  <li>Microservices application using Java and Spring Boot.</li>
+  <li>Infrastructure project using Terraform and Azure.</li>
+</ul>
+
+<p>You don’t want to recreate the same general-purpose skills for each repository.</p>
+
+<p>GitHub supports two useful scopes.</p>
+
+<p><strong>A. Project-level skills</strong></p>
+
+<p>Recommended for team standards</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>BankingApi/
+└── .github/
+    └── skills/
+        └── dotnet-api-development/
+            └── SKILL.md
+</code></pre></div></div>
+
+<ul>
+  <li>Available to the relevant project.</li>
+  <li>Can be committed to Git.</li>
+  <li>Other developers can reuse the same standards.</li>
+  <li>Changes can be reviewed through pull requests.</li>
+</ul>
+
+<p><strong>B. Personal-level skills</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>~/.copilot/
+└── skills/
+    ├── code-review/
+    │   └── SKILL.md
+    ├── documentation/
+    │   └── SKILL.md
+    └── security-review/
+        └── SKILL.md
+</code></pre></div></div>
+
+<ul>
+  <li>Reusable across multiple projects.</li>
+  <li>Maintained independently of project repositories.</li>
+  <li>Useful for your personal development workflow.</li>
+</ul>
+
+<p>For example:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Skill</th>
+      <th>Scope</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>.NET API development</td>
+      <td>Project</td>
+    </tr>
+    <tr>
+      <td>Banking security standards</td>
+      <td>Project</td>
+    </tr>
+    <tr>
+      <td>Terraform security</td>
+      <td>Project or personal</td>
+    </tr>
+    <tr>
+      <td>General code review</td>
+      <td>Personal</td>
+    </tr>
+    <tr>
+      <td>Technical documentation</td>
+      <td>Personal</td>
+    </tr>
+    <tr>
+      <td>Git commit message generation</td>
+      <td>Personal</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>GitHub documents both project-level and personal-level skill locations. Availability can vary by Copilot client, so verify the support matrix for your development environment. </p>
+
+<h2 id="8-how-to-maintain-skills-and-prompt-files"><strong>8. How to Maintain Skills and Prompt Files</strong></h2>
+
+<p>Creating these files is easy. Maintaining them properly is what makes them valuable in an enterprise development environment.</p>
+
+<p>I recommend the following practices.</p>
+
+<h3 id="1-keep-responsibilities-separate"><strong>1. Keep responsibilities separate</strong></h3>
+
+<p>Avoid putting everything into a single large <code class="language-plaintext highlighter-rouge">SKILL.md</code>.</p>
+
+<p>Instead:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.github/
+├── copilot-instructions.md
+├── prompts/
+│   ├── create-api.prompt.md
+│   ├── review-code.prompt.md
+│   └── generate-tests.prompt.md
+│
+└── skills/
+    ├── dotnet-api-development/
+    │   ├── SKILL.md
+    │   └── references/
+    │       ├── coding-standards.md
+    │       └── security-standards.md
+    │
+    └── terraform-security/
+        └── SKILL.md
+</code></pre></div></div>
+
+<h3 id="2-use-git-for-version-control"><strong>2. Use Git for version control</strong></h3>
+
+<p>Commit these files into your repository.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add .github/
+git commit -m "Add GitHub Copilot skills and prompts"
+git push
+</code></pre></div></div>
+
+<p>Now every developer can access the same customization files.</p>
+
+<h3 id="3-review-changes-through-pull-requests"><strong>3. Review changes through pull requests</strong></h3>
+
+<p>When someone changes a development standard, review the skill or prompt just as you would review source code.</p>
+
+<h3 id="4-avoid-duplication"><strong>4. Avoid duplication</strong></h3>
+
+<p>For example, don’t repeat the same security rules in five different prompt files.</p>
+
+<p>Keep the common security knowledge in one skill and reference it from relevant prompts.</p>
+
+<h3 id="5-test-your-skills"><strong>5. Test your skills</strong></h3>
+
+<p>Create a small test scenario for every important skill.</p>
+
+<p>For example:</p>
+
+<ul>
+  <li>Ask Copilot to create a .NET API.</li>
+  <li>Verify that it follows the required architecture.</li>
+  <li>Check whether it generates appropriate unit tests.</li>
+  <li>Check whether it avoids exposing sensitive information.</li>
+  <li>Verify the build and test results.</li>
+</ul>
+
+<p>Remember that instructions guide Copilot; they do not guarantee compliance. Use automated tests, code analysis, and CI/CD policies to enforce critical requirements.</p>
+
+<h2 id="9-when-should-you-use-custom-instructions-skills-prompts-and-custom-agents"><strong>9. When should you use Custom Instructions, Skills, Prompts, and Custom Agents?</strong></h2>
+
+<p>There is another GitHub Copilot feature worth understanding: <strong>Custom Agents</strong>.</p>
+
+<p>These four features solve different problems.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>What it does</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Custom Instructions</td>
+      <td>Defines general rules</td>
+      <td>Always use .NET 10</td>
+    </tr>
+    <tr>
+      <td>Agent Skills</td>
+      <td>Provides specialized knowledge</td>
+      <td>How to implement secure APIs</td>
+    </tr>
+    <tr>
+      <td>Prompt Files</td>
+      <td>Defines repeatable tasks</td>
+      <td>Generate a customer API</td>
+    </tr>
+    <tr>
+      <td>Custom Agents</td>
+      <td>Defines a specialized AI role with its own instructions and tools</td>
+      <td>Act as a Security Reviewer</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For example, you could create a dedicated Security Reviewer Agent that has read-only tools and uses your security-review skill.</p>
+
+<p>This is useful when you need different specialized AI roles working on the same project.</p>
+
+<p>GitHub provides a detailed comparison of these customization mechanisms. </p>
+
+<h2 id="10-my-recommended-reusable-architecture"><strong>10. My Recommended Reusable Architecture</strong></h2>
+
+<p>For a team developing multiple enterprise applications, I would recommend this structure:</p>
+
+<h2 id="copilot-customization-library"><strong>Copilot Customization Library</strong></h2>
+
+<p>A shared GitHub repository for reusable AI development standards</p>
+
+<p><strong>copilot-customizations/</strong></p>
+
+<p>Central repository</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.github/
+├── skills/
+│   ├── dotnet-development/
+│   ├── java-development/
+│   ├── terraform-security/
+│   ├── code-review/
+│   └── unit-testing/
+│
+├── prompts/
+│   ├── create-api.prompt.md
+│   ├── review-code.prompt.md
+│   ├── generate-tests.prompt.md
+│   └── review-terraform.prompt.md
+│
+└── agents/
+    ├── architect.agent.md
+    ├── developer.agent.md
+    └── security-reviewer.agent.md
+</code></pre></div></div>
+
+<p><strong>Reuse in different projects</strong></p>
+
+<p><strong>Banking</strong></p>
+
+<p>.NET / Java</p>
+
+<p><strong>Cloud</strong></p>
+
+<p>Azure / AWS</p>
+
+<p><strong>Microservices</strong></p>
+
+<p>Docker / K8s</p>
+
+<p>My suggested maintenance strategy:</p>
+
+<ol>
+  <li>Maintain common skills in a central repository.</li>
+  <li>Version and review changes using Git.</li>
+  <li>Install or distribute approved skills to development projects.</li>
+  <li>Keep project-specific instructions inside individual repositories.</li>
+  <li>Test important skills and prompts before distributing updates.</li>
+  <li>Periodically review outdated framework versions, dependencies, and security requirements.</li>
+</ol>
+
+<p>One important distinction: GitHub’s <code class="language-plaintext highlighter-rouge">gh skill</code> CLI manages skills, not prompt files. Prompt files should be maintained and distributed through your repository or another file-sharing mechanism.</p>
+
+<h2 id="11-final-recommendation"><strong>11. Final Recommendation</strong></h2>
+
+<p>If I were introducing GitHub Copilot customization into an enterprise development team, I would start with just five reusable assets:</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">dotnet-api-development</code> – Development standards.</li>
+  <li><code class="language-plaintext highlighter-rouge">code-review</code> – Code quality and review standards.</li>
+  <li><code class="language-plaintext highlighter-rouge">unit-testing</code> – Unit testing procedures.</li>
+  <li><code class="language-plaintext highlighter-rouge">terraform-security</code> – Infrastructure security standards.</li>
+  <li><code class="language-plaintext highlighter-rouge">create-api.prompt.md</code> – A repeatable API generation workflow.</li>
+</ol>
+
+<p>Start small, validate the results, and expand the library as the team identifies recurring development tasks.</p>
+
+<p><strong>The ultimate goal is to move from asking Copilot to write code to establishing a reusable AI-powered software engineering workflow.</strong></p>
+
+<p>That is where Agent Skills, Prompt Files, and Custom Agents become particularly valuable.</p>
+
+<p><a href="https://github.com/mahedee/code-sample02/tree/main/github-copilot-customization-example">Source code</a></p>]]></content><author><name>Mahedee Hasan</name></author><category term="AI" /><category term="Developer Tools" /><category term="GitHub Copilot" /><category term="github-copilot" /><category term="agent-skills" /><category term="prompt-files" /><category term="visual-studio-code" /><category term="ai-development" /><category term="dotnet" /><category term="csharp" /><category term="clean-architecture" /><category term="developer-productivity" /><summary type="html"><![CDATA[Build reusable GitHub Copilot workflows with Agent Skills and Prompt Files. Follow a practical .NET 10 example covering skill structure, supporting documentation, VS Code setup, project instructions and maintenance.]]></summary></entry><entry><title type="html">Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot</title><link href="https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/" rel="alternate" type="text/html" title="Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot" /><published>2026-04-02T00:00:00-04:00</published><updated>2026-04-02T00:00:00-04:00</updated><id>https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot</id><content type="html" xml:base="https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/"><![CDATA[<p><strong>Checkov and tfsec are security scanning tools used to identify security misconfigurations in Infrastructure as Code (IaC).</strong> They help organizations enforce security and compliance policies before infrastructure is deployed to AWS, Azure, Google Cloud, or other cloud platforms.</p>
 
 <p>By combining <strong>GitHub Copilot, Checkov, Terraform, and GitHub Actions</strong>, developers can build an automated Policy as Code (PaC) implementation.</p>
 
@@ -8277,328 +9167,4 @@ curl http://localhost:5262/api/Product/888
 <p><strong>Conclusion</strong>
 Implementing metrics and dashboards for your .NET Core APIs using Prometheus and Grafana significantly enhances your application’s observability. By following the steps outlined in this guide, you can effectively monitor your API’s performance, track key metrics, and visualize data through customizable dashboards. This setup not only helps in identifying performance bottlenecks but also aids in proactive issue resolution, ensuring a robust and reliable application.</p>
 
-<p><strong><a href="https://github.com/mahedee/code-sample02/tree/master/grafana-dotnet-core">Source code</a></strong></p>]]></content><author><name>Mahedee Hasan</name></author><category term=".NET Core" /><category term="ASP.NET Core" /><category term="DevOps" /><category term="Monitoring" /><category term="dotnet" /><category term="aspnetcore" /><category term="webapi" /><category term="prometheus" /><category term="grafana" /><category term="monitoring" /><category term="metrics" /><category term="observability" /><category term="devops" /><category term="configuration" /><summary type="html"><![CDATA[Step-by-step tutorial to implement metrics and dashboards for .NET Core APIs using Prometheus and Grafana for effective monitoring.]]></summary></entry><entry><title type="html">Open-Close Principle in C# with Real-World Examples</title><link href="https://mahedee.net/open-close-principle/" rel="alternate" type="text/html" title="Open-Close Principle in C# with Real-World Examples" /><published>2025-12-05T00:00:00-05:00</published><updated>2025-12-05T00:00:00-05:00</updated><id>https://mahedee.net/open-close-principle</id><content type="html" xml:base="https://mahedee.net/open-close-principle/"><![CDATA[<p>Open Close Principle is an Object Oriented Design principle. It is first introduced by Betrand Meyer in 1988. He says “Software entities (Class, module, function etc.) should be open for extension, but closed for modification”. An entity is “Open for extension” means that its behavior can be extended to accommodate new demand. The entity is “closed for modification” means that the existing source code of the module is not changed or minimum change when making enhancement. It is clear that if a system cannot accommodate change easily, its life cycle will end fast.</p>
-
-<p>Sometimes code changes introduce heavy risk. At the time of changing, you must ensure that changes will not break the system. Sometimes it takes huge regression testing. This risk can be minimized if no changes are made to existing code.</p>
-
-<p>So, our intention should be writing code in such a way that new functionality should be added with minimum changes or not changes in the existing code.  It should be done in a way to allow the adding of new functionality as new classes, keeping as much as possible existing code unchanged. The major advantages of “open close principle” is that it undergo changes and its value will be tremendous. It required almost no regression testing.</p>
-
-<p>Let’s introduce open close principle with an example. Suppose, in our application, we need a “Area calculator” which calculate area of rectangle. However, in this occasion we just create a class AreaCalculator then there will be a method RectangleArea in this class which just calculates area of rectangle. It works fine. In the middle of the application development, we need to calculate area of Triangle and Circle. In this occasion, what should we do? We just add another two method TriangleArea and CircleArea and can do the job. But several problems will arise here – for each new shape you have to add new unit of code. Developer must have to know the logic to calculate area of new shape. Adding a new shape might effect in existing functionalities. So, it will take huge cost of regression testing. This is actually violate, open close principle.</p>
-
-<p>We implement the same problem abide by open close principle by the following way. Here Rectangle, Triangle and Circle class inherit the Shape class and implement CalculateArea Method. In this way, if you need to calculate area of x shape just add a class of x and then implement shape and calculate area of x without modifying exiting code.</p>
-
-<h2 id="implementation-the-right-way">Implementation: The Right Way</h2>
-
-<h3 id="class-diagram">Class diagram:</h3>
-
-<p><img src="/assets/images/posts/2025/open-close-principle-class-diagram.png" alt="" /></p>
-
-<h3 id="benefits-of-this-design">Benefits of This Design:</h3>
-<ul>
-  <li>✅ <strong>Extensible</strong>: New shapes can be added without modifying existing code</li>
-  <li>✅ <strong>Maintainable</strong>: Each shape encapsulates its own area calculation logic</li>
-  <li>✅ <strong>Testable</strong>: Each shape can be tested independently</li>
-  <li>✅ <strong>Follows SRP</strong>: Each class has a single responsibility</li>
-</ul>
-
-<h3 id="step-by-step-implementation">Step-by-Step Implementation</h3>
-
-<h4 id="step-1-create-the-abstract-shape-base-class">Step 1: Create the Abstract Shape Base Class</h4>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
-
-<span class="k">namespace</span> <span class="nn">OCP</span>
-<span class="p">{</span>
-    <span class="c1">/// &lt;summary&gt;</span>
-    <span class="c1">/// Abstract base class for all geometric shapes</span>
-    <span class="c1">/// Defines the contract that all shapes must follow</span>
-    <span class="c1">/// &lt;/summary&gt;</span>
-    <span class="k">public</span> <span class="k">abstract</span> <span class="k">class</span> <span class="nc">Shape</span>
-    <span class="p">{</span>
-        <span class="c1">/// &lt;summary&gt;</span>
-        <span class="c1">/// Calculate the area of the shape</span>
-        <span class="c1">/// &lt;/summary&gt;</span>
-        <span class="c1">/// &lt;returns&gt;The area as a double value&lt;/returns&gt;</span>
-        <span class="k">public</span> <span class="k">abstract</span> <span class="kt">double</span> <span class="nf">CalculateArea</span><span class="p">();</span>
-        
-        <span class="c1">/// &lt;summary&gt;</span>
-        <span class="c1">/// Get the name of the shape (optional: for display purposes)</span>
-        <span class="c1">/// &lt;/summary&gt;</span>
-        <span class="k">public</span> <span class="k">virtual</span> <span class="kt">string</span> <span class="nf">GetShapeName</span><span class="p">()</span> <span class="p">=&gt;</span> <span class="k">this</span><span class="p">.</span><span class="nf">GetType</span><span class="p">().</span><span class="n">Name</span><span class="p">;</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div></div>
-
-<h4 id="step-2-implement-rectangle-class">Step 2: Implement Rectangle Class</h4>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
-
-<span class="k">namespace</span> <span class="nn">OCP</span>
-<span class="p">{</span>
-    <span class="c1">/// &lt;summary&gt;</span>
-    <span class="c1">/// Represents a rectangle shape</span>
-    <span class="c1">/// &lt;/summary&gt;</span>
-    <span class="k">public</span> <span class="k">class</span> <span class="nc">Rectangle</span> <span class="p">:</span> <span class="n">Shape</span>
-    <span class="p">{</span>
-        <span class="k">public</span> <span class="kt">double</span> <span class="n">Height</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">private</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-        <span class="k">public</span> <span class="kt">double</span> <span class="n">Width</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">private</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-        
-        <span class="k">public</span> <span class="nf">Rectangle</span><span class="p">(</span><span class="kt">double</span> <span class="n">height</span><span class="p">,</span> <span class="kt">double</span> <span class="n">width</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="k">if</span> <span class="p">(</span><span class="n">height</span> <span class="p">&lt;=</span> <span class="m">0</span> <span class="p">||</span> <span class="n">width</span> <span class="p">&lt;=</span> <span class="m">0</span><span class="p">)</span>
-                <span class="k">throw</span> <span class="k">new</span> <span class="nf">ArgumentException</span><span class="p">(</span><span class="s">"Height and width must be positive values."</span><span class="p">);</span>
-                
-            <span class="n">Height</span> <span class="p">=</span> <span class="n">height</span><span class="p">;</span>
-            <span class="n">Width</span> <span class="p">=</span> <span class="n">width</span><span class="p">;</span>
-        <span class="p">}</span>
-        
-        <span class="k">public</span> <span class="k">override</span> <span class="kt">double</span> <span class="nf">CalculateArea</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="k">return</span> <span class="n">Height</span> <span class="p">*</span> <span class="n">Width</span><span class="p">;</span>
-        <span class="p">}</span>
-        
-        <span class="k">public</span> <span class="k">override</span> <span class="kt">string</span> <span class="nf">ToString</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="k">return</span> <span class="s">$"Rectangle(Width: </span><span class="p">{</span><span class="n">Width</span><span class="p">}</span><span class="s">, Height: </span><span class="p">{</span><span class="n">Height</span><span class="p">}</span><span class="s">)"</span><span class="p">;</span>
-        <span class="p">}</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div></div>
-
-<h4 id="step-3-implement-triangle-class">Step 3: Implement Triangle Class</h4>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
-
-<span class="k">namespace</span> <span class="nn">OCP</span>
-<span class="p">{</span>
-    <span class="c1">/// &lt;summary&gt;</span>
-    <span class="c1">/// Represents a triangle shape</span>
-    <span class="c1">/// &lt;/summary&gt;</span>
-    <span class="k">public</span> <span class="k">class</span> <span class="nc">Triangle</span> <span class="p">:</span> <span class="n">Shape</span>
-    <span class="p">{</span>
-        <span class="k">public</span> <span class="kt">double</span> <span class="n">Base</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">private</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-        <span class="k">public</span> <span class="kt">double</span> <span class="n">Height</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">private</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-        
-        <span class="k">public</span> <span class="nf">Triangle</span><span class="p">(</span><span class="kt">double</span> <span class="n">baseLength</span><span class="p">,</span> <span class="kt">double</span> <span class="n">height</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="k">if</span> <span class="p">(</span><span class="n">baseLength</span> <span class="p">&lt;=</span> <span class="m">0</span> <span class="p">||</span> <span class="n">height</span> <span class="p">&lt;=</span> <span class="m">0</span><span class="p">)</span>
-                <span class="k">throw</span> <span class="k">new</span> <span class="nf">ArgumentException</span><span class="p">(</span><span class="s">"Base and height must be positive values."</span><span class="p">);</span>
-                
-            <span class="n">Base</span> <span class="p">=</span> <span class="n">baseLength</span><span class="p">;</span>
-            <span class="n">Height</span> <span class="p">=</span> <span class="n">height</span><span class="p">;</span>
-        <span class="p">}</span>
-        
-        <span class="k">public</span> <span class="k">override</span> <span class="kt">double</span> <span class="nf">CalculateArea</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="k">return</span> <span class="m">0.5</span> <span class="p">*</span> <span class="n">Base</span> <span class="p">*</span> <span class="n">Height</span><span class="p">;</span>
-        <span class="p">}</span>
-        
-        <span class="k">public</span> <span class="k">override</span> <span class="kt">string</span> <span class="nf">ToString</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="k">return</span> <span class="s">$"Triangle(Base: </span><span class="p">{</span><span class="n">Base</span><span class="p">}</span><span class="s">, Height: </span><span class="p">{</span><span class="n">Height</span><span class="p">}</span><span class="s">)"</span><span class="p">;</span>
-        <span class="p">}</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div></div>
-
-<h4 id="step-4-implement-circle-class">Step 4: Implement Circle Class</h4>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
-
-<span class="k">namespace</span> <span class="nn">OCP</span>
-<span class="p">{</span>
-    <span class="c1">/// &lt;summary&gt;</span>
-    <span class="c1">/// Represents a circle shape</span>
-    <span class="c1">/// &lt;/summary&gt;</span>
-    <span class="k">public</span> <span class="k">class</span> <span class="nc">Circle</span> <span class="p">:</span> <span class="n">Shape</span>
-    <span class="p">{</span>
-        <span class="k">public</span> <span class="kt">double</span> <span class="n">Radius</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">private</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-        
-        <span class="k">public</span> <span class="nf">Circle</span><span class="p">(</span><span class="kt">double</span> <span class="n">radius</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="k">if</span> <span class="p">(</span><span class="n">radius</span> <span class="p">&lt;=</span> <span class="m">0</span><span class="p">)</span>
-                <span class="k">throw</span> <span class="k">new</span> <span class="nf">ArgumentException</span><span class="p">(</span><span class="s">"Radius must be a positive value."</span><span class="p">);</span>
-                
-            <span class="n">Radius</span> <span class="p">=</span> <span class="n">radius</span><span class="p">;</span>
-        <span class="p">}</span>
-        
-        <span class="k">public</span> <span class="k">override</span> <span class="kt">double</span> <span class="nf">CalculateArea</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="k">return</span> <span class="n">Math</span><span class="p">.</span><span class="n">PI</span> <span class="p">*</span> <span class="n">Radius</span> <span class="p">*</span> <span class="n">Radius</span><span class="p">;</span>
-        <span class="p">}</span>
-        
-        <span class="k">public</span> <span class="k">override</span> <span class="kt">string</span> <span class="nf">ToString</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="k">return</span> <span class="s">$"Circle(Radius: </span><span class="p">{</span><span class="n">Radius</span><span class="p">}</span><span class="s">)"</span><span class="p">;</span>
-        <span class="p">}</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div></div>
-
-<h2 id="demonstrating-extensibility">Demonstrating Extensibility</h2>
-
-<h3 id="adding-a-new-shape-without-modifying-existing-code">Adding a New Shape Without Modifying Existing Code</h3>
-
-<p>Let’s add a Pentagon to demonstrate how easy it is to extend our system:</p>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
-
-<span class="k">namespace</span> <span class="nn">OCP</span>
-<span class="p">{</span>
-    <span class="c1">/// &lt;summary&gt;</span>
-    <span class="c1">/// Represents a regular pentagon shape</span>
-    <span class="c1">/// &lt;/summary&gt;</span>
-    <span class="k">public</span> <span class="k">class</span> <span class="nc">Pentagon</span> <span class="p">:</span> <span class="n">Shape</span>
-    <span class="p">{</span>
-        <span class="k">public</span> <span class="kt">double</span> <span class="n">SideLength</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">private</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-        
-        <span class="k">public</span> <span class="nf">Pentagon</span><span class="p">(</span><span class="kt">double</span> <span class="n">sideLength</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="k">if</span> <span class="p">(</span><span class="n">sideLength</span> <span class="p">&lt;=</span> <span class="m">0</span><span class="p">)</span>
-                <span class="k">throw</span> <span class="k">new</span> <span class="nf">ArgumentException</span><span class="p">(</span><span class="s">"Side length must be a positive value."</span><span class="p">);</span>
-                
-            <span class="n">SideLength</span> <span class="p">=</span> <span class="n">sideLength</span><span class="p">;</span>
-        <span class="p">}</span>
-        
-        <span class="k">public</span> <span class="k">override</span> <span class="kt">double</span> <span class="nf">CalculateArea</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="c1">// Formula for regular pentagon: (1/4) * √(25 + 10√5) * s²</span>
-            <span class="kt">double</span> <span class="n">coefficient</span> <span class="p">=</span> <span class="m">0.25</span> <span class="p">*</span> <span class="n">Math</span><span class="p">.</span><span class="nf">Sqrt</span><span class="p">(</span><span class="m">25</span> <span class="p">+</span> <span class="m">10</span> <span class="p">*</span> <span class="n">Math</span><span class="p">.</span><span class="nf">Sqrt</span><span class="p">(</span><span class="m">5</span><span class="p">));</span>
-            <span class="k">return</span> <span class="n">coefficient</span> <span class="p">*</span> <span class="n">SideLength</span> <span class="p">*</span> <span class="n">SideLength</span><span class="p">;</span>
-        <span class="p">}</span>
-        
-        <span class="k">public</span> <span class="k">override</span> <span class="kt">string</span> <span class="nf">ToString</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="k">return</span> <span class="s">$"Pentagon(SideLength: </span><span class="p">{</span><span class="n">SideLength</span><span class="p">}</span><span class="s">)"</span><span class="p">;</span>
-        <span class="p">}</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div></div>
-
-<h4 id="step-5-using-the-shapes-client-code">Step 5: Using the Shapes (Client Code)</h4>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
-
-<span class="k">namespace</span> <span class="nn">OCP</span>
-<span class="p">{</span>
-    <span class="k">public</span> <span class="k">class</span> <span class="nc">Program</span>
-    <span class="p">{</span>
-        <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> <span class="nf">Main</span><span class="p">(</span><span class="kt">string</span><span class="p">[]</span> <span class="n">args</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="n">Console</span><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span><span class="s">"=== Area Calculator using Open-Close Principle ==="</span><span class="p">);</span>
-            <span class="n">Console</span><span class="p">.</span><span class="nf">WriteLine</span><span class="p">();</span>
-            
-            <span class="c1">// Create a list of different shapes</span>
-            <span class="n">List</span><span class="p">&lt;</span><span class="n">Shape</span><span class="p">&gt;</span> <span class="n">shapes</span> <span class="p">=</span> <span class="k">new</span> <span class="n">List</span><span class="p">&lt;</span><span class="n">Shape</span><span class="p">&gt;</span>
-            <span class="p">{</span>
-                <span class="k">new</span> <span class="nf">Rectangle</span><span class="p">(</span><span class="m">20</span><span class="p">,</span> <span class="m">30</span><span class="p">),</span>
-                <span class="k">new</span> <span class="nf">Triangle</span><span class="p">(</span><span class="m">15</span><span class="p">,</span> <span class="m">25</span><span class="p">),</span>
-                <span class="k">new</span> <span class="nf">Circle</span><span class="p">(</span><span class="m">7</span><span class="p">),</span>
-                <span class="k">new</span> <span class="nf">Pentagon</span><span class="p">(</span><span class="m">10</span><span class="p">)</span> <span class="c1">// New shape added without modifying existing code!</span>
-            <span class="p">};</span>
-            
-            <span class="c1">// Calculate areas using polymorphism</span>
-            <span class="k">foreach</span> <span class="p">(</span><span class="n">Shape</span> <span class="n">shape</span> <span class="k">in</span> <span class="n">shapes</span><span class="p">)</span>
-            <span class="p">{</span>
-                <span class="k">try</span>
-                <span class="p">{</span>
-                    <span class="kt">double</span> <span class="n">area</span> <span class="p">=</span> <span class="n">shape</span><span class="p">.</span><span class="nf">CalculateArea</span><span class="p">();</span>
-                    <span class="n">Console</span><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span><span class="s">$"</span><span class="p">{</span><span class="n">shape</span><span class="p">}</span><span class="s"> =&gt; Area: </span><span class="p">{</span><span class="n">area</span><span class="p">:</span><span class="n">F2</span><span class="p">}</span><span class="s">"</span><span class="p">);</span>
-                <span class="p">}</span>
-                <span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span> <span class="n">ex</span><span class="p">)</span>
-                <span class="p">{</span>
-                    <span class="n">Console</span><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span><span class="s">$"Error calculating area for </span><span class="p">{</span><span class="n">shape</span><span class="p">.</span><span class="nf">GetShapeName</span><span class="p">()}</span><span class="s">: </span><span class="p">{</span><span class="n">ex</span><span class="p">.</span><span class="n">Message</span><span class="p">}</span><span class="s">"</span><span class="p">);</span>
-                <span class="p">}</span>
-            <span class="p">}</span>
-            
-            <span class="n">Console</span><span class="p">.</span><span class="nf">WriteLine</span><span class="p">();</span>
-            <span class="n">Console</span><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span><span class="s">"Press any key to exit..."</span><span class="p">);</span>
-            <span class="n">Console</span><span class="p">.</span><span class="nf">ReadKey</span><span class="p">();</span>
-        <span class="p">}</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div></div>
-
-<h3 id="sample-output">Sample Output</h3>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>=== Area Calculator using Open-Close Principle ===
-
-Rectangle(Width: 20, Height: 30) =&gt; Area: 600.00
-Triangle(Base: 15, Height: 25) =&gt; Area: 187.50
-Circle(Radius: 7) =&gt; Area: 153.94
-Pentagon(SideLength: 10) =&gt; Area: 172.05
-
-Press any key to exit...
-</code></pre></div></div>
-
-<h2 id="advanced-example-area-calculator-with-strategy-pattern">Advanced Example: Area Calculator with Strategy Pattern</h2>
-
-<p>For even more flexibility, you can combine OCP with other patterns:</p>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">public</span> <span class="k">class</span> <span class="nc">AreaCalculatorService</span>
-<span class="p">{</span>
-    <span class="k">public</span> <span class="k">void</span> <span class="nf">ProcessShapes</span><span class="p">(</span><span class="n">IEnumerable</span><span class="p">&lt;</span><span class="n">Shape</span><span class="p">&gt;</span> <span class="n">shapes</span><span class="p">)</span>
-    <span class="p">{</span>
-        <span class="k">foreach</span> <span class="p">(</span><span class="kt">var</span> <span class="n">shape</span> <span class="k">in</span> <span class="n">shapes</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="kt">var</span> <span class="n">area</span> <span class="p">=</span> <span class="n">shape</span><span class="p">.</span><span class="nf">CalculateArea</span><span class="p">();</span>
-            <span class="kt">var</span> <span class="n">perimeter</span> <span class="p">=</span> <span class="nf">CalculatePerimeter</span><span class="p">(</span><span class="n">shape</span><span class="p">);</span> <span class="c1">// Could be another extensible method</span>
-            
-            <span class="n">Console</span><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span><span class="s">$"</span><span class="p">{</span><span class="n">shape</span><span class="p">.</span><span class="nf">GetShapeName</span><span class="p">()}</span><span class="s">: Area = </span><span class="p">{</span><span class="n">area</span><span class="p">:</span><span class="n">F2</span><span class="p">}</span><span class="s">, Perimeter = </span><span class="p">{</span><span class="n">perimeter</span><span class="p">:</span><span class="n">F2</span><span class="p">}</span><span class="s">"</span><span class="p">);</span>
-        <span class="p">}</span>
-    <span class="p">}</span>
-    
-    <span class="k">private</span> <span class="kt">double</span> <span class="nf">CalculatePerimeter</span><span class="p">(</span><span class="n">Shape</span> <span class="n">shape</span><span class="p">)</span>
-    <span class="p">{</span>
-        <span class="c1">// This could also follow OCP by having each shape implement IPerimeterCalculable</span>
-        <span class="k">return</span> <span class="n">shape</span> <span class="k">switch</span>
-        <span class="p">{</span>
-            <span class="n">Rectangle</span> <span class="n">r</span> <span class="p">=&gt;</span> <span class="m">2</span> <span class="p">*</span> <span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">Width</span> <span class="p">+</span> <span class="n">r</span><span class="p">.</span><span class="n">Height</span><span class="p">),</span>
-            <span class="n">Circle</span> <span class="n">c</span> <span class="p">=&gt;</span> <span class="m">2</span> <span class="p">*</span> <span class="n">Math</span><span class="p">.</span><span class="n">PI</span> <span class="p">*</span> <span class="n">c</span><span class="p">.</span><span class="n">Radius</span><span class="p">,</span>
-            <span class="n">Triangle</span> <span class="n">t</span> <span class="p">=&gt;</span> <span class="nf">GetTrianglePerimeter</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="c1">// Assuming we have this method</span>
-            <span class="n">Pentagon</span> <span class="n">p</span> <span class="p">=&gt;</span> <span class="m">5</span> <span class="p">*</span> <span class="n">p</span><span class="p">.</span><span class="n">SideLength</span><span class="p">,</span>
-            <span class="n">_</span> <span class="p">=&gt;</span> <span class="m">0</span>
-        <span class="p">};</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div></div>
-
-<h2 id="benefits-demonstrated">Benefits Demonstrated</h2>
-
-<h3 id="-what-we-achieved">✅ <strong>What We Achieved</strong></h3>
-
-<ol>
-  <li><strong>Zero Modification</strong>: Adding Pentagon didn’t require changing any existing code</li>
-  <li><strong>Easy Testing</strong>: Each shape can be tested independently</li>
-  <li><strong>Clear Responsibilities</strong>: Each shape knows how to calculate its own area</li>
-  <li><strong>Type Safety</strong>: Compile-time checking ensures all shapes implement required methods</li>
-  <li><strong>Maintainability</strong>: Bug fixes in one shape don’t affect others</li>
-</ol>
-
-<h3 id="-how-to-add-more-shapes">🔄 <strong>How to Add More Shapes</strong></h3>
-
-<p>To add any new shape (Hexagon, Octagon, etc.):</p>
-
-<ol>
-  <li>Create a new class inheriting from <code class="language-plaintext highlighter-rouge">Shape</code></li>
-  <li>Implement the <code class="language-plaintext highlighter-rouge">CalculateArea()</code> method</li>
-  <li>Add it to your shapes collection</li>
-  <li><strong>That’s it!</strong> No existing code needs modification</li>
-</ol>
-
-<h2 id="conclusion">Conclusion</h2>
-
-<p>The Open-Close Principle is fundamental to creating maintainable, extensible software. By designing our classes to be open for extension but closed for modification, we:</p>
-
-<ul>
-  <li>Reduce risk when adding new features</li>
-  <li>Minimize regression testing</li>
-  <li>Create more modular, testable code</li>
-  <li>Enable easier collaboration among team members</li>
-  <li>Build systems that gracefully accommodate future requirements</li>
-</ul>
-
-<p>Please share your thoughts and experiences with the Open-Close Principle in the comments below! Share in your networks if you found this guide helpful. Happy coding!</p>
-
-<p><strong><a href="https://github.com/mahedee/code-sample02/tree/main/ocp">Source code</a></strong></p>]]></content><author><name>Mahedee Hasan</name></author><category term="OOP" /><category term="C#" /><category term="Design Principles" /><category term="SOLID" /><category term="csharp" /><category term="oop" /><category term="solid-principles" /><category term="open-closed-principle" /><category term="design-patterns" /><category term="software-architecture" /><category term="clean-code" /><category term="extensibility" /><summary type="html"><![CDATA[Learn how to implement the Open-Close Principle in C# with practical examples. Understand how to write code that's open for extension but closed for modification.]]></summary></entry></feed>
+<p><strong><a href="https://github.com/mahedee/code-sample02/tree/master/grafana-dotnet-core">Source code</a></strong></p>]]></content><author><name>Mahedee Hasan</name></author><category term=".NET Core" /><category term="ASP.NET Core" /><category term="DevOps" /><category term="Monitoring" /><category term="dotnet" /><category term="aspnetcore" /><category term="webapi" /><category term="prometheus" /><category term="grafana" /><category term="monitoring" /><category term="metrics" /><category term="observability" /><category term="devops" /><category term="configuration" /><summary type="html"><![CDATA[Step-by-step tutorial to implement metrics and dashboards for .NET Core APIs using Prometheus and Grafana for effective monitoring.]]></summary></entry></feed>

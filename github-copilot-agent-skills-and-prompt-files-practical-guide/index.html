@@ -1,0 +1,1652 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>GitHub Copilot Agent Skills and Prompt Files: A Practical Guide - Think Simple</title>
+<meta name="description" content="Build reusable GitHub Copilot workflows with Agent Skills and Prompt Files. Follow a practical .NET 10 example covering skill structure, supporting documentation, VS Code setup, project instructions and maintenance.">
+
+
+  <meta name="author" content="Mahedee Hasan">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Think Simple">
+<meta property="og:title" content="GitHub Copilot Agent Skills and Prompt Files: A Practical Guide">
+<meta property="og:url" content="https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/">
+
+
+  <meta property="og:description" content="Build reusable GitHub Copilot workflows with Agent Skills and Prompt Files. Follow a practical .NET 10 example covering skill structure, supporting documentation, VS Code setup, project instructions and maintenance.">
+
+
+
+  <meta property="og:image" content="https://mahedee.net/assets/images/post_banner01.jpeg">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-05-03T00:00:00-04:00">
+
+
+
+
+
+  
+
+  
+    <meta property="fb:app_id" content="941049278506928">
+  
+
+
+<link rel="canonical" href="https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "Mahedee Hasan",
+      "url": "https://mahedee.net/"
+    
+  }
+</script>
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="Think Simple Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+<!-- SEO tags -->
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>GitHub Copilot Agent Skills and Prompt Files: A Practical Guide | Think Simple</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="GitHub Copilot Agent Skills and Prompt Files: A Practical Guide" />
+<meta name="author" content="Mahedee Hasan" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Build reusable GitHub Copilot workflows with Agent Skills and Prompt Files. Follow a practical .NET 10 example covering skill structure, supporting documentation, VS Code setup, project instructions and maintenance." />
+<meta property="og:description" content="Build reusable GitHub Copilot workflows with Agent Skills and Prompt Files. Follow a practical .NET 10 example covering skill structure, supporting documentation, VS Code setup, project instructions and maintenance." />
+<link rel="canonical" href="https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/" />
+<meta property="og:url" content="https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/" />
+<meta property="og:site_name" content="Think Simple" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-05-03T00:00:00-04:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="GitHub Copilot Agent Skills and Prompt Files: A Practical Guide" />
+<meta name="twitter:site" content="@" />
+<meta name="twitter:creator" content="@Mahedee Hasan" />
+<meta property="fb:app_id" content="941049278506928" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Mahedee Hasan"},"dateModified":"2026-05-03T00:00:00-04:00","datePublished":"2026-05-03T00:00:00-04:00","description":"Build reusable GitHub Copilot workflows with Agent Skills and Prompt Files. Follow a practical .NET 10 example covering skill structure, supporting documentation, VS Code setup, project instructions and maintenance.","headline":"GitHub Copilot Agent Skills and Prompt Files: A Practical Guide","mainEntityOfPage":{"@type":"WebPage","@id":"https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/"},"url":"https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+    <!-- start custom head snippets -->
+
+<!-- insert favicons. use https://realfavicongenerator.net/ -->
+
+<!-- end custom head snippets -->
+
+
+
+     
+  </head>
+
+  <body class="layout--single wide">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          Think Simple
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/" >Home</a>
+            </li><li class="masthead__menu-item">
+              <a href="/categories" >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a href="/about/" >About</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+
+
+<div itemscope itemtype="https://schema.org/Person">
+
+  
+    <div class="author__avatar">
+      
+
+      
+        <img src="/assets/images/me.jpg" alt="Mahedee Hasan" itemprop="image">
+      
+    </div>
+  
+
+  <div class="author__content">
+    
+      <h3 class="author__name" itemprop="name">Mahedee Hasan</h3>
+    
+    
+      <div class="author__bio" itemprop="description">
+        <p>I am a Microsoft MVP (12th times), programmer, software developer, software architect, consultant, author, researcher, technical blogger, technical speaker, trainer and learner. I have more than 17 years experience in the field of software design and development.</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+        <li itemprop="homeLocation" itemscope itemtype="https://schema.org/Place">
+          <i class="fas fa-fw fa-map-marker-alt" aria-hidden="true"></i> <span itemprop="name">Toronto, Ontario, Canada</span>
+        </li>
+      
+
+      
+        
+          
+            <li><a href="mailto:mahedee.hasan@gmail.com" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-envelope-square" aria-hidden="true"></i> Email</a></li>
+          
+        
+          
+            <li><a href="https://mahedee.net" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-link" aria-hidden="true"></i> Website</a></li>
+          
+        
+          
+            <li><a href="https://mvp.microsoft.com/en-us/PublicProfile/5001294" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-award" aria-hidden="true"></i> MVP</a></li>
+          
+        
+          
+            <li><a href="https://www.linkedin.com/in/mahedee/" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i> LinkedIn</a></li>
+          
+        
+          
+            <li><a href="https://twitter.com/mahedeehasan" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-twitter-square" aria-hidden="true"></i> Twitter</a></li>
+          
+        
+          
+            <li><a href="https://facebook.com/mahedee19" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-facebook-square" aria-hidden="true"></i> Facebook</a></li>
+          
+        
+          
+            <li><a href="https://github.com/mahedee" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+          
+        
+          
+        
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      <!--
+  <li>
+    <a href="http://link-to-whatever-social-network.com/user/" itemprop="sameAs" rel="nofollow noopener noreferrer">
+      <i class="fas fa-fw" aria-hidden="true"></i> Custom Social Profile Link
+    </a>
+  </li>
+-->
+    </ul>
+  </div>
+</div>
+
+  
+  </div>
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="GitHub Copilot Agent Skills and Prompt Files: A Practical Guide">
+    <meta itemprop="description" content="Build reusable GitHub Copilot workflows with Agent Skills and Prompt Files. Follow a practical .NET 10 example covering skill structure, supporting documentation, VS Code setup, project instructions and maintenance.">
+    <meta itemprop="datePublished" content="May 03, 2026">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">GitHub Copilot Agent Skills and Prompt Files: A Practical Guide
+</h1>
+          
+            <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  14 minute read
+</p>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+        
+        <p>GitHub Copilot has evolved beyond simple code completion. You can now customize it to behave like a specialized software engineer, architect, code reviewer, tester, DevOps engineer, or security expert.</p>
+
+<p>Two useful customization mechanisms are:</p>
+
+<ol>
+  <li><strong>Agent Skills</strong> – Reusable knowledge and instructions that teach Copilot how to perform a particular task.</li>
+  <li><strong>Prompt Files</strong> – Reusable prompts that tell Copilot what task to perform and how to perform it.</li>
+</ol>
+
+<p>You can use both together to create a reusable AI-assisted development workflow across multiple projects.</p>
+
+<p>Let’s understand them with a real-world example using a <strong>.NET 10 Web API project with Clean Architecture, Entity Framework Core, unit testing, and security best practices.</strong></p>
+
+<h2 id="1-understanding-agent-skills-and-prompt-files"><strong>1. Understanding Agent Skills and Prompt Files</strong></h2>
+
+<h3 id="a-what-are-github-copilot-agent-skills"><strong>A. What are GitHub Copilot Agent Skills?</strong></h3>
+
+<p>An Agent Skill is a collection of instructions, knowledge, and optional supporting resources that Copilot can use when performing a particular task.</p>
+
+<p>Think of it as training a software engineer with your organization’s development standards and best practices.</p>
+
+<p>For example, you might create these skills:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">dotnet-api-development</code> – How to develop .NET Web APIs.</li>
+  <li><code class="language-plaintext highlighter-rouge">code-review</code> – How to review code according to your standards.</li>
+  <li><code class="language-plaintext highlighter-rouge">unit-testing</code> – How to write unit tests using xUnit.</li>
+  <li><code class="language-plaintext highlighter-rouge">terraform-security</code> – How to identify Terraform security issues.</li>
+  <li><code class="language-plaintext highlighter-rouge">database-migration</code> – How to create and review EF Core migrations.</li>
+</ul>
+
+<p>When Copilot needs to perform a task, it can discover and use the relevant skill.</p>
+
+<p><strong>Where do skills live?</strong></p>
+
+<p>The standard repository structure is:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.github/
+└── skills/
+    ├── dotnet-api-development/
+    │   ├── SKILL.md
+    │   └── references/
+    │       └── coding-standards.md
+    │
+    ├── code-review/
+    │   └── SKILL.md
+    │
+    └── unit-testing/
+        └── SKILL.md
+</code></pre></div></div>
+
+<p>The important file is <code class="language-plaintext highlighter-rouge">SKILL.md</code>.</p>
+
+<p>It contains the skill’s name, description, and instructions.</p>
+
+<h3 id="b-what-are-github-copilot-prompt-files"><strong>B. What are GitHub Copilot Prompt Files?</strong></h3>
+
+<p>Prompt files are reusable Markdown files containing instructions for a specific task.</p>
+
+<p>Instead of repeatedly typing the same instructions into Copilot Chat, you save them and invoke them whenever needed.</p>
+
+<p>For example:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">/create-api</code> – Generate a new Web API endpoint.</li>
+  <li><code class="language-plaintext highlighter-rouge">/review-code</code> – Review code for quality and security.</li>
+  <li><code class="language-plaintext highlighter-rouge">/generate-tests</code> – Generate unit tests.</li>
+  <li><code class="language-plaintext highlighter-rouge">/review-terraform</code> – Review Terraform configurations.</li>
+</ul>
+
+<p><strong>Where do prompt files live?</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.github/
+└── prompts/
+    ├── create-api.prompt.md
+    ├── review-code.prompt.md
+    ├── generate-tests.prompt.md
+    └── review-terraform.prompt.md
+</code></pre></div></div>
+
+<p>A prompt file can include instructions, context, and references to files in your project.</p>
+
+<h3 id="c-agent-skills-vs-prompt-files"><strong>C. Agent Skills vs. Prompt Files</strong></h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>Agent Skills</th>
+      <th>Prompt Files</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Purpose</td>
+      <td>Teach Copilot how to perform a task</td>
+      <td>Tell Copilot what task to perform</td>
+    </tr>
+    <tr>
+      <td>Reusability</td>
+      <td>Across relevant tasks</td>
+      <td>Across repeated executions</td>
+    </tr>
+    <tr>
+      <td>Activation</td>
+      <td>Automatically discovered when relevant, or explicitly invoked</td>
+      <td>Manually invoked</td>
+    </tr>
+    <tr>
+      <td>Content</td>
+      <td>Knowledge, procedures, standards</td>
+      <td>Task-specific instructions</td>
+    </tr>
+    <tr>
+      <td>Structure</td>
+      <td>Folder containing <code class="language-plaintext highlighter-rouge">SKILL.md</code> and optional resources</td>
+      <td>Individual <code class="language-plaintext highlighter-rouge">.prompt.md</code> file</td>
+    </tr>
+    <tr>
+      <td>Example</td>
+      <td>How to review .NET code</td>
+      <td>Review this particular code</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>My recommendation:</strong> Put reusable knowledge and standards in Agent Skills. Put repeatable task instructions in Prompt Files.</p>
+
+<h2 id="2-how-agent-skills-and-prompt-files-work-together"><strong>2. How Agent Skills and Prompt Files work together</strong></h2>
+
+<p>Consider a real-world requirement:</p>
+
+<p>You are developing a banking application. Your team wants every .NET API to follow the same development standards.</p>
+
+<p>Whenever a developer asks Copilot to create an API, the following standards must be followed:</p>
+
+<ul>
+  <li>Use .NET 10 and ASP.NET Core Web API.</li>
+  <li>Follow Clean Architecture.</li>
+  <li>Use Entity Framework Core.</li>
+  <li>Implement dependency injection.</li>
+  <li>Use DTOs instead of exposing database entities.</li>
+  <li>Implement validation and centralized exception handling.</li>
+  <li>Write unit tests using xUnit and Moq.</li>
+  <li>Follow secure coding practices.</li>
+  <li>Generate appropriate API documentation.</li>
+</ul>
+
+<p>Without customization, you might have to explain these requirements every time.</p>
+
+<p>With Agent Skills and Prompt Files, the workflow becomes:</p>
+
+<p><img src="/new_articles/assets/images/agent-skills-workflow.png" alt="" /></p>
+
+<p>The important distinction:</p>
+
+<ul>
+  <li>Prompt file: What should I do?</li>
+  <li>Agent skill: How should I do it?</li>
+  <li>Copilot Agent: Executes the work using the available tools.</li>
+</ul>
+
+<p>This is not model fine-tuning. You are providing contextual instructions and resources to an AI agent.</p>
+
+<h2 id="3-create-an-agent-skill-step-by-step"><strong>3. Create an Agent Skill: Step by Step</strong></h2>
+
+<p>Let’s create a reusable skill for .NET API development.</p>
+
+<h3 id="step-1-create-the-project-structure"><strong>Step 1: Create the project structure</strong></h3>
+
+<p>Open your existing .NET project in Visual Studio Code.</p>
+
+<p>Create the following folders:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>BankingApi/
+│
+├── src/
+│   ├── BankingApi.API/
+│   ├── BankingApi.Application/
+│   ├── BankingApi.Domain/
+│   └── BankingApi.Infrastructure/
+│
+├── tests/
+│   └── BankingApi.UnitTests/
+│
+└── .github/
+    └── skills/
+        └── dotnet-api-development/
+            ├── SKILL.md
+            └── references/
+                └── coding-standards.md
+</code></pre></div></div>
+
+<h3 id="step-2-create-skillmd"><strong>Step 2: Create SKILL.md</strong></h3>
+
+<p>Create this file:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/skills/dotnet-api-development/SKILL.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: dotnet-api-development
+description: Develop and modify secure .NET 10 Web APIs using Clean Architecture, Entity Framework Core, dependency injection, validation, and xUnit testing. Use when creating, modifying, or reviewing API endpoints and application services.
+---
+
+# .NET API Development Skill
+
+## 1. Technology Stack
+
+- .NET 10
+- ASP.NET Core Web API
+- Entity Framework Core
+- SQL Server
+- xUnit
+- Moq
+- FluentValidation
+
+## 2. Architecture Rules
+
+Follow Clean Architecture.
+
+- Domain: Entities and business rules.
+- Application: Use cases, interfaces, DTOs.
+- Infrastructure: Database and external services.
+- API: Controllers, middleware, dependency injection.
+
+Dependency direction must point inward.
+
+## 3. Development Standards
+
+- Use asynchronous methods for I/O operations.
+- Use dependency injection.
+- Use DTOs for API requests and responses.
+- Never expose EF Core entities directly.
+- Use cancellation tokens where appropriate.
+- Apply input validation.
+- Use centralized exception handling.
+- Follow REST API conventions.
+
+## 4. Security Standards
+
+- Never hardcode credentials or secrets.
+- Validate all external inputs.
+- Use authorization policies for protected endpoints.
+- Avoid exposing sensitive information in logs.
+- Use parameterized database operations.
+- Follow OWASP API Security recommendations.
+
+## 5. Testing Standards
+
+- Use xUnit and Moq.
+- Test successful and unsuccessful scenarios.
+- Test validation failures.
+- Test business rules independently.
+- Maintain meaningful test coverage.
+
+## 6. Development Workflow
+
+When implementing a new API:
+
+1. Inspect the existing project structure.
+2. Identify relevant domain entities.
+3. Design request and response DTOs.
+4. Implement application logic.
+5. Implement infrastructure changes if necessary.
+6. Create API endpoints.
+7. Register dependencies.
+8. Write unit tests.
+9. Build the solution.
+10. Run relevant tests.
+11. Summarize modified files and outstanding issues.
+
+## 7. Important Rules
+
+- Reuse existing patterns and abstractions.
+- Do not introduce unnecessary dependencies.
+- Do not modify unrelated code.
+- Do not change database schemas without explaining the impact.
+- Ask for clarification when a business requirement is ambiguous.
+
+</code></pre></div></div>
+
+<h3 id="step-3-add-supporting-documentation"><strong>Step 3: Add supporting documentation</strong></h3>
+
+<p>You can keep detailed standards in separate reference files instead of making <code class="language-plaintext highlighter-rouge">SKILL.md</code> unnecessarily large.</p>
+
+<p>For example:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/skills/dotnet-api-development/references/coding-standards.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+# Banking Application Coding Standards
+
+## Naming Conventions
+
+- Classes: PascalCase
+- Methods: PascalCase
+- Interfaces: IPascalCase
+- Private fields: _camelCase
+- Constants: PascalCase
+
+## API Conventions
+
+- Use plural resource names.
+- Use appropriate HTTP methods.
+- Return correct HTTP status codes.
+- Use consistent error response formats.
+- Version public APIs when required.
+
+## Database Conventions
+
+- Use EF Core migrations.
+- Avoid unnecessary eager loading.
+- Use AsNoTracking for read-only queries.
+- Review indexes for frequently queried columns.
+
+## Banking Security
+
+- Never log account numbers in plain text.
+- Mask sensitive customer information.
+- Apply least-privilege authorization.
+- Audit sensitive financial operations.
+
+</code></pre></div></div>
+
+<p>The benefit is that you can update your coding standards independently without rewriting the entire skill.</p>
+
+<h3 id="step-4-how-does-copilot-use-the-skill"><strong>Step 4: How does Copilot use the skill?</strong></h3>
+
+<p>When you ask:</p>
+
+<blockquote>
+  <p>Create a customer API with CRUD operations.</p>
+</blockquote>
+
+<p>Copilot can recognize that the task matches the <code class="language-plaintext highlighter-rouge">dotnet-api-development</code> skill.</p>
+
+<p>It loads the skill instructions and relevant resources into its context.</p>
+
+<p>You don’t need to copy and paste the contents of <code class="language-plaintext highlighter-rouge">SKILL.md</code> into every conversation.</p>
+
+<p>You can also explicitly ask Copilot to use a particular skill.</p>
+
+<h2 id="4-create-a-prompt-file-step-by-step"><strong>4. Create a Prompt File: Step by Step</strong></h2>
+
+<p>Now let’s create a reusable prompt that uses the skill.</p>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/prompts/create-api.prompt.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: create-api
+description: Create a new REST API endpoint following our .NET development standards.
+argument-hint: Describe the API resource and its business requirements.
+---
+
+# Create a New REST API
+
+Implement the following API requirement:
+
+${input:requirement:Describe the API requirement}
+
+Follow the dotnet-api-development skill.
+
+## Requirements
+
+1. Inspect the existing solution before writing code.
+2. Follow the existing Clean Architecture structure.
+3. Create or reuse domain entities.
+4. Create request and response DTOs.
+5. Implement the application service.
+6. Implement the required repository functionality.
+7. Create REST API endpoints.
+8. Register required dependencies.
+9. Implement validation and error handling.
+10. Generate xUnit unit tests.
+
+## Expected Deliverables
+
+- List all newly created files.
+- List all modified files.
+- Explain the implementation.
+- Explain API endpoints and HTTP status codes.
+- Run dotnet build.
+- Run relevant unit tests.
+- Report any build or test failures.
+
+Do not modify unrelated code.
+Do not assume missing business requirements.
+Ask questions when necessary.
+
+</code></pre></div></div>
+
+<p>Notice this line:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>${input:requirement:Describe the API requirement}
+</code></pre></div></div>
+
+<p>It allows you to provide different requirements each time you execute the prompt.</p>
+
+<p>For example:</p>
+
+<ul>
+  <li>Create a customer API.</li>
+  <li>Create a transaction API.</li>
+  <li>Create an account API.</li>
+  <li>Create a fraud investigation API.</li>
+</ul>
+
+<p>You maintain one prompt file instead of creating a separate prompt for every API.</p>
+
+<h2 id="5-configure-github-copilot-in-visual-studio-code"><strong>5. Configure GitHub Copilot in Visual Studio Code</strong></h2>
+
+<p>Once you have created the files, configure your development environment.</p>
+
+<h3 id="step-1-install-the-required-extensions"><strong>Step 1: Install the required extensions</strong></h3>
+
+<p>In Visual Studio Code, install:</p>
+
+<ul>
+  <li>GitHub Copilot</li>
+  <li>GitHub Copilot Chat</li>
+</ul>
+
+<p>Sign in with your GitHub account and open your project repository.</p>
+
+<h3 id="step-2-enable-prompt-files"><strong>Step 2: Enable Prompt Files</strong></h3>
+
+<p>Open the Command Palette:</p>
+
+<p><code class="language-plaintext highlighter-rouge">Ctrl + Shift + P</code></p>
+
+<p>Select:</p>
+
+<p><code class="language-plaintext highlighter-rouge">Preferences: Open Workspace Settings (JSON)</code></p>
+
+<p>Add the following configuration:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+{
+  "chat.promptFiles": true
+}
+
+</code></pre></div></div>
+
+<p>This enables workspace prompt files in <code class="language-plaintext highlighter-rouge">.github/prompts/</code> in the VS Code configuration documented by GitHub. Check the current IDE documentation if your VS Code version uses a different configuration. </p>
+
+<h3 id="step-3-verify-your-customization-files"><strong>Step 3: Verify your customization files</strong></h3>
+
+<p>Your repository should now look like this:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>BankingApi/
+│
+├── .github/
+│   ├── copilot-instructions.md
+│   │
+│   ├── prompts/
+│   │   └── create-api.prompt.md
+│   │
+│   └── skills/
+│       └── dotnet-api-development/
+│           ├── SKILL.md
+│           └── references/
+│               └── coding-standards.md
+│
+├── src/
+└── tests/
+</code></pre></div></div>
+
+<p>One additional recommendation: create <code class="language-plaintext highlighter-rouge">.github/copilot-instructions.md</code> for short, always-applicable project rules.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+# Project Instructions
+
+- This project uses .NET 10.
+- Follow Clean Architecture.
+- Use SQL Server and Entity Framework Core.
+- Follow the conventions documented in the project.
+- Do not introduce unnecessary dependencies.
+- Run dotnet build after code changes.
+- Run relevant unit tests before completing a task.
+- Never commit credentials or sensitive information.
+
+</code></pre></div></div>
+
+<p>This introduces three useful levels of customization:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>File</th>
+      <th>Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">copilot-instructions.md</code></td>
+      <td>General project rules</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SKILL.md</code></td>
+      <td>Specialized development knowledge</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.prompt.md</code></td>
+      <td>Reusable development task</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="step-4-execute-your-prompt"><strong>Step 4: Execute your prompt</strong></h3>
+
+<p>Open GitHub Copilot Chat and switch to Agent mode.</p>
+
+<p>You can invoke your prompt using the prompt picker or by typing:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/create-api
+</code></pre></div></div>
+
+<p>Provide the requirement:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create a customer API with the following fields:
+
+- CustomerId
+- FirstName
+- LastName
+- Email
+- PhoneNumber
+- CreatedDate
+
+Implement CRUD operations.
+Use SQL Server and Entity Framework Core.
+Follow our Clean Architecture standards.
+</code></pre></div></div>
+
+<p>Copilot will use the prompt and, when relevant, discover the skill.</p>
+
+<p>Review the proposed changes, allow the required tool operations, and inspect the build and test results.</p>
+
+<h2 id="6-how-to-install-existing-agent-skills"><strong>6. How to Install Existing Agent Skills</strong></h2>
+
+<p>You don’t always need to create skills from scratch. You can reuse skills developed by other engineers.</p>
+
+<p>For example, GitHub maintains a community collection:</p>
+
+<p><strong>GitHub Awesome Copilot</strong></p>
+
+<p>Community collection of Copilot instructions, agents, skills and prompts.</p>
+
+<p><a href="https://github.com/github/awesome-copilot">Explore the repository</a></p>
+
+<h3 id="option-a-install-using-github-cli"><strong>Option A: Install using GitHub CLI</strong></h3>
+
+<p>GitHub CLI now provides a skill management command called <code class="language-plaintext highlighter-rouge">gh skill</code>.</p>
+
+<p>First, update GitHub CLI to version 2.90.0 or later, then search:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh skill search dotnet
+</code></pre></div></div>
+
+<p>Preview a skill before installing it:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh skill preview OWNER/REPOSITORY SKILL
+</code></pre></div></div>
+
+<p>Install a skill for your current project:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh skill install OWNER/REPOSITORY SKILL
+</code></pre></div></div>
+
+<p>For example, the general form is:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh skill install github/awesome-copilot SKILL_NAME
+</code></pre></div></div>
+
+<p>Replace <code class="language-plaintext highlighter-rouge">SKILL_NAME</code> with an actual skill found in the repository.</p>
+
+<h3 id="option-b-install-manually"><strong>Option B: Install manually</strong></h3>
+
+<ol>
+  <li>Open the GitHub repository containing the skill.</li>
+  <li>Inspect its <code class="language-plaintext highlighter-rouge">SKILL.md</code> and supporting resources.</li>
+  <li>Download or clone the skill folder.</li>
+  <li>Copy it into your project’s <code class="language-plaintext highlighter-rouge">.github/skills/</code> directory.</li>
+  <li>Review and test it with Copilot.</li>
+</ol>
+
+<p>Security recommendation</p>
+
+<p>Never install an unknown skill without inspecting it. Skills can contain scripts and instructions, including potentially malicious instructions. Treat third-party skills like third-party code. </p>
+
+<h3 id="step-5-update-installed-skills"><strong>Step 5: Update installed skills</strong></h3>
+
+<p>If you install skills using GitHub CLI, you can manage their versions.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Check for updates
+gh skill update
+
+# Update a specific skill
+gh skill update SKILL_NAME
+
+# Update all installed skills
+gh skill update --all
+</code></pre></div></div>
+
+<p>GitHub CLI also supports publishing and validating skills using <code class="language-plaintext highlighter-rouge">gh skill publish</code>. These commands are documented as public preview and may change. </p>
+
+<h2 id="7-project-level-vs-personal-level-skills"><strong>7. Project-Level vs. Personal-Level Skills</strong></h2>
+
+<p>This is particularly important when working with multiple projects.</p>
+
+<p>Suppose you work on three different projects:</p>
+
+<ul>
+  <li>Banking application using .NET.</li>
+  <li>Microservices application using Java and Spring Boot.</li>
+  <li>Infrastructure project using Terraform and Azure.</li>
+</ul>
+
+<p>You don’t want to recreate the same general-purpose skills for each repository.</p>
+
+<p>GitHub supports two useful scopes.</p>
+
+<p><strong>A. Project-level skills</strong></p>
+
+<p>Recommended for team standards</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>BankingApi/
+└── .github/
+    └── skills/
+        └── dotnet-api-development/
+            └── SKILL.md
+</code></pre></div></div>
+
+<ul>
+  <li>Available to the relevant project.</li>
+  <li>Can be committed to Git.</li>
+  <li>Other developers can reuse the same standards.</li>
+  <li>Changes can be reviewed through pull requests.</li>
+</ul>
+
+<p><strong>B. Personal-level skills</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>~/.copilot/
+└── skills/
+    ├── code-review/
+    │   └── SKILL.md
+    ├── documentation/
+    │   └── SKILL.md
+    └── security-review/
+        └── SKILL.md
+</code></pre></div></div>
+
+<ul>
+  <li>Reusable across multiple projects.</li>
+  <li>Maintained independently of project repositories.</li>
+  <li>Useful for your personal development workflow.</li>
+</ul>
+
+<p>For example:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Skill</th>
+      <th>Scope</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>.NET API development</td>
+      <td>Project</td>
+    </tr>
+    <tr>
+      <td>Banking security standards</td>
+      <td>Project</td>
+    </tr>
+    <tr>
+      <td>Terraform security</td>
+      <td>Project or personal</td>
+    </tr>
+    <tr>
+      <td>General code review</td>
+      <td>Personal</td>
+    </tr>
+    <tr>
+      <td>Technical documentation</td>
+      <td>Personal</td>
+    </tr>
+    <tr>
+      <td>Git commit message generation</td>
+      <td>Personal</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>GitHub documents both project-level and personal-level skill locations. Availability can vary by Copilot client, so verify the support matrix for your development environment. </p>
+
+<h2 id="8-how-to-maintain-skills-and-prompt-files"><strong>8. How to Maintain Skills and Prompt Files</strong></h2>
+
+<p>Creating these files is easy. Maintaining them properly is what makes them valuable in an enterprise development environment.</p>
+
+<p>I recommend the following practices.</p>
+
+<h3 id="1-keep-responsibilities-separate"><strong>1. Keep responsibilities separate</strong></h3>
+
+<p>Avoid putting everything into a single large <code class="language-plaintext highlighter-rouge">SKILL.md</code>.</p>
+
+<p>Instead:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.github/
+├── copilot-instructions.md
+├── prompts/
+│   ├── create-api.prompt.md
+│   ├── review-code.prompt.md
+│   └── generate-tests.prompt.md
+│
+└── skills/
+    ├── dotnet-api-development/
+    │   ├── SKILL.md
+    │   └── references/
+    │       ├── coding-standards.md
+    │       └── security-standards.md
+    │
+    └── terraform-security/
+        └── SKILL.md
+</code></pre></div></div>
+
+<h3 id="2-use-git-for-version-control"><strong>2. Use Git for version control</strong></h3>
+
+<p>Commit these files into your repository.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add .github/
+git commit -m "Add GitHub Copilot skills and prompts"
+git push
+</code></pre></div></div>
+
+<p>Now every developer can access the same customization files.</p>
+
+<h3 id="3-review-changes-through-pull-requests"><strong>3. Review changes through pull requests</strong></h3>
+
+<p>When someone changes a development standard, review the skill or prompt just as you would review source code.</p>
+
+<h3 id="4-avoid-duplication"><strong>4. Avoid duplication</strong></h3>
+
+<p>For example, don’t repeat the same security rules in five different prompt files.</p>
+
+<p>Keep the common security knowledge in one skill and reference it from relevant prompts.</p>
+
+<h3 id="5-test-your-skills"><strong>5. Test your skills</strong></h3>
+
+<p>Create a small test scenario for every important skill.</p>
+
+<p>For example:</p>
+
+<ul>
+  <li>Ask Copilot to create a .NET API.</li>
+  <li>Verify that it follows the required architecture.</li>
+  <li>Check whether it generates appropriate unit tests.</li>
+  <li>Check whether it avoids exposing sensitive information.</li>
+  <li>Verify the build and test results.</li>
+</ul>
+
+<p>Remember that instructions guide Copilot; they do not guarantee compliance. Use automated tests, code analysis, and CI/CD policies to enforce critical requirements.</p>
+
+<h2 id="9-when-should-you-use-custom-instructions-skills-prompts-and-custom-agents"><strong>9. When should you use Custom Instructions, Skills, Prompts, and Custom Agents?</strong></h2>
+
+<p>There is another GitHub Copilot feature worth understanding: <strong>Custom Agents</strong>.</p>
+
+<p>These four features solve different problems.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>What it does</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Custom Instructions</td>
+      <td>Defines general rules</td>
+      <td>Always use .NET 10</td>
+    </tr>
+    <tr>
+      <td>Agent Skills</td>
+      <td>Provides specialized knowledge</td>
+      <td>How to implement secure APIs</td>
+    </tr>
+    <tr>
+      <td>Prompt Files</td>
+      <td>Defines repeatable tasks</td>
+      <td>Generate a customer API</td>
+    </tr>
+    <tr>
+      <td>Custom Agents</td>
+      <td>Defines a specialized AI role with its own instructions and tools</td>
+      <td>Act as a Security Reviewer</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For example, you could create a dedicated Security Reviewer Agent that has read-only tools and uses your security-review skill.</p>
+
+<p>This is useful when you need different specialized AI roles working on the same project.</p>
+
+<p>GitHub provides a detailed comparison of these customization mechanisms. </p>
+
+<h2 id="10-my-recommended-reusable-architecture"><strong>10. My Recommended Reusable Architecture</strong></h2>
+
+<p>For a team developing multiple enterprise applications, I would recommend this structure:</p>
+
+<h2 id="copilot-customization-library"><strong>Copilot Customization Library</strong></h2>
+
+<p>A shared GitHub repository for reusable AI development standards</p>
+
+<p><strong>copilot-customizations/</strong></p>
+
+<p>Central repository</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.github/
+├── skills/
+│   ├── dotnet-development/
+│   ├── java-development/
+│   ├── terraform-security/
+│   ├── code-review/
+│   └── unit-testing/
+│
+├── prompts/
+│   ├── create-api.prompt.md
+│   ├── review-code.prompt.md
+│   ├── generate-tests.prompt.md
+│   └── review-terraform.prompt.md
+│
+└── agents/
+    ├── architect.agent.md
+    ├── developer.agent.md
+    └── security-reviewer.agent.md
+</code></pre></div></div>
+
+<p><strong>Reuse in different projects</strong></p>
+
+<p><strong>Banking</strong></p>
+
+<p>.NET / Java</p>
+
+<p><strong>Cloud</strong></p>
+
+<p>Azure / AWS</p>
+
+<p><strong>Microservices</strong></p>
+
+<p>Docker / K8s</p>
+
+<p>My suggested maintenance strategy:</p>
+
+<ol>
+  <li>Maintain common skills in a central repository.</li>
+  <li>Version and review changes using Git.</li>
+  <li>Install or distribute approved skills to development projects.</li>
+  <li>Keep project-specific instructions inside individual repositories.</li>
+  <li>Test important skills and prompts before distributing updates.</li>
+  <li>Periodically review outdated framework versions, dependencies, and security requirements.</li>
+</ol>
+
+<p>One important distinction: GitHub’s <code class="language-plaintext highlighter-rouge">gh skill</code> CLI manages skills, not prompt files. Prompt files should be maintained and distributed through your repository or another file-sharing mechanism.</p>
+
+<h2 id="11-final-recommendation"><strong>11. Final Recommendation</strong></h2>
+
+<p>If I were introducing GitHub Copilot customization into an enterprise development team, I would start with just five reusable assets:</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">dotnet-api-development</code> – Development standards.</li>
+  <li><code class="language-plaintext highlighter-rouge">code-review</code> – Code quality and review standards.</li>
+  <li><code class="language-plaintext highlighter-rouge">unit-testing</code> – Unit testing procedures.</li>
+  <li><code class="language-plaintext highlighter-rouge">terraform-security</code> – Infrastructure security standards.</li>
+  <li><code class="language-plaintext highlighter-rouge">create-api.prompt.md</code> – A repeatable API generation workflow.</li>
+</ol>
+
+<p>Start small, validate the results, and expand the library as the team identifies recurring development tasks.</p>
+
+<p><strong>The ultimate goal is to move from asking Copilot to write code to establishing a reusable AI-powered software engineering workflow.</strong></p>
+
+<p>That is where Agent Skills, Prompt Files, and Custom Agents become particularly valuable.</p>
+
+<p><a href="https://github.com/mahedee/code-sample02/tree/main/github-copilot-customization-example">Source code</a></p>
+
+        
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#agent-skills" class="page__taxonomy-item" rel="tag">agent-skills</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#ai-development" class="page__taxonomy-item" rel="tag">ai-development</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#clean-architecture" class="page__taxonomy-item" rel="tag">clean-architecture</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#csharp" class="page__taxonomy-item" rel="tag">csharp</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#developer-productivity" class="page__taxonomy-item" rel="tag">developer-productivity</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#dotnet" class="page__taxonomy-item" rel="tag">dotnet</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#github-copilot" class="page__taxonomy-item" rel="tag">github-copilot</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#prompt-files" class="page__taxonomy-item" rel="tag">prompt-files</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#visual-studio-code" class="page__taxonomy-item" rel="tag">visual-studio-code</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#ai" class="page__taxonomy-item" rel="tag">AI</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/categories/#developer-tools" class="page__taxonomy-item" rel="tag">Developer Tools</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/categories/#github-copilot" class="page__taxonomy-item" rel="tag">GitHub Copilot</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time datetime="2026-05-03T00:00:00-04:00">May 03, 2026</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+
+  <a href="https://twitter.com/intent/tweet?text=GitHub+Copilot+Agent+Skills+and+Prompt+Files%3A+A+Practical+Guide%20https%3A%2F%2Fmahedee.net%2Fgithub-copilot-agent-skills-and-prompt-files-practical-guide%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmahedee.net%2Fgithub-copilot-agent-skills-and-prompt-files-practical-guide%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fmahedee.net%2Fgithub-copilot-agent-skills-and-prompt-files-practical-guide%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/checkov-tfsec-policy-as-code-terraform-github-copilot/" class="pagination--pager" title="Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot
+">Previous</a>
+    
+    
+      <a href="#" class="pagination--pager disabled">Next</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">Comments</h4>
+      <div id="fb-root"></div>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v22.0&appId=941049278506928"></script>
+
+<div class="fb-comments" 
+     data-href="https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/" 
+     data-width="100%" 
+     data-numposts="10"
+     data-colorscheme="light"
+     data-order-by="social"
+     data-mobile="true">
+</div>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+    <div class="page__related">
+      <h4 class="page__related-title">You May Also Enjoy</h4>
+      <div class="grid__wrapper">
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/checkov-tfsec-policy-as-code-terraform-github-copilot/" rel="permalink">Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  6 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Implement automated Terraform security policies using Checkov, tfsec, GitHub Actions and GitHub Copilot. This guide covers built-in and custom checks, policy...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/policy-as-code-pac-with-github-copilot/" rel="permalink">Policy as Code (PaC) and how to implement it using GitHub Copilot
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  7 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Discover how Policy as Code turns organizational rules into executable checks, and learn how GitHub Copilot can help you author, test and maintain OPA/Rego p...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/securing-aspnet-web-api-app-using-azure-key-vault/" rel="permalink">Securing an ASP.NET Core Web API by Integrating Azure Key Vault
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  19 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">This step-by-step tutorial demonstrates how to integrate Azure Key Vault with an ASP.NET Core Web API application. You will learn how to create a Key Vault, ...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/how-to-build-microservices-aspnet-core-apache-kafka-docker/" rel="permalink">How to Build a Sample Microservices Application Using ASP.NET Core, Apache Kafka, and Docker
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  24 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">This step-by-step tutorial demonstrates how to build a sample microservices application using ASP.NET Core, Apache Kafka, and Docker. You will learn how to d...</p>
+  </article>
+</div>
+
+        
+      </div>
+    </div>
+  
+  
+</div>
+
+
+      <!-- AdSense disabled:
+      <ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-3654930341568980"
+     data-ad-slot="2244980843"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+     -->
+
+    </div>
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="Enter your search term..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    <li><i class="fas fa-fw fa-award" aria-hidden="true"></i> <a href = "https://mvp.microsoft.com/en-us/PublicProfile/5001294">MVP Profile</a></li> 
+    ||<li><i class="fas fa-fw fa-list-alt" aria-hidden="true"></i> <a href = "/categories/">Categories</a></li>
+    ||<li><i class="fas fa-fw fa-code" aria-hidden="true"></i> <a href = "#">Programming</a></li>  
+    ||<li><i class="fas fa-fw fa-globe" aria-hidden="true"></i> <a href = "/categories/#asp-net">ASP.NET</a></li> 
+    ||<li><a href = "#">AI & ML</a></li>
+    ||<li><a href = "#">Javascript</a></li>
+    ||<li><a href = "#">Software Architecture</a></li>
+    ||<li><a href = "#">Database</a></li>
+    ||<li><a href = "#">OOP</a></li>
+    ||<li><a href = "#">Design Pattern</a></li>  
+    ||<li><a href = "#">Algorithm</a></li>
+    ||<li><a href = "#">Interview Tips</a></li>
+    ||<li><a href = "#">Opinions</a></li>
+    ||<li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 Mahedee Hasan. 
+  <!-- Powered by  -->
+  <!-- <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>. -->
+</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script src="https://kit.fontawesome.com/4eee35f757.js"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id="></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', '', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+        <!-- AdSense disabled: Add sense code for all page : added globaly
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3654930341568980"
+        crossorigin="anonymous"></script>
+        -->
+
+  </body>
+</html>

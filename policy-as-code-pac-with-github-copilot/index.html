@@ -1,0 +1,1325 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Policy as Code (PaC) and how to implement it using GitHub Copilot - Think Simple</title>
+<meta name="description" content="Discover how Policy as Code turns organizational rules into executable checks, and learn how GitHub Copilot can help you author, test and maintain OPA/Rego policies for Kubernetes and CI/CD workflows.">
+
+
+  <meta name="author" content="Mahedee Hasan">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Think Simple">
+<meta property="og:title" content="Policy as Code (PaC) and how to implement it using GitHub Copilot">
+<meta property="og:url" content="https://mahedee.net/policy-as-code-pac-with-github-copilot/">
+
+
+  <meta property="og:description" content="Discover how Policy as Code turns organizational rules into executable checks, and learn how GitHub Copilot can help you author, test and maintain OPA/Rego policies for Kubernetes and CI/CD workflows.">
+
+
+
+  <meta property="og:image" content="https://mahedee.net/assets/images/post_banner01.jpeg">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-04-01T00:00:00-04:00">
+
+
+
+
+
+  
+
+  
+    <meta property="fb:app_id" content="941049278506928">
+  
+
+
+<link rel="canonical" href="https://mahedee.net/policy-as-code-pac-with-github-copilot/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "Mahedee Hasan",
+      "url": "https://mahedee.net/"
+    
+  }
+</script>
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="Think Simple Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+<!-- SEO tags -->
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Policy as Code (PaC) and how to implement it using GitHub Copilot | Think Simple</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="Policy as Code (PaC) and how to implement it using GitHub Copilot" />
+<meta name="author" content="Mahedee Hasan" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Discover how Policy as Code turns organizational rules into executable checks, and learn how GitHub Copilot can help you author, test and maintain OPA/Rego policies for Kubernetes and CI/CD workflows." />
+<meta property="og:description" content="Discover how Policy as Code turns organizational rules into executable checks, and learn how GitHub Copilot can help you author, test and maintain OPA/Rego policies for Kubernetes and CI/CD workflows." />
+<link rel="canonical" href="https://mahedee.net/policy-as-code-pac-with-github-copilot/" />
+<meta property="og:url" content="https://mahedee.net/policy-as-code-pac-with-github-copilot/" />
+<meta property="og:site_name" content="Think Simple" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-04-01T00:00:00-04:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Policy as Code (PaC) and how to implement it using GitHub Copilot" />
+<meta name="twitter:site" content="@" />
+<meta name="twitter:creator" content="@Mahedee Hasan" />
+<meta property="fb:app_id" content="941049278506928" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Mahedee Hasan"},"dateModified":"2026-04-01T00:00:00-04:00","datePublished":"2026-04-01T00:00:00-04:00","description":"Discover how Policy as Code turns organizational rules into executable checks, and learn how GitHub Copilot can help you author, test and maintain OPA/Rego policies for Kubernetes and CI/CD workflows.","headline":"Policy as Code (PaC) and how to implement it using GitHub Copilot","mainEntityOfPage":{"@type":"WebPage","@id":"https://mahedee.net/policy-as-code-pac-with-github-copilot/"},"url":"https://mahedee.net/policy-as-code-pac-with-github-copilot/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+    <!-- start custom head snippets -->
+
+<!-- insert favicons. use https://realfavicongenerator.net/ -->
+
+<!-- end custom head snippets -->
+
+
+
+     
+  </head>
+
+  <body class="layout--single wide">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          Think Simple
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/" >Home</a>
+            </li><li class="masthead__menu-item">
+              <a href="/categories" >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a href="/about/" >About</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+
+
+<div itemscope itemtype="https://schema.org/Person">
+
+  
+    <div class="author__avatar">
+      
+
+      
+        <img src="/assets/images/me.jpg" alt="Mahedee Hasan" itemprop="image">
+      
+    </div>
+  
+
+  <div class="author__content">
+    
+      <h3 class="author__name" itemprop="name">Mahedee Hasan</h3>
+    
+    
+      <div class="author__bio" itemprop="description">
+        <p>I am a Microsoft MVP (12th times), programmer, software developer, software architect, consultant, author, researcher, technical blogger, technical speaker, trainer and learner. I have more than 17 years experience in the field of software design and development.</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+        <li itemprop="homeLocation" itemscope itemtype="https://schema.org/Place">
+          <i class="fas fa-fw fa-map-marker-alt" aria-hidden="true"></i> <span itemprop="name">Toronto, Ontario, Canada</span>
+        </li>
+      
+
+      
+        
+          
+            <li><a href="mailto:mahedee.hasan@gmail.com" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-envelope-square" aria-hidden="true"></i> Email</a></li>
+          
+        
+          
+            <li><a href="https://mahedee.net" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-link" aria-hidden="true"></i> Website</a></li>
+          
+        
+          
+            <li><a href="https://mvp.microsoft.com/en-us/PublicProfile/5001294" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-award" aria-hidden="true"></i> MVP</a></li>
+          
+        
+          
+            <li><a href="https://www.linkedin.com/in/mahedee/" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i> LinkedIn</a></li>
+          
+        
+          
+            <li><a href="https://twitter.com/mahedeehasan" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-twitter-square" aria-hidden="true"></i> Twitter</a></li>
+          
+        
+          
+            <li><a href="https://facebook.com/mahedee19" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-facebook-square" aria-hidden="true"></i> Facebook</a></li>
+          
+        
+          
+            <li><a href="https://github.com/mahedee" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+          
+        
+          
+        
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      <!--
+  <li>
+    <a href="http://link-to-whatever-social-network.com/user/" itemprop="sameAs" rel="nofollow noopener noreferrer">
+      <i class="fas fa-fw" aria-hidden="true"></i> Custom Social Profile Link
+    </a>
+  </li>
+-->
+    </ul>
+  </div>
+</div>
+
+  
+  </div>
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Policy as Code (PaC) and how to implement it using GitHub Copilot">
+    <meta itemprop="description" content="Discover how Policy as Code turns organizational rules into executable checks, and learn how GitHub Copilot can help you author, test and maintain OPA/Rego policies for Kubernetes and CI/CD workflows.">
+    <meta itemprop="datePublished" content="April 01, 2026">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">Policy as Code (PaC) and how to implement it using GitHub Copilot
+</h1>
+          
+            <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  8 minute read
+</p>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+        
+        <p><strong>Policy as Code (PaC)</strong> is an approach where you define organizational rules, security requirements, compliance standards, and technical governance policies in code rather than relying on manual reviews or documentation.</p>
+
+<p>These policies are automatically evaluated by software tools and enforced during the development, deployment, or runtime process.</p>
+
+<p>In simple terms:</p>
+
+<blockquote>
+  <p>Instead of telling developers what they should or should not do through documentation, you write executable rules that automatically check whether they are following those rules.</p>
+</blockquote>
+
+<p>GitHub Copilot can help you <strong>design, write, explain, test, and maintain these policies</strong>. However, Copilot is not the policy enforcement engine. You need a policy engine such as Open Policy Agent (OPA) to evaluate and enforce them.</p>
+
+<h2 id="1-why-do-we-need-policy-as-code"><strong>1. Why do we need Policy as Code?</strong></h2>
+
+<p>Imagine you are working on an enterprise banking application.</p>
+
+<p>Your organization has the following security and development policies:</p>
+
+<ul>
+  <li>All APIs must use authentication and authorization.</li>
+  <li>Developers cannot hardcode passwords, API keys, or secrets.</li>
+  <li>Production databases must not be publicly accessible.</li>
+  <li>All REST APIs must implement proper error handling.</li>
+  <li>Every production deployment must pass security checks.</li>
+  <li>All services must have appropriate logging and monitoring.</li>
+  <li>Developers must not deploy unapproved infrastructure.</li>
+</ul>
+
+<p>Traditionally, these policies might exist in Word documents, Confluence pages, or organizational guidelines.</p>
+
+<p>The problem is that developers may forget them, reviewers may miss violations, and different teams may interpret the policies differently.</p>
+
+<p>With Policy as Code, you convert these requirements into executable rules.</p>
+
+<p><strong>Traditional approach vs Policy as Code</strong></p>
+
+<p>Traditional</p>
+
+<p><img src="/assets/images/posts/2026/traditional.jpeg" alt="Traditional" /></p>
+
+<ul>
+  <li>Manual reviews</li>
+  <li>Documentation-based rules</li>
+  <li>Human-dependent enforcement</li>
+  <li>Inconsistent compliance</li>
+</ul>
+
+<p>Policy as Code</p>
+
+<p><img src="/assets/images/posts/2026/policy-as-code.jpeg" alt="Policy as Code" /></p>
+
+<ul>
+  <li>Automated validation</li>
+  <li>Executable rules</li>
+  <li>Consistent enforcement</li>
+  <li>Auditable compliance</li>
+</ul>
+
+<h2 id="2-how-does-policy-as-code-work"><strong>2. How does Policy as Code work?</strong></h2>
+
+<p>A typical Policy as Code architecture looks like this:</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    A["Developer writes code &lt;br/&gt; Application code / Terraform / Kubernetes manifests"]
+    B["GitHub Pull Request&lt;br/&gt;Code review and CI/CD pipeline triggered"]
+    C["Policy Engine&lt;br/&gt;OPA evaluates the code against defined policies"]
+    
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D{"Policy evaluation"}
+
+    D --&gt;|Compliant| E["✓  Compliant&lt;br/&gt;Allow the pipeline to continue"]
+    D --&gt;|Violation| F["✗  Violation&lt;br/&gt;Fail the pipeline and report the issue"]
+
+    style A fill:#111827,stroke:#1f2937,color:#ffffff
+    style B fill:#111827,stroke:#1f2937,color:#ffffff
+    style C fill:#111827,stroke:#1f2937,color:#ffffff
+    style D fill:#111827,stroke:#1f2937,color:#ffffff
+    style E fill:#111827,stroke:#22c55e,color:#ffffff
+    style F fill:#111827,stroke:#ef4444,color:#ffffff
+
+</code></pre>
+
+<p>The important point is that policies are checked automatically, consistently, and repeatedly.</p>
+
+<h2 id="3-example-enforce-kubernetes-security-policies"><strong>3. Example: Enforce Kubernetes security policies</strong></h2>
+
+<p>Let’s build a practical example using GitHub Copilot, Open Policy Agent (OPA), Rego, Conftest, and GitHub Actions.</p>
+
+<p>Imagine your banking organization has a policy:</p>
+
+<p><strong>Every Kubernetes application deployment must run containers as a non-root user.</strong></p>
+
+<p>In other words:</p>
+
+<ul>
+  <li>Containers must not run as root.</li>
+  <li>Every container must explicitly set <code class="language-plaintext highlighter-rouge">runAsNonRoot: true</code>.</li>
+  <li>If a developer forgets this configuration, the deployment must fail the CI/CD pipeline.</li>
+</ul>
+
+<p>We will automate this requirement.</p>
+
+<h3 id="step-1-create-the-project-structure"><strong>Step 1: Create the project structure</strong></h3>
+
+<p>Create a GitHub repository called <code class="language-plaintext highlighter-rouge">policy-as-code-demo</code>.</p>
+
+<p>Organize it like this:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>policy-as-code-demo/
+│
+├── .github/
+│   ├── workflows/
+│   │   └── policy-validation.yml
+│   └── copilot-instructions.md
+│
+├── policy/
+│   └── deployment.rego
+│
+├── k8s/
+│   └── deployment.yaml
+│
+└── README.md
+</code></pre></div></div>
+
+<h3 id="step-2-write-the-kubernetes-deployment"><strong>Step 2: Write the Kubernetes deployment</strong></h3>
+
+<p>Create <code class="language-plaintext highlighter-rouge">k8s/deployment.yaml</code>.</p>
+
+<p>Initially, let’s assume a developer creates this deployment:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: banking-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: banking-api
+  template:
+    metadata:
+      labels:
+        app: banking-api
+    spec:
+      containers:
+        - name: banking-api
+          image: banking-api:1.0
+          ports:
+            - containerPort: 8080
+</code></pre></div></div>
+
+<p>Notice that the developer has not configured <code class="language-plaintext highlighter-rouge">runAsNonRoot</code>.</p>
+
+<p>This violates our organization’s security policy.</p>
+
+<h3 id="step-3-define-the-policy-using-rego"><strong>Step 3: Define the policy using Rego</strong></h3>
+
+<p>Now create <code class="language-plaintext highlighter-rouge">policy/deployment.rego</code>.</p>
+
+<p>Rego is the declarative policy language used by OPA.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>package main
+
+deny contains msg if {
+    input.kind == "Deployment"
+
+    some container in input.spec.template.spec.containers
+
+    not container.securityContext.runAsNonRoot
+
+    msg := sprintf(
+        "Container '%s' must set runAsNonRoot to true",
+        [container.name]
+    )
+}
+</code></pre></div></div>
+
+<p>Let’s understand the important parts:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Rego statement</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">package main</code></td>
+      <td>Defines the policy package</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">input.kind</code></td>
+      <td>Checks the Kubernetes resource type</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">some container</code></td>
+      <td>Iterates through containers</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">not ...runAsNonRoot</code></td>
+      <td>Detects missing or false configuration</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">deny contains msg</code></td>
+      <td>Generates a policy violation message</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Our policy now knows what is allowed and what is prohibited.</p>
+
+<p>OPA evaluates structured input against these rules and produces policy decisions.</p>
+
+<h3 id="step-4-test-the-policy-locally"><strong>Step 4: Test the policy locally</strong></h3>
+
+<p>We will use <strong>Conftest</strong>, a tool that uses OPA and Rego to test configuration files, including Kubernetes YAML and Terraform configurations. </p>
+
+<p>Install Conftest by following its <a href="https://www.conftest.dev/install/">installation guide</a>.</p>
+
+<p>Run:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>conftest test k8s/deployment.yaml \
+  --policy policy/
+</code></pre></div></div>
+
+<p>Expected result: Failed</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>FAIL - k8s/deployment.yaml -
+Container 'banking-api' must set
+runAsNonRoot to true
+
+1 test, 0 passed, 0 warnings,
+1 failure
+</code></pre></div></div>
+
+<p>Now fix the Kubernetes configuration:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">containers</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">banking-api</span>
+    <span class="na">image</span><span class="pi">:</span> <span class="s">banking-api:1.0</span>
+    <span class="na">securityContext</span><span class="pi">:</span>
+      <span class="na">runAsNonRoot</span><span class="pi">:</span> <span class="kc">true</span>
+    <span class="na">ports</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">8080</span>
+</code></pre></div></div>
+
+<p>Run the same command again.</p>
+
+<p>Expected result: Passed</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1 test, 1 passed, 0 warnings,
+0 failures
+</code></pre></div></div>
+
+<p>We have successfully implemented our first Policy as Code rule!</p>
+
+<h3 id="step-5-automate-policy-enforcement-with-github-actions"><strong>Step 5: Automate policy enforcement with GitHub Actions</strong></h3>
+
+<p>Now let’s make this automatic.</p>
+
+<p>Whenever a developer creates a pull request or pushes changes, GitHub Actions will validate the Kubernetes deployment against our security policy.</p>
+
+<p>Create <code class="language-plaintext highlighter-rouge">.github/workflows/policy-validation.yml</code>.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">name</span><span class="pi">:</span> <span class="s">Policy Validation</span>
+
+<span class="na">on</span><span class="pi">:</span>
+  <span class="na">pull_request</span><span class="pi">:</span>
+  <span class="na">push</span><span class="pi">:</span>
+    <span class="na">branches</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">main</span>
+
+<span class="na">jobs</span><span class="pi">:</span>
+  <span class="na">policy-check</span><span class="pi">:</span>
+    <span class="na">runs-on</span><span class="pi">:</span> <span class="s">ubuntu-latest</span>
+
+    <span class="na">steps</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Checkout repository</span>
+        <span class="na">uses</span><span class="pi">:</span> <span class="s">actions/checkout@v4</span>
+
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Setup Go</span>
+        <span class="na">uses</span><span class="pi">:</span> <span class="s">actions/setup-go@v5</span>
+        <span class="na">with</span><span class="pi">:</span>
+          <span class="na">go-version</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1.24'</span>
+
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Install Conftest</span>
+        <span class="na">run</span><span class="pi">:</span> <span class="pi">|</span>
+          <span class="s">go install github.com/open-policy-agent/conftest@v0.56.0</span>
+
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Validate Kubernetes policies</span>
+        <span class="na">run</span><span class="pi">:</span> <span class="pi">|</span>
+          <span class="s">conftest test k8s/ \</span>
+            <span class="s">--policy policy/</span>
+</code></pre></div></div>
+
+<p>This is an illustrative workflow; pin and maintain action versions and tool versions according to your organization’s dependency-management standards.</p>
+
+<p>The result:</p>
+
+<ul>
+  <li>If the deployment violates the policy, the GitHub Actions job fails.</li>
+  <li>If it satisfies the policy, the job passes.</li>
+  <li>You can configure branch protection to prevent merging until the required check succeeds.</li>
+</ul>
+
+<table>
+  <tbody>
+    <tr>
+      <td>![API Security in DevSecOps</td>
+      <td>Shift Left</td>
+      <td>Akto](/assets/images/posts/2026/akto-security-check.jpeg)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>You now have an automated security governance mechanism in your development workflow.</p>
+
+<h2 id="4-where-does-github-copilot-fit-into-this"><strong>4. Where does GitHub Copilot fit into this?</strong></h2>
+
+<p>This is where things become interesting.</p>
+
+<p>You don’t need to manually write every Rego policy. You can use GitHub Copilot Chat or Agent mode in VS Code to generate the policies, test cases, documentation, and GitHub Actions workflows.</p>
+
+<p>Think of Copilot as your <strong>Policy Development Assistant</strong>.</p>
+
+<p><strong>Policy development workflow using Copilot</strong></p>
+
+<ol>
+  <li>
+    <p><strong>Provide business requirements</strong></p>
+
+    <p>Explain your organization’s security and compliance rules to Copilot.</p>
+  </li>
+  <li>
+    <p><strong>Generate Rego policies</strong></p>
+
+    <p>Copilot translates requirements into executable policy rules.</p>
+  </li>
+  <li>
+    <p><strong>Generate test cases</strong></p>
+
+    <p>Copilot creates positive and negative test scenarios.</p>
+  </li>
+  <li>
+    <p><strong>Generate CI/CD integration</strong></p>
+
+    <p>Copilot creates GitHub Actions workflows to execute the policies.</p>
+  </li>
+  <li>
+    <p><strong>Review and improve</strong></p>
+
+    <p>Copilot helps explain failures, improve policy coverage, and update documentation.</p>
+  </li>
+</ol>
+
+<h3 id="practical-github-copilot-prompts"><strong>Practical GitHub Copilot prompts</strong></h3>
+
+<p>You can use the following prompts directly in Copilot Chat using Agent mode.</p>
+
+<p><strong>Prompt 1: Generate the policy</strong></p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create an Open Policy Agent (OPA) Policy as Code implementation using Rego.
+
+Business requirement:
+
+Every Kubernetes Deployment must run all containers as non-root users.
+
+Technical requirements:
+
+- Use Rego.
+- Detect missing securityContext.runAsNonRoot.
+- Reject configurations where runAsNonRoot is false.
+- Generate meaningful violation messages.
+- Follow current Rego syntax.
+- Save the policy under the policy directory.
+- Explain the generated policy.
+</code></pre></div></div>
+
+<p><strong>Prompt 2: Generate policy test cases</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Analyze all Rego policies in the policy directory.
+
+Generate comprehensive automated tests covering:
+
+1. Valid Kubernetes Deployment.
+2. Missing runAsNonRoot.
+3. runAsNonRoot set to false.
+4. Multiple containers where one violates the policy.
+5. Multiple containers where all comply.
+
+Use OPA's policy testing framework.
+
+Save the test files alongside the policies using the appropriate test naming convention.
+</code></pre></div></div>
+
+<p><strong>Prompt 3: Generate GitHub Actions integration</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create a production-ready GitHub Actions workflow to enforce all OPA policies in this repository.
+
+Requirements:
+
+- Run on pull requests and pushes to main.
+- Validate all Kubernetes YAML files using Conftest.
+- Run OPA policy unit tests.
+- Fail the pipeline when any policy violation is detected.
+- Pin dependencies and actions to approved versions.
+- Provide meaningful validation logs.
+- Keep the workflow reusable and maintainable.
+</code></pre></div></div>
+
+<h3 id="step-6-give-copilot-permanent-project-level-instructions"><strong>Step 6: Give Copilot permanent project-level instructions</strong></h3>
+
+<p>You can also create <code class="language-plaintext highlighter-rouge">.github/copilot-instructions.md</code>.</p>
+
+<p>This helps Copilot understand your organization’s policy development standards whenever you work in that repository.</p>
+
+<p>Example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Policy as Code Development Guidelines
+
+- Use Open Policy Agent (OPA) for policy enforcement.
+- Write policies using Rego.
+- Use Conftest for Kubernetes and Terraform validation.
+- Every policy must have positive and negative test cases.
+- Every policy must include meaningful violation messages.
+- Never weaken an existing security policy without approval.
+- All policy changes must include automated tests.
+- Use GitHub Actions for CI/CD enforcement.
+- Follow security and compliance best practices.
+</code></pre></div></div>
+
+<p>GitHub Copilot supports repository-wide custom instructions through this file. However, these instructions guide Copilot; they do not enforce security policies themselves. </p>
+
+<h2 id="5-other-real-world-applications-of-policy-as-code"><strong>5. Other real-world applications of Policy as Code</strong></h2>
+
+<p>PaC is not limited to Kubernetes. You can apply it across different layers of an enterprise application.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Area</th>
+      <th>Example policy</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Application security</td>
+      <td>No hardcoded credentials or secrets</td>
+    </tr>
+    <tr>
+      <td>API governance</td>
+      <td>All external APIs require authentication</td>
+    </tr>
+    <tr>
+      <td>Infrastructure</td>
+      <td>No publicly accessible production databases</td>
+    </tr>
+    <tr>
+      <td>Kubernetes</td>
+      <td>Containers cannot run as root</td>
+    </tr>
+    <tr>
+      <td>Database</td>
+      <td>Production databases must use encryption</td>
+    </tr>
+    <tr>
+      <td>CI/CD</td>
+      <td>Production deployment requires approval</td>
+    </tr>
+    <tr>
+      <td>Cloud governance</td>
+      <td>Resources must use approved regions</td>
+    </tr>
+    <tr>
+      <td>Financial compliance</td>
+      <td>Sensitive customer information must be encrypted</td>
+    </tr>
+    <tr>
+      <td>Repository governance</td>
+      <td>Pull requests must have mandatory reviewers</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Some particularly interesting applications for banking systems:</p>
+
+<p><strong>1. Financial data protection</strong></p>
+
+<p>Prevent developers from logging sensitive customer information, such as account numbers, card numbers, or personal identification details.</p>
+
+<p><strong>2. Access control</strong></p>
+
+<p>Enforce role-based authorization rules across microservices.</p>
+
+<p><strong>3. Deployment governance</strong></p>
+
+<p>Prevent deployments to production without required approvals and successful security checks.</p>
+
+<p><strong>4. Infrastructure governance</strong></p>
+
+<p>Ensure cloud resources comply with organizational security standards.</p>
+
+<p><strong>5. API security</strong></p>
+
+<p>Automatically validate authentication, authorization, and API security configurations.</p>
+
+<h2 id="6-recommended-technology-stack"><strong>6. Recommended technology stack</strong></h2>
+
+<p>Here are the technologies I would recommend exploring:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Technology</th>
+      <th>Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GitHub Copilot</td>
+      <td>AI-assisted policy development</td>
+    </tr>
+    <tr>
+      <td>OPA</td>
+      <td>Policy evaluation engine</td>
+    </tr>
+    <tr>
+      <td>Rego</td>
+      <td>Policy programming language</td>
+    </tr>
+    <tr>
+      <td>Conftest</td>
+      <td>Configuration policy testing</td>
+    </tr>
+    <tr>
+      <td>GitHub Actions</td>
+      <td>CI/CD policy enforcement</td>
+    </tr>
+    <tr>
+      <td>Kubernetes</td>
+      <td>Infrastructure policy enforcement</td>
+    </tr>
+    <tr>
+      <td>Terraform</td>
+      <td>Infrastructure as Code</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Useful official resources:</p>
+
+<ul>
+  <li><a href="https://www.openpolicyagent.org/docs">Open Policy Agent – Official Documentation</a></li>
+  <li><a href="https://www.openpolicyagent.org/docs/policy-language">Rego Policy Language</a></li>
+  <li><a href="https://www.openpolicyagent.org/docs/cicd?trk=article-ssr-frontend-pulse_little-text-block">OPA in CI/CD Pipelines</a></li>
+  <li><a href="https://www.openpolicyagent.org/docs/policy-testing?trk=article-ssr-frontend-pulse_little-text-block">OPA Policy Testing</a></li>
+  <li><a href="https://docs.github.com/en/copilot/reference/customization-cheat-sheet">GitHub Copilot Customization Guide</a></li>
+</ul>
+
+        
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#compliance" class="page__taxonomy-item" rel="tag">compliance</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#devops" class="page__taxonomy-item" rel="tag">devops</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#github-actions" class="page__taxonomy-item" rel="tag">github-actions</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#github-copilot" class="page__taxonomy-item" rel="tag">github-copilot</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#kubernetes" class="page__taxonomy-item" rel="tag">kubernetes</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#opa" class="page__taxonomy-item" rel="tag">opa</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#open-policy-agent" class="page__taxonomy-item" rel="tag">open-policy-agent</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#policy-as-code" class="page__taxonomy-item" rel="tag">policy-as-code</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#rego" class="page__taxonomy-item" rel="tag">rego</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#security" class="page__taxonomy-item" rel="tag">security</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#cloud-computing" class="page__taxonomy-item" rel="tag">Cloud Computing</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/categories/#devops" class="page__taxonomy-item" rel="tag">DevOps</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/categories/#security" class="page__taxonomy-item" rel="tag">Security</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time datetime="2026-04-01T00:00:00-04:00">April 01, 2026</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Policy+as+Code+%28PaC%29+and+how+to+implement+it+using+GitHub+Copilot%20https%3A%2F%2Fmahedee.net%2Fpolicy-as-code-pac-with-github-copilot%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmahedee.net%2Fpolicy-as-code-pac-with-github-copilot%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fmahedee.net%2Fpolicy-as-code-pac-with-github-copilot%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/securing-aspnet-web-api-app-using-azure-key-vault/" class="pagination--pager" title="Securing an ASP.NET Core Web API by Integrating Azure Key Vault
+">Previous</a>
+    
+    
+      <a href="#" class="pagination--pager disabled">Next</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">Comments</h4>
+      <div id="fb-root"></div>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v22.0&appId=941049278506928"></script>
+
+<div class="fb-comments" 
+     data-href="https://mahedee.net/policy-as-code-pac-with-github-copilot/" 
+     data-width="100%" 
+     data-numposts="10"
+     data-colorscheme="light"
+     data-order-by="social"
+     data-mobile="true">
+</div>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+    <div class="page__related">
+      <h4 class="page__related-title">You May Also Enjoy</h4>
+      <div class="grid__wrapper">
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/securing-aspnet-web-api-app-using-azure-key-vault/" rel="permalink">Securing an ASP.NET Core Web API by Integrating Azure Key Vault
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  19 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">This step-by-step tutorial demonstrates how to integrate Azure Key Vault with an ASP.NET Core Web API application. You will learn how to create a Key Vault, ...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/how-to-build-microservices-aspnet-core-apache-kafka-docker/" rel="permalink">How to Build a Sample Microservices Application Using ASP.NET Core, Apache Kafka, and Docker
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  24 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">This step-by-step tutorial demonstrates how to build a sample microservices application using ASP.NET Core, Apache Kafka, and Docker. You will learn how to d...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/implementing-distributed-transactions-saga-pattern-rabbitmq-aspnetcore.md/" rel="permalink">Implementing Distributed Transactions in Microservices: SAGA Pattern with RabbitMQ and ASP.NET Core
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  25 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Learn how to implement distributed transactions in microservices using the SAGA choreography pattern with RabbitMQ and ASP.NET Core. This comprehensive guide...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/middleware-in-aspnet-core-why-it-matters-and-how-to-build-custom-middleware/" rel="permalink">Middleware in ASP.NET Core: Why It Matters and How to Build Custom Middleware with a Real-World Examples
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  6 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Learn why middleware matters in ASP.NET Core and how to build custom middleware with practical, real-world examples used in modern applications.
+</p>
+  </article>
+</div>
+
+        
+      </div>
+    </div>
+  
+  
+</div>
+
+
+      <!-- AdSense disabled:
+      <ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-3654930341568980"
+     data-ad-slot="2244980843"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+     -->
+
+    </div>
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="Enter your search term..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    <li><i class="fas fa-fw fa-award" aria-hidden="true"></i> <a href = "https://mvp.microsoft.com/en-us/PublicProfile/5001294">MVP Profile</a></li> 
+    ||<li><i class="fas fa-fw fa-list-alt" aria-hidden="true"></i> <a href = "/categories/">Categories</a></li>
+    ||<li><i class="fas fa-fw fa-code" aria-hidden="true"></i> <a href = "#">Programming</a></li>  
+    ||<li><i class="fas fa-fw fa-globe" aria-hidden="true"></i> <a href = "/categories/#asp-net">ASP.NET</a></li> 
+    ||<li><a href = "#">AI & ML</a></li>
+    ||<li><a href = "#">Javascript</a></li>
+    ||<li><a href = "#">Software Architecture</a></li>
+    ||<li><a href = "#">Database</a></li>
+    ||<li><a href = "#">OOP</a></li>
+    ||<li><a href = "#">Design Pattern</a></li>  
+    ||<li><a href = "#">Algorithm</a></li>
+    ||<li><a href = "#">Interview Tips</a></li>
+    ||<li><a href = "#">Opinions</a></li>
+    ||<li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 Mahedee Hasan. 
+  <!-- Powered by  -->
+  <!-- <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>. -->
+</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script src="https://kit.fontawesome.com/4eee35f757.js"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id="></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', '', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+        <!-- AdSense disabled: Add sense code for all page : added globaly
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3654930341568980"
+        crossorigin="anonymous"></script>
+        -->
+
+  </body>
+</html>

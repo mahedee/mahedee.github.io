@@ -1,4 +1,562 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://mahedee.net/feed.xml" rel="self" type="application/atom+xml" /><link href="https://mahedee.net/" rel="alternate" type="text/html" /><updated>2026-03-25T19:26:41-04:00</updated><id>https://mahedee.net/feed.xml</id><title type="html">Think Simple</title><subtitle>Think Simple</subtitle><author><name>Mahedee Hasan</name></author><entry><title type="html">Securing an ASP.NET Core Web API by Integrating Azure Key Vault</title><link href="https://mahedee.net/securing-aspnet-web-api-app-using-azure-key-vault/" rel="alternate" type="text/html" title="Securing an ASP.NET Core Web API by Integrating Azure Key Vault" /><published>2026-03-07T00:00:00-05:00</published><updated>2026-03-07T00:00:00-05:00</updated><id>https://mahedee.net/securing-aspnet-web-api-app-using-azure-key-vault</id><content type="html" xml:base="https://mahedee.net/securing-aspnet-web-api-app-using-azure-key-vault/"><![CDATA[<p>Azure Key Vault is a Microsoft Azure service for securely storing and managing sensitive information — secrets (passwords, connection strings, API keys), cryptographic keys, and certificates. Instead of hardcoding secrets in config files or source code, your application fetches them from the vault at runtime. Access is controlled via Azure RBAC, every read is audit-logged, and services running in Azure can authenticate using Managed Identity — with zero credentials stored anywhere.</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://mahedee.net/feed.xml" rel="self" type="application/atom+xml" /><link href="https://mahedee.net/" rel="alternate" type="text/html" /><updated>2026-12-13T17:47:14-05:00</updated><id>https://mahedee.net/feed.xml</id><title type="html">Think Simple</title><subtitle>Think Simple</subtitle><author><name>Mahedee Hasan</name></author><entry><title type="html">Policy as Code (PaC) and how to implement it using GitHub Copilot</title><link href="https://mahedee.net/policy-as-code-pac-with-github-copilot/" rel="alternate" type="text/html" title="Policy as Code (PaC) and how to implement it using GitHub Copilot" /><published>2026-04-01T00:00:00-04:00</published><updated>2026-04-01T00:00:00-04:00</updated><id>https://mahedee.net/policy-as-code-pac-with-github-copilot</id><content type="html" xml:base="https://mahedee.net/policy-as-code-pac-with-github-copilot/"><![CDATA[<p><strong>Policy as Code (PaC)</strong> is an approach where you define organizational rules, security requirements, compliance standards, and technical governance policies in code rather than relying on manual reviews or documentation.</p>
+
+<p>These policies are automatically evaluated by software tools and enforced during the development, deployment, or runtime process.</p>
+
+<p>In simple terms:</p>
+
+<blockquote>
+  <p>Instead of telling developers what they should or should not do through documentation, you write executable rules that automatically check whether they are following those rules.</p>
+</blockquote>
+
+<p>GitHub Copilot can help you <strong>design, write, explain, test, and maintain these policies</strong>. However, Copilot is not the policy enforcement engine. You need a policy engine such as Open Policy Agent (OPA) to evaluate and enforce them.</p>
+
+<h2 id="1-why-do-we-need-policy-as-code"><strong>1. Why do we need Policy as Code?</strong></h2>
+
+<p>Imagine you are working on an enterprise banking application.</p>
+
+<p>Your organization has the following security and development policies:</p>
+
+<ul>
+  <li>All APIs must use authentication and authorization.</li>
+  <li>Developers cannot hardcode passwords, API keys, or secrets.</li>
+  <li>Production databases must not be publicly accessible.</li>
+  <li>All REST APIs must implement proper error handling.</li>
+  <li>Every production deployment must pass security checks.</li>
+  <li>All services must have appropriate logging and monitoring.</li>
+  <li>Developers must not deploy unapproved infrastructure.</li>
+</ul>
+
+<p>Traditionally, these policies might exist in Word documents, Confluence pages, or organizational guidelines.</p>
+
+<p>The problem is that developers may forget them, reviewers may miss violations, and different teams may interpret the policies differently.</p>
+
+<p>With Policy as Code, you convert these requirements into executable rules.</p>
+
+<p><strong>Traditional approach vs Policy as Code</strong></p>
+
+<p>Traditional</p>
+
+<p><img src="/assets/images/posts/2026/traditional.jpeg" alt="Traditional" /></p>
+
+<ul>
+  <li>Manual reviews</li>
+  <li>Documentation-based rules</li>
+  <li>Human-dependent enforcement</li>
+  <li>Inconsistent compliance</li>
+</ul>
+
+<p>Policy as Code</p>
+
+<p><img src="/assets/images/posts/2026/policy-as-code.jpeg" alt="Policy as Code" /></p>
+
+<ul>
+  <li>Automated validation</li>
+  <li>Executable rules</li>
+  <li>Consistent enforcement</li>
+  <li>Auditable compliance</li>
+</ul>
+
+<h2 id="2-how-does-policy-as-code-work"><strong>2. How does Policy as Code work?</strong></h2>
+
+<p>A typical Policy as Code architecture looks like this:</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    A["Developer writes code &lt;br/&gt; Application code / Terraform / Kubernetes manifests"]
+    B["GitHub Pull Request&lt;br/&gt;Code review and CI/CD pipeline triggered"]
+    C["Policy Engine&lt;br/&gt;OPA evaluates the code against defined policies"]
+    
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D{"Policy evaluation"}
+
+    D --&gt;|Compliant| E["✓  Compliant&lt;br/&gt;Allow the pipeline to continue"]
+    D --&gt;|Violation| F["✗  Violation&lt;br/&gt;Fail the pipeline and report the issue"]
+
+    style A fill:#111827,stroke:#1f2937,color:#ffffff
+    style B fill:#111827,stroke:#1f2937,color:#ffffff
+    style C fill:#111827,stroke:#1f2937,color:#ffffff
+    style D fill:#111827,stroke:#1f2937,color:#ffffff
+    style E fill:#111827,stroke:#22c55e,color:#ffffff
+    style F fill:#111827,stroke:#ef4444,color:#ffffff
+
+</code></pre>
+
+<p>The important point is that policies are checked automatically, consistently, and repeatedly.</p>
+
+<h2 id="3-example-enforce-kubernetes-security-policies"><strong>3. Example: Enforce Kubernetes security policies</strong></h2>
+
+<p>Let’s build a practical example using GitHub Copilot, Open Policy Agent (OPA), Rego, Conftest, and GitHub Actions.</p>
+
+<p>Imagine your banking organization has a policy:</p>
+
+<p><strong>Every Kubernetes application deployment must run containers as a non-root user.</strong></p>
+
+<p>In other words:</p>
+
+<ul>
+  <li>Containers must not run as root.</li>
+  <li>Every container must explicitly set <code class="language-plaintext highlighter-rouge">runAsNonRoot: true</code>.</li>
+  <li>If a developer forgets this configuration, the deployment must fail the CI/CD pipeline.</li>
+</ul>
+
+<p>We will automate this requirement.</p>
+
+<h3 id="step-1-create-the-project-structure"><strong>Step 1: Create the project structure</strong></h3>
+
+<p>Create a GitHub repository called <code class="language-plaintext highlighter-rouge">policy-as-code-demo</code>.</p>
+
+<p>Organize it like this:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>policy-as-code-demo/
+│
+├── .github/
+│   ├── workflows/
+│   │   └── policy-validation.yml
+│   └── copilot-instructions.md
+│
+├── policy/
+│   └── deployment.rego
+│
+├── k8s/
+│   └── deployment.yaml
+│
+└── README.md
+</code></pre></div></div>
+
+<h3 id="step-2-write-the-kubernetes-deployment"><strong>Step 2: Write the Kubernetes deployment</strong></h3>
+
+<p>Create <code class="language-plaintext highlighter-rouge">k8s/deployment.yaml</code>.</p>
+
+<p>Initially, let’s assume a developer creates this deployment:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: banking-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: banking-api
+  template:
+    metadata:
+      labels:
+        app: banking-api
+    spec:
+      containers:
+        - name: banking-api
+          image: banking-api:1.0
+          ports:
+            - containerPort: 8080
+</code></pre></div></div>
+
+<p>Notice that the developer has not configured <code class="language-plaintext highlighter-rouge">runAsNonRoot</code>.</p>
+
+<p>This violates our organization’s security policy.</p>
+
+<h3 id="step-3-define-the-policy-using-rego"><strong>Step 3: Define the policy using Rego</strong></h3>
+
+<p>Now create <code class="language-plaintext highlighter-rouge">policy/deployment.rego</code>.</p>
+
+<p>Rego is the declarative policy language used by OPA.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>package main
+
+deny contains msg if {
+    input.kind == "Deployment"
+
+    some container in input.spec.template.spec.containers
+
+    not container.securityContext.runAsNonRoot
+
+    msg := sprintf(
+        "Container '%s' must set runAsNonRoot to true",
+        [container.name]
+    )
+}
+</code></pre></div></div>
+
+<p>Let’s understand the important parts:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Rego statement</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">package main</code></td>
+      <td>Defines the policy package</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">input.kind</code></td>
+      <td>Checks the Kubernetes resource type</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">some container</code></td>
+      <td>Iterates through containers</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">not ...runAsNonRoot</code></td>
+      <td>Detects missing or false configuration</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">deny contains msg</code></td>
+      <td>Generates a policy violation message</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Our policy now knows what is allowed and what is prohibited.</p>
+
+<p>OPA evaluates structured input against these rules and produces policy decisions.</p>
+
+<h3 id="step-4-test-the-policy-locally"><strong>Step 4: Test the policy locally</strong></h3>
+
+<p>We will use <strong>Conftest</strong>, a tool that uses OPA and Rego to test configuration files, including Kubernetes YAML and Terraform configurations. </p>
+
+<p>Install Conftest by following its <a href="https://www.conftest.dev/install/">installation guide</a>.</p>
+
+<p>Run:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>conftest test k8s/deployment.yaml \
+  --policy policy/
+</code></pre></div></div>
+
+<p>Expected result: Failed</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>FAIL - k8s/deployment.yaml -
+Container 'banking-api' must set
+runAsNonRoot to true
+
+1 test, 0 passed, 0 warnings,
+1 failure
+</code></pre></div></div>
+
+<p>Now fix the Kubernetes configuration:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">containers</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">banking-api</span>
+    <span class="na">image</span><span class="pi">:</span> <span class="s">banking-api:1.0</span>
+    <span class="na">securityContext</span><span class="pi">:</span>
+      <span class="na">runAsNonRoot</span><span class="pi">:</span> <span class="kc">true</span>
+    <span class="na">ports</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">8080</span>
+</code></pre></div></div>
+
+<p>Run the same command again.</p>
+
+<p>Expected result: Passed</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1 test, 1 passed, 0 warnings,
+0 failures
+</code></pre></div></div>
+
+<p>We have successfully implemented our first Policy as Code rule!</p>
+
+<h3 id="step-5-automate-policy-enforcement-with-github-actions"><strong>Step 5: Automate policy enforcement with GitHub Actions</strong></h3>
+
+<p>Now let’s make this automatic.</p>
+
+<p>Whenever a developer creates a pull request or pushes changes, GitHub Actions will validate the Kubernetes deployment against our security policy.</p>
+
+<p>Create <code class="language-plaintext highlighter-rouge">.github/workflows/policy-validation.yml</code>.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">name</span><span class="pi">:</span> <span class="s">Policy Validation</span>
+
+<span class="na">on</span><span class="pi">:</span>
+  <span class="na">pull_request</span><span class="pi">:</span>
+  <span class="na">push</span><span class="pi">:</span>
+    <span class="na">branches</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">main</span>
+
+<span class="na">jobs</span><span class="pi">:</span>
+  <span class="na">policy-check</span><span class="pi">:</span>
+    <span class="na">runs-on</span><span class="pi">:</span> <span class="s">ubuntu-latest</span>
+
+    <span class="na">steps</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Checkout repository</span>
+        <span class="na">uses</span><span class="pi">:</span> <span class="s">actions/checkout@v4</span>
+
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Setup Go</span>
+        <span class="na">uses</span><span class="pi">:</span> <span class="s">actions/setup-go@v5</span>
+        <span class="na">with</span><span class="pi">:</span>
+          <span class="na">go-version</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1.24'</span>
+
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Install Conftest</span>
+        <span class="na">run</span><span class="pi">:</span> <span class="pi">|</span>
+          <span class="s">go install github.com/open-policy-agent/conftest@v0.56.0</span>
+
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Validate Kubernetes policies</span>
+        <span class="na">run</span><span class="pi">:</span> <span class="pi">|</span>
+          <span class="s">conftest test k8s/ \</span>
+            <span class="s">--policy policy/</span>
+</code></pre></div></div>
+
+<p>This is an illustrative workflow; pin and maintain action versions and tool versions according to your organization’s dependency-management standards.</p>
+
+<p>The result:</p>
+
+<ul>
+  <li>If the deployment violates the policy, the GitHub Actions job fails.</li>
+  <li>If it satisfies the policy, the job passes.</li>
+  <li>You can configure branch protection to prevent merging until the required check succeeds.</li>
+</ul>
+
+<table>
+  <tbody>
+    <tr>
+      <td>![API Security in DevSecOps</td>
+      <td>Shift Left</td>
+      <td>Akto](/assets/images/posts/2026/akto-security-check.jpeg)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>You now have an automated security governance mechanism in your development workflow.</p>
+
+<h2 id="4-where-does-github-copilot-fit-into-this"><strong>4. Where does GitHub Copilot fit into this?</strong></h2>
+
+<p>This is where things become interesting.</p>
+
+<p>You don’t need to manually write every Rego policy. You can use GitHub Copilot Chat or Agent mode in VS Code to generate the policies, test cases, documentation, and GitHub Actions workflows.</p>
+
+<p>Think of Copilot as your <strong>Policy Development Assistant</strong>.</p>
+
+<p><strong>Policy development workflow using Copilot</strong></p>
+
+<ol>
+  <li>
+    <p><strong>Provide business requirements</strong></p>
+
+    <p>Explain your organization’s security and compliance rules to Copilot.</p>
+  </li>
+  <li>
+    <p><strong>Generate Rego policies</strong></p>
+
+    <p>Copilot translates requirements into executable policy rules.</p>
+  </li>
+  <li>
+    <p><strong>Generate test cases</strong></p>
+
+    <p>Copilot creates positive and negative test scenarios.</p>
+  </li>
+  <li>
+    <p><strong>Generate CI/CD integration</strong></p>
+
+    <p>Copilot creates GitHub Actions workflows to execute the policies.</p>
+  </li>
+  <li>
+    <p><strong>Review and improve</strong></p>
+
+    <p>Copilot helps explain failures, improve policy coverage, and update documentation.</p>
+  </li>
+</ol>
+
+<h3 id="practical-github-copilot-prompts"><strong>Practical GitHub Copilot prompts</strong></h3>
+
+<p>You can use the following prompts directly in Copilot Chat using Agent mode.</p>
+
+<p><strong>Prompt 1: Generate the policy</strong></p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create an Open Policy Agent (OPA) Policy as Code implementation using Rego.
+
+Business requirement:
+
+Every Kubernetes Deployment must run all containers as non-root users.
+
+Technical requirements:
+
+- Use Rego.
+- Detect missing securityContext.runAsNonRoot.
+- Reject configurations where runAsNonRoot is false.
+- Generate meaningful violation messages.
+- Follow current Rego syntax.
+- Save the policy under the policy directory.
+- Explain the generated policy.
+</code></pre></div></div>
+
+<p><strong>Prompt 2: Generate policy test cases</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Analyze all Rego policies in the policy directory.
+
+Generate comprehensive automated tests covering:
+
+1. Valid Kubernetes Deployment.
+2. Missing runAsNonRoot.
+3. runAsNonRoot set to false.
+4. Multiple containers where one violates the policy.
+5. Multiple containers where all comply.
+
+Use OPA's policy testing framework.
+
+Save the test files alongside the policies using the appropriate test naming convention.
+</code></pre></div></div>
+
+<p><strong>Prompt 3: Generate GitHub Actions integration</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create a production-ready GitHub Actions workflow to enforce all OPA policies in this repository.
+
+Requirements:
+
+- Run on pull requests and pushes to main.
+- Validate all Kubernetes YAML files using Conftest.
+- Run OPA policy unit tests.
+- Fail the pipeline when any policy violation is detected.
+- Pin dependencies and actions to approved versions.
+- Provide meaningful validation logs.
+- Keep the workflow reusable and maintainable.
+</code></pre></div></div>
+
+<h3 id="step-6-give-copilot-permanent-project-level-instructions"><strong>Step 6: Give Copilot permanent project-level instructions</strong></h3>
+
+<p>You can also create <code class="language-plaintext highlighter-rouge">.github/copilot-instructions.md</code>.</p>
+
+<p>This helps Copilot understand your organization’s policy development standards whenever you work in that repository.</p>
+
+<p>Example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Policy as Code Development Guidelines
+
+- Use Open Policy Agent (OPA) for policy enforcement.
+- Write policies using Rego.
+- Use Conftest for Kubernetes and Terraform validation.
+- Every policy must have positive and negative test cases.
+- Every policy must include meaningful violation messages.
+- Never weaken an existing security policy without approval.
+- All policy changes must include automated tests.
+- Use GitHub Actions for CI/CD enforcement.
+- Follow security and compliance best practices.
+</code></pre></div></div>
+
+<p>GitHub Copilot supports repository-wide custom instructions through this file. However, these instructions guide Copilot; they do not enforce security policies themselves. </p>
+
+<h2 id="5-other-real-world-applications-of-policy-as-code"><strong>5. Other real-world applications of Policy as Code</strong></h2>
+
+<p>PaC is not limited to Kubernetes. You can apply it across different layers of an enterprise application.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Area</th>
+      <th>Example policy</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Application security</td>
+      <td>No hardcoded credentials or secrets</td>
+    </tr>
+    <tr>
+      <td>API governance</td>
+      <td>All external APIs require authentication</td>
+    </tr>
+    <tr>
+      <td>Infrastructure</td>
+      <td>No publicly accessible production databases</td>
+    </tr>
+    <tr>
+      <td>Kubernetes</td>
+      <td>Containers cannot run as root</td>
+    </tr>
+    <tr>
+      <td>Database</td>
+      <td>Production databases must use encryption</td>
+    </tr>
+    <tr>
+      <td>CI/CD</td>
+      <td>Production deployment requires approval</td>
+    </tr>
+    <tr>
+      <td>Cloud governance</td>
+      <td>Resources must use approved regions</td>
+    </tr>
+    <tr>
+      <td>Financial compliance</td>
+      <td>Sensitive customer information must be encrypted</td>
+    </tr>
+    <tr>
+      <td>Repository governance</td>
+      <td>Pull requests must have mandatory reviewers</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Some particularly interesting applications for banking systems:</p>
+
+<p><strong>1. Financial data protection</strong></p>
+
+<p>Prevent developers from logging sensitive customer information, such as account numbers, card numbers, or personal identification details.</p>
+
+<p><strong>2. Access control</strong></p>
+
+<p>Enforce role-based authorization rules across microservices.</p>
+
+<p><strong>3. Deployment governance</strong></p>
+
+<p>Prevent deployments to production without required approvals and successful security checks.</p>
+
+<p><strong>4. Infrastructure governance</strong></p>
+
+<p>Ensure cloud resources comply with organizational security standards.</p>
+
+<p><strong>5. API security</strong></p>
+
+<p>Automatically validate authentication, authorization, and API security configurations.</p>
+
+<h2 id="6-recommended-technology-stack"><strong>6. Recommended technology stack</strong></h2>
+
+<p>Here are the technologies I would recommend exploring:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Technology</th>
+      <th>Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GitHub Copilot</td>
+      <td>AI-assisted policy development</td>
+    </tr>
+    <tr>
+      <td>OPA</td>
+      <td>Policy evaluation engine</td>
+    </tr>
+    <tr>
+      <td>Rego</td>
+      <td>Policy programming language</td>
+    </tr>
+    <tr>
+      <td>Conftest</td>
+      <td>Configuration policy testing</td>
+    </tr>
+    <tr>
+      <td>GitHub Actions</td>
+      <td>CI/CD policy enforcement</td>
+    </tr>
+    <tr>
+      <td>Kubernetes</td>
+      <td>Infrastructure policy enforcement</td>
+    </tr>
+    <tr>
+      <td>Terraform</td>
+      <td>Infrastructure as Code</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Useful official resources:</p>
+
+<ul>
+  <li><a href="https://www.openpolicyagent.org/docs">Open Policy Agent – Official Documentation</a></li>
+  <li><a href="https://www.openpolicyagent.org/docs/policy-language">Rego Policy Language</a></li>
+  <li><a href="https://www.openpolicyagent.org/docs/cicd?trk=article-ssr-frontend-pulse_little-text-block">OPA in CI/CD Pipelines</a></li>
+  <li><a href="https://www.openpolicyagent.org/docs/policy-testing?trk=article-ssr-frontend-pulse_little-text-block">OPA Policy Testing</a></li>
+  <li><a href="https://docs.github.com/en/copilot/reference/customization-cheat-sheet">GitHub Copilot Customization Guide</a></li>
+</ul>]]></content><author><name>Mahedee Hasan</name></author><category term="DevOps" /><category term="Cloud Computing" /><category term="Security" /><category term="policy-as-code" /><category term="github-copilot" /><category term="open-policy-agent" /><category term="opa" /><category term="rego" /><category term="kubernetes" /><category term="github-actions" /><category term="compliance" /><category term="devops" /><category term="security" /><summary type="html"><![CDATA[Discover how Policy as Code turns organizational rules into executable checks, and learn how GitHub Copilot can help you author, test and maintain OPA/Rego policies for Kubernetes and CI/CD workflows.]]></summary></entry><entry><title type="html">Securing an ASP.NET Core Web API by Integrating Azure Key Vault</title><link href="https://mahedee.net/securing-aspnet-web-api-app-using-azure-key-vault/" rel="alternate" type="text/html" title="Securing an ASP.NET Core Web API by Integrating Azure Key Vault" /><published>2026-03-07T00:00:00-05:00</published><updated>2026-03-07T00:00:00-05:00</updated><id>https://mahedee.net/securing-aspnet-web-api-app-using-azure-key-vault</id><content type="html" xml:base="https://mahedee.net/securing-aspnet-web-api-app-using-azure-key-vault/"><![CDATA[<p>Azure Key Vault is a Microsoft Azure service for securely storing and managing sensitive information — secrets (passwords, connection strings, API keys), cryptographic keys, and certificates. Instead of hardcoding secrets in config files or source code, your application fetches them from the vault at runtime. Access is controlled via Azure RBAC, every read is audit-logged, and services running in Azure can authenticate using Managed Identity — with zero credentials stored anywhere.</p>
 
 <h2 id="what-well-build">What We’ll Build</h2>
 
@@ -7740,377 +8298,4 @@ Enhanced Bash scripting experience with syntax highlighting and IntelliSense.</p
 
 <p><strong>Remember</strong>: Extensions can slow down VS Code startup time, so regularly review and disable extensions you’re not actively using.</p>
 
-<p><em>Have suggestions for other must-have extensions? Feel free to share in the comments below!</em></p>]]></content><author><name>Mahedee Hasan</name></author><category term="VS Code" /><category term="Tools" /><category term="Productivity" /><category term="DevOps" /><category term="AI" /><category term="vscode" /><category term="extensions" /><category term="tools" /><category term="productivity" /><category term="development" /><category term="ai" /><category term="docker" /><category term="github" /><category term="markdown" /><category term="python" /><category term="csharp" /><category term="java" /><category term="angular" /><category term="reviewed_v02" /><summary type="html"><![CDATA[A comprehensive list of VS Code extensions I use daily for development, productivity, and coding efficiency across multiple languages and frameworks.]]></summary></entry><entry><title type="html">How to Clone a GitHub Issue Using PowerShell and Shell Scripts</title><link href="https://mahedee.net/clone_a_github_issue_using_shellscript/" rel="alternate" type="text/html" title="How to Clone a GitHub Issue Using PowerShell and Shell Scripts" /><published>2025-11-04T00:00:00-05:00</published><updated>2025-11-04T00:00:00-05:00</updated><id>https://mahedee.net/clone_a_github_issue_using_shellscript</id><content type="html" xml:base="https://mahedee.net/clone_a_github_issue_using_shellscript/"><![CDATA[<h2 id="overview">Overview</h2>
-
-<p>This comprehensive guide demonstrates how to clone GitHub issues using both PowerShell and shell scripts. The solution automatically creates a duplicate issue with the same title and body content, then closes the original issue with a reference to the newly created one.</p>
-
-<!-- completed up to -->
-
-<h2 id="what-is-issue-cloning">What is Issue Cloning?</h2>
-
-<p>Issue cloning is the process of creating a new GitHub issue that duplicates the content of an existing issue. This is useful for:</p>
-<ul>
-  <li>Moving issues between repositories</li>
-  <li>Creating templates from existing issues</li>
-  <li>Archiving resolved issues while maintaining their content</li>
-  <li>Reorganizing project workflows</li>
-</ul>
-
-<h2 id="prerequisites">Prerequisites</h2>
-
-<h3 id="1-installing-github-cli">1. Installing GitHub CLI</h3>
-
-<h4 id="on-windows-using-winget">On Windows using winget</h4>
-
-<p>First, check if winget is available:</p>
-
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Command</span><span class="w"> </span><span class="nx">winget</span><span class="w"> </span><span class="nt">-ErrorAction</span><span class="w"> </span><span class="nx">SilentlyContinue</span><span class="w">
-</span></code></pre></div></div>
-
-<p>If winget is not found, you can try adding it to your PATH:</p>
-
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">PATH</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="s2">";C:\Program Files\WindowsApps\Microsoft.DesktopAppInstaller_1.27.440.0_x64__8wekyb3d8bbwe"</span><span class="w">
-</span><span class="n">winget</span><span class="w"> </span><span class="nt">--version</span><span class="w">
-</span></code></pre></div></div>
-
-<p>Install GitHub CLI:</p>
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">winget</span><span class="w"> </span><span class="nx">install</span><span class="w"> </span><span class="nt">--id</span><span class="w"> </span><span class="nx">GitHub.cli</span><span class="w">
-</span></code></pre></div></div>
-
-<h4 id="alternative-installation-methods">Alternative Installation Methods</h4>
-
-<p><strong>Method 1: Manual Download</strong></p>
-<ul>
-  <li>Download from GitHub: https://github.com/cli/cli/releases</li>
-  <li>Install the <code class="language-plaintext highlighter-rouge">.msi</code> file for Windows</li>
-</ul>
-
-<p><strong>Method 2: Using Chocolatey</strong></p>
-<ul>
-  <li>Chocolatey is a package manager for Windows. Install GitHub CLI with:</li>
-</ul>
-
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">choco</span><span class="w"> </span><span class="nx">install</span><span class="w"> </span><span class="nx">gh</span><span class="w">
-</span></code></pre></div></div>
-
-<p><strong>Method 3: Direct Download</strong></p>
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$progressPreference</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'silentlyContinue'</span><span class="w">
-</span><span class="n">Invoke-WebRequest</span><span class="w"> </span><span class="nt">-Uri</span><span class="w"> </span><span class="nx">https://github.com/cli/cli/releases/latest/download/gh_windows_amd64.msi</span><span class="w"> </span><span class="nt">-OutFile</span><span class="w"> </span><span class="nx">gh_installer.msi</span><span class="w">
-</span><span class="n">Start-Process</span><span class="w"> </span><span class="nx">msiexec.exe</span><span class="w"> </span><span class="nt">-ArgumentList</span><span class="w"> </span><span class="s2">"/i"</span><span class="p">,</span><span class="w"> </span><span class="s2">"gh_installer.msi"</span><span class="p">,</span><span class="w"> </span><span class="s2">"/quiet"</span><span class="w"> </span><span class="nt">-Wait</span><span class="w">
-</span></code></pre></div></div>
-
-<h3 id="2-add-github-cli-to-path">2. Add GitHub CLI to PATH</h3>
-
-<p>After installation, add GitHub CLI to your system PATH:</p>
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">PATH</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="s2">";C:\Program Files\GitHub CLI"</span><span class="w">
-</span><span class="n">gh</span><span class="w"> </span><span class="nt">--version</span><span class="w">
-</span></code></pre></div></div>
-
-<h3 id="3-github-authentication">3. GitHub Authentication</h3>
-
-<p>Authenticate with GitHub:</p>
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh auth login
-</code></pre></div></div>
-
-<p>Follow the prompts to authenticate using your browser or personal access token.</p>
-
-<h2 id="solution-overview">Solution Overview</h2>
-
-<p>We’ve created two scripts that provide the same functionality:</p>
-<ol>
-  <li><strong>PowerShell Script</strong> (<code class="language-plaintext highlighter-rouge">clone_issue.ps1</code>) - Cross-platform PowerShell solution</li>
-  <li><strong>Shell Script</strong> (<code class="language-plaintext highlighter-rouge">clone_issue.sh</code>) - Traditional bash script</li>
-</ol>
-
-<p>Both scripts:</p>
-<ul>
-  <li>Accept issue number as a parameter</li>
-  <li>Retrieve the original issue’s title and body</li>
-  <li>Create a new issue with identical content</li>
-  <li>Add a reference note (“Cloned from #[original_issue_number]”)</li>
-  <li>Automatically close the original issue with a comment referencing the new issue</li>
-</ul>
-
-<p><strong>clone_issue.ps1</strong></p>
-
-<div class="language-ps highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
-<span class="nf">#!</span><span class="nv">/usr/bin/env</span> <span class="nf">pwsh</span>
-
-<span class="p">&lt;</span><span class="nf">#</span>
-<span class="nf">.SYNOPSIS</span>
-    <span class="nf">Clone</span> <span class="nf">a</span> <span class="nf">GitHub</span> <span class="nf">issue</span> <span class="nf">by</span> <span class="nf">creating</span> <span class="nf">a</span> <span class="nf">new</span> <span class="nf">issue</span> <span class="nf">with</span> <span class="nf">the</span> <span class="nf">same</span> <span class="nf">title</span> <span class="kr">and</span> <span class="nf">body.</span>
-
-<span class="nf">.AUTHOR</span>
-    <span class="nf">Mahedee</span> <span class="nf">Hasan</span>
-
-<span class="nf">.DESCRIPTION</span>
-    <span class="nf">This</span> <span class="nf">script</span> <span class="nf">uses</span> <span class="nf">GitHub</span> <span class="nf">CLI</span> <span class="nf">to</span> <span class="nf">retrieve</span> <span class="nf">an</span> <span class="nf">existing</span> <span class="nf">issue</span> <span class="kr">and</span> <span class="nf">create</span> <span class="nf">a</span> <span class="nf">new</span> <span class="nf">one</span>
-    <span class="nf">with</span> <span class="nf">the</span> <span class="nf">same</span> <span class="nf">content,</span> <span class="nf">adding</span> <span class="nf">a</span> <span class="nf">note</span> <span class="nf">that</span> <span class="nf">it</span> <span class="nf">was</span> <span class="nf">cloned</span> <span class="nf">from</span> <span class="nf">the</span> <span class="nf">original.</span>
-    <span class="nf">After</span> <span class="nf">successful</span> <span class="nf">creation,</span> <span class="nf">it</span> <span class="nf">closes</span> <span class="nf">the</span> <span class="nf">original</span> <span class="nf">issue</span> <span class="nf">with</span> <span class="nf">a</span> <span class="nf">comment</span> <span class="nf">referencing</span> <span class="nf">the</span> <span class="nf">new</span> <span class="nf">issue.</span>
-
-<span class="nf">.PARAMETER</span> <span class="nf">IssueNumber</span>
-    <span class="nf">The</span> <span class="nf">issue</span> <span class="nf">number</span> <span class="nf">to</span> <span class="nf">clone.</span>
-
-<span class="nf">.PARAMETER</span> <span class="nf">Repository</span>
-    <span class="nf">The</span> <span class="nf">repository</span> <span class="nf">in</span> <span class="nf">format</span> <span class="nf">"owner</span><span class="nv">/repo".</span> <span class="nf">Defaults</span> <span class="nf">to</span> <span class="nf">"mahedee</span><span class="nv">/rnd".</span>
-
-<span class="nf">.EXAMPLE</span>
-    <span class="nf">.\clone_issue.ps1</span> <span class="nf">-IssueNumber</span> <span class="mf">7</span>
-    
-<span class="nf">.EXAMPLE</span>
-    <span class="nf">.\clone_issue.ps1</span> <span class="nf">-IssueNumber</span> <span class="mf">7</span> <span class="nf">-Repository</span> <span class="nf">"username</span><span class="nv">/repository"</span>
-
-<span class="nf">.EXAMPLE</span>
-    <span class="nf">.\clone_issue.ps1</span> <span class="mf">9</span>
-<span class="nf">#</span><span class="p">&gt;</span>
-
-<span class="nf">param</span><span class="s">(
-    [Parameter(Mandatory=$true)]
-    [int]$IssueNumber,
-    
-    [Parameter(Mandatory=$false)]
-    [string]$Repository = "arisha/myrepo"
-)</span>
-
-<span class="nf">#</span> <span class="nf">Check</span> <span class="kr">if</span> <span class="nf">GitHub</span> <span class="nf">CLI</span> <span class="nf">is</span> <span class="nf">available</span>
-<span class="nf">try</span> <span class="p">{</span>
-    <span class="nf">$null</span> <span class="nf">=</span> <span class="nf">Get-Command</span> <span class="nf">gh</span> <span class="nf">-ErrorAction</span> <span class="nf">Stop</span>
-<span class="p">}</span> <span class="nf">catch</span> <span class="p">{</span>
-    <span class="nf">Write-Error</span> <span class="nf">"GitHub</span> <span class="nf">CLI</span> <span class="s">(gh)</span> <span class="nf">is</span> <span class="kr">not</span> <span class="nf">found.</span> <span class="nf">Please</span> <span class="nf">install</span> <span class="nf">GitHub</span> <span class="nf">CLI</span> <span class="kr">and</span> <span class="nf">ensure</span> <span class="nf">it's</span> <span class="nf">in</span> <span class="nf">your</span> <span class="nf">PATH."</span>
-    <span class="nb">exit</span> <span class="mf">1</span>
-<span class="p">}</span>
-
-<span class="nf">try</span> <span class="p">{</span>
-    <span class="nf">Write-Host</span> <span class="nf">"Retrieving</span> <span class="nf">issue</span> <span class="nf">#$IssueNumber</span> <span class="nf">from</span> <span class="nf">repository</span> <span class="nf">$Repository..."</span>
-    
-    <span class="nf">#</span> <span class="nf">Get</span> <span class="nf">issue</span> <span class="nf">title</span>
-    <span class="nf">$title</span> <span class="nf">=</span> <span class="nf">gh</span> <span class="nf">issue</span> <span class="nf">view</span> <span class="nf">$IssueNumber</span> <span class="nf">-R</span> <span class="nf">$Repository</span> <span class="nf">--json</span> <span class="nf">title</span> <span class="nf">-q</span> <span class="nf">.title</span>
-    <span class="kr">if</span> <span class="s">($LASTEXITCODE -ne 0)</span> <span class="p">{</span>
-        <span class="nf">Write-Error</span> <span class="nf">"Failed</span> <span class="nf">to</span> <span class="nf">retrieve</span> <span class="nf">issue</span> <span class="nf">#$IssueNumber.</span> <span class="nf">Please</span> <span class="nf">check</span> <span class="kr">if</span> <span class="nf">the</span> <span class="nf">issue</span> <span class="nf">exists</span> <span class="kr">and</span> <span class="nf">you</span> <span class="nf">have</span> <span class="nf">access</span> <span class="nf">to</span> <span class="nf">the</span> <span class="nf">repository."</span>
-        <span class="nb">exit</span> <span class="mf">1</span>
-    <span class="p">}</span>
-    
-    <span class="nf">#</span> <span class="nf">Get</span> <span class="nf">issue</span> <span class="nf">body</span>
-    <span class="nf">$body</span> <span class="nf">=</span> <span class="nf">gh</span> <span class="nf">issue</span> <span class="nf">view</span> <span class="nf">$IssueNumber</span> <span class="nf">-R</span> <span class="nf">$Repository</span> <span class="nf">--json</span> <span class="nf">body</span> <span class="nf">-q</span> <span class="nf">.body</span>
-    <span class="kr">if</span> <span class="s">($LASTEXITCODE -ne 0)</span> <span class="p">{</span>
-        <span class="nf">Write-Error</span> <span class="nf">"Failed</span> <span class="nf">to</span> <span class="nf">retrieve</span> <span class="nf">issue</span> <span class="nf">body</span> <span class="kr">for</span> <span class="nf">#$IssueNumber."</span>
-        <span class="nb">exit</span> <span class="mf">1</span>
-    <span class="p">}</span>
-    
-    <span class="nf">#</span> <span class="nf">Create</span> <span class="nf">the</span> <span class="nf">cloned</span> <span class="nf">issue</span> <span class="nf">body</span> <span class="nf">with</span> <span class="nf">reference</span> <span class="nf">to</span> <span class="nf">original</span>
-    <span class="nf">$clonedBody</span> <span class="nf">=</span> <span class="nf">"$body`n`nCloned</span> <span class="nf">from</span> <span class="nf">#$IssueNumber"</span>
-    
-    <span class="nf">Write-Host</span> <span class="nf">"Creating</span> <span class="nf">new</span> <span class="nf">issue</span> <span class="nf">with</span> <span class="nf">title:</span> <span class="nf">$title"</span>
-    
-    <span class="nf">#</span> <span class="nf">Create</span> <span class="nf">new</span> <span class="nf">issue</span> <span class="kr">and</span> <span class="nf">capture</span> <span class="nf">the</span> <span class="nf">result</span>
-    <span class="nf">$createOutput</span> <span class="nf">=</span> <span class="nf">gh</span> <span class="nf">issue</span> <span class="nf">create</span> <span class="nf">-R</span> <span class="nf">$Repository</span> <span class="nf">--title</span> <span class="nf">"$title"</span> <span class="nf">--body</span> <span class="nf">"$clonedBody"</span> <span class="mf">2</span><span class="p">&gt;</span><span class="nf">&amp;1</span>
-    
-    <span class="kr">if</span> <span class="s">($LASTEXITCODE -eq 0)</span> <span class="p">{</span>
-        <span class="nf">#</span> <span class="nf">Extract</span> <span class="nf">issue</span> <span class="nf">number</span> <span class="nf">from</span> <span class="nf">URL</span> <span class="s">(format: https://github.com/owner/repo/issues/123)</span>
-        <span class="kr">if</span> <span class="s">($createOutput -match '/issues/(</span><span class="se">\</span><span class="err">d+</span><span class="se">)</span><span class="s">$') {
-            $newIssueNumber = $matches[1]
-            Write-Host "Successfully created new issue #$newIssueNumber!" -ForegroundColor Green
-            
-            # Close the original issue with a comment
-            Write-Host "Closing original issue #$IssueNumber..."
-            $closeComment = "Created new issue #$newIssueNumber"
-            
-            gh issue close $IssueNumber -R $Repository --comment "$closeComment"
-            
-            if ($LASTEXITCODE -eq 0) {
-                Write-Host "Successfully closed original issue #$IssueNumber with reference to new issue #$newIssueNumber!" -ForegroundColor Green
-            } else {
-                Write-Warning "New issue #$newIssueNumber was created, but failed to close the original issue #$IssueNumber."
-            }
-        } else {
-            Write-Host "New issue created successfully, but couldn't extract issue number from output: $createOutput" -ForegroundColor Yellow
-            Write-Warning "Please manually close issue #$IssueNumber if needed."
-        }
-    } else {
-        Write-Error "Failed to create the cloned issue. Error: $createOutput"
-        exit 1
-    }
-    
-} catch {
-    Write-Error "An error occurred: $($_.Exception.Message)"
-    exit 1
-}
-</span></code></pre></div></div>
-
-<p><strong>clone_issue.sh</strong></p>
-
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/bin/bash</span>
-
-<span class="c"># Clone a GitHub issue by creating a new issue with the same title and body,</span>
-<span class="c"># then close the original issue with a comment referencing the new one.</span>
-<span class="c">#</span>
-<span class="c"># Author: Mahedee Hasan</span>
-<span class="c">#</span>
-<span class="c"># Usage: ./clone_issue.sh &lt;issue_number&gt; [repository]</span>
-<span class="c">#</span>
-<span class="c"># Parameters:</span>
-<span class="c">#   issue_number: The issue number to clone (required)</span>
-<span class="c">#   repository:   The repository in format "owner/repo" (optional, defaults to "mahedee/rnd")</span>
-<span class="c">#</span>
-<span class="c"># Examples:</span>
-<span class="c">#   ./clone_issue.sh 7</span>
-<span class="c">#   ./clone_issue.sh 7 "username/repository"</span>
-
-<span class="c"># Add GitHub CLI to PATH</span>
-<span class="nb">export </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PATH</span><span class="s2">:/c/Program Files/GitHub CLI"</span>
-
-<span class="c"># Check if issue number is provided</span>
-<span class="k">if</span> <span class="o">[</span> <span class="nt">-z</span> <span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span> <span class="o">]</span><span class="p">;</span> <span class="k">then
-    </span><span class="nb">echo</span> <span class="s2">"Error: Issue number is required"</span>
-    <span class="nb">echo</span> <span class="s2">"Usage: </span><span class="nv">$0</span><span class="s2"> &lt;issue_number&gt; [repository]"</span>
-    <span class="nb">exit </span>1
-<span class="k">fi
-
-</span><span class="nv">ISSUE</span><span class="o">=</span><span class="nv">$1</span>
-<span class="nv">REPO</span><span class="o">=</span><span class="k">${</span><span class="nv">2</span><span class="k">:-</span><span class="s2">"arisha/myrepo"</span><span class="k">}</span>
-
-<span class="c"># Check if GitHub CLI is available</span>
-<span class="k">if</span> <span class="o">!</span> <span class="nb">command</span> <span class="nt">-v</span> gh &amp;&gt; /dev/null<span class="p">;</span> <span class="k">then
-    </span><span class="nb">echo</span> <span class="s2">"Error: GitHub CLI (gh) is not found. Please install GitHub CLI and ensure it's in your PATH."</span>
-    <span class="nb">exit </span>1
-<span class="k">fi
-
-</span><span class="nb">echo</span> <span class="s2">"Retrieving issue #</span><span class="nv">$ISSUE</span><span class="s2"> from repository </span><span class="nv">$REPO</span><span class="s2">..."</span>
-
-<span class="c"># Get issue title</span>
-<span class="nv">TITLE</span><span class="o">=</span><span class="si">$(</span>gh issue view <span class="nv">$ISSUE</span> <span class="nt">-R</span> <span class="nv">$REPO</span> <span class="nt">--json</span> title <span class="nt">-q</span> .title<span class="si">)</span>
-<span class="k">if</span> <span class="o">[</span> <span class="nv">$?</span> <span class="nt">-ne</span> 0 <span class="o">]</span><span class="p">;</span> <span class="k">then
-    </span><span class="nb">echo</span> <span class="s2">"Error: Failed to retrieve issue #</span><span class="nv">$ISSUE</span><span class="s2">. Please check if the issue exists and you have access to the repository."</span>
-    <span class="nb">exit </span>1
-<span class="k">fi</span>
-
-<span class="c"># Get issue body</span>
-<span class="nv">BODY</span><span class="o">=</span><span class="si">$(</span>gh issue view <span class="nv">$ISSUE</span> <span class="nt">-R</span> <span class="nv">$REPO</span> <span class="nt">--json</span> body <span class="nt">-q</span> .body<span class="si">)</span>
-<span class="k">if</span> <span class="o">[</span> <span class="nv">$?</span> <span class="nt">-ne</span> 0 <span class="o">]</span><span class="p">;</span> <span class="k">then
-    </span><span class="nb">echo</span> <span class="s2">"Error: Failed to retrieve issue body for #</span><span class="nv">$ISSUE</span><span class="s2">."</span>
-    <span class="nb">exit </span>1
-<span class="k">fi
-
-</span><span class="nb">echo</span> <span class="s2">"Creating new issue with title: </span><span class="nv">$TITLE</span><span class="s2">"</span>
-
-<span class="c"># Create the cloned issue body with reference to original</span>
-<span class="nv">CLONED_BODY</span><span class="o">=</span><span class="s2">"</span><span class="nv">$BODY</span><span class="s2">
-
-Cloned from #</span><span class="nv">$ISSUE</span><span class="s2">"</span>
-
-<span class="c"># Create new issue and capture the result</span>
-<span class="nv">CREATE_OUTPUT</span><span class="o">=</span><span class="si">$(</span>gh issue create <span class="nt">-R</span> <span class="nv">$REPO</span> <span class="nt">--title</span> <span class="s2">"</span><span class="nv">$TITLE</span><span class="s2">"</span> <span class="nt">--body</span> <span class="s2">"</span><span class="nv">$CLONED_BODY</span><span class="s2">"</span> 2&gt;&amp;1<span class="si">)</span>
-<span class="nv">CREATE_EXIT_CODE</span><span class="o">=</span><span class="nv">$?</span>
-
-<span class="k">if</span> <span class="o">[</span> <span class="nv">$CREATE_EXIT_CODE</span> <span class="nt">-eq</span> 0 <span class="o">]</span><span class="p">;</span> <span class="k">then</span>
-    <span class="c"># Extract issue number from URL (format: https://github.com/owner/repo/issues/123)</span>
-    <span class="k">if</span> <span class="o">[[</span> <span class="nv">$CREATE_OUTPUT</span> <span class="o">=</span>~ /issues/<span class="o">([</span>0-9]+<span class="o">)</span><span class="nv">$ </span><span class="o">]]</span><span class="p">;</span> <span class="k">then
-        </span><span class="nv">NEW_ISSUE_NUMBER</span><span class="o">=</span><span class="s2">"</span><span class="k">${</span><span class="nv">BASH_REMATCH</span><span class="p">[1]</span><span class="k">}</span><span class="s2">"</span>
-        <span class="nb">echo</span> <span class="s2">"Successfully created new issue #</span><span class="nv">$NEW_ISSUE_NUMBER</span><span class="s2">!"</span>
-        
-        <span class="c"># Close the original issue with a comment</span>
-        <span class="nb">echo</span> <span class="s2">"Closing original issue #</span><span class="nv">$ISSUE</span><span class="s2">..."</span>
-        <span class="nv">CLOSE_COMMENT</span><span class="o">=</span><span class="s2">"Created new issue #</span><span class="nv">$NEW_ISSUE_NUMBER</span><span class="s2">"</span>
-        
-        gh issue close <span class="nv">$ISSUE</span> <span class="nt">-R</span> <span class="nv">$REPO</span> <span class="nt">--comment</span> <span class="s2">"</span><span class="nv">$CLOSE_COMMENT</span><span class="s2">"</span>
-        
-        <span class="k">if</span> <span class="o">[</span> <span class="nv">$?</span> <span class="nt">-eq</span> 0 <span class="o">]</span><span class="p">;</span> <span class="k">then
-            </span><span class="nb">echo</span> <span class="s2">"Successfully closed original issue #</span><span class="nv">$ISSUE</span><span class="s2"> with reference to new issue #</span><span class="nv">$NEW_ISSUE_NUMBER</span><span class="s2">!"</span>
-        <span class="k">else
-            </span><span class="nb">echo</span> <span class="s2">"Warning: New issue #</span><span class="nv">$NEW_ISSUE_NUMBER</span><span class="s2"> was created, but failed to close the original issue #</span><span class="nv">$ISSUE</span><span class="s2">."</span>
-        <span class="k">fi
-    else
-        </span><span class="nb">echo</span> <span class="s2">"New issue created successfully, but couldn't extract issue number from output: </span><span class="nv">$CREATE_OUTPUT</span><span class="s2">"</span>
-        <span class="nb">echo</span> <span class="s2">"Warning: Please manually close issue #</span><span class="nv">$ISSUE</span><span class="s2"> if needed."</span>
-    <span class="k">fi
-else
-    </span><span class="nb">echo</span> <span class="s2">"Error: Failed to create the cloned issue. Error: </span><span class="nv">$CREATE_OUTPUT</span><span class="s2">"</span>
-    <span class="nb">exit </span>1
-<span class="k">fi</span>
-</code></pre></div></div>
-
-<h2 id="powershell-script-implementation">PowerShell Script Implementation</h2>
-
-<h3 id="script-features">Script Features</h3>
-
-<p>The PowerShell script (<code class="language-plaintext highlighter-rouge">clone_issue.ps1</code>) offers:</p>
-<ul>
-  <li><strong>Parameter validation</strong> with mandatory issue number</li>
-  <li><strong>Flexible repository specification</strong> (defaults to “arisha/myrepo”)</li>
-  <li><strong>Comprehensive error handling</strong> with detailed messages</li>
-  <li><strong>Built-in help documentation</strong> using PowerShell comment-based help</li>
-  <li><strong>Cross-platform compatibility</strong> (Windows, Linux, macOS)</li>
-</ul>
-
-<h3 id="usage-examples">Usage Examples</h3>
-
-<p><strong>Basic usage:</strong></p>
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">.</span><span class="n">\clone_issue.ps1</span><span class="w"> </span><span class="nt">-IssueNumber</span><span class="w"> </span><span class="nx">9</span><span class="w">
-</span></code></pre></div></div>
-
-<p><strong>Short parameter syntax:</strong></p>
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">.</span><span class="n">\clone_issue.ps1</span><span class="w"> </span><span class="nx">9</span><span class="w">
-</span></code></pre></div></div>
-
-<p><strong>With custom repository:</strong></p>
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">.</span><span class="n">\clone_issue.ps1</span><span class="w"> </span><span class="nt">-IssueNumber</span><span class="w"> </span><span class="nx">9</span><span class="w"> </span><span class="nt">-Repository</span><span class="w"> </span><span class="s2">"username/repository"</span><span class="w">
-</span></code></pre></div></div>
-
-<p><strong>Get help:</strong></p>
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Help</span><span class="w"> </span><span class="o">.</span><span class="nx">\clone_issue.ps1</span><span class="w"> </span><span class="nt">-Full</span><span class="w">
-</span></code></pre></div></div>
-
-<h3 id="script-workflow">Script Workflow</h3>
-
-<ol>
-  <li><strong>Validation</strong>: Checks if GitHub CLI is installed and accessible</li>
-  <li><strong>Retrieval</strong>: Fetches the original issue’s title and body using <code class="language-plaintext highlighter-rouge">gh issue view</code></li>
-  <li><strong>Creation</strong>: Creates a new issue with the same content plus a clone reference</li>
-  <li><strong>Extraction</strong>: Parses the new issue URL to extract the issue number</li>
-  <li><strong>Closure</strong>: Closes the original issue with a comment linking to the new issue</li>
-</ol>
-
-<h2 id="shell-script-implementation">Shell Script Implementation</h2>
-
-<h3 id="script-features-1">Script Features</h3>
-
-<p>The shell script (<code class="language-plaintext highlighter-rouge">clone_issue.sh</code>) provides:</p>
-<ul>
-  <li><strong>Command-line parameter support</strong> for issue number and repository</li>
-  <li><strong>POSIX-compliant bash scripting</strong> for maximum compatibility</li>
-  <li><strong>Regex pattern matching</strong> for URL parsing</li>
-  <li><strong>Comprehensive error checking</strong> with exit codes</li>
-  <li><strong>Git Bash compatibility</strong> on Windows</li>
-</ul>
-
-<h3 id="usage-examples-1">Usage Examples</h3>
-
-<p><strong>Basic usage:</strong></p>
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./clone_issue.sh 9
-</code></pre></div></div>
-
-<p><strong>With custom repository:</strong></p>
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./clone_issue.sh 9 <span class="s2">"username/repository"</span>
-</code></pre></div></div>
-
-<p><strong>Make script executable (Linux/macOS):</strong></p>
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod</span> +x clone_issue.sh
-./clone_issue.sh 9
-</code></pre></div></div>
-
-<h3 id="script-workflow-1">Script Workflow</h3>
-
-<ol>
-  <li><strong>Parameter Check</strong>: Validates that issue number is provided</li>
-  <li><strong>CLI Verification</strong>: Ensures GitHub CLI is available in PATH</li>
-  <li><strong>Data Retrieval</strong>: Uses <code class="language-plaintext highlighter-rouge">gh issue view</code> with JSON output parsing</li>
-  <li><strong>Issue Creation</strong>: Creates new issue and captures the output</li>
-  <li><strong>URL Parsing</strong>: Extracts issue number using bash regex matching</li>
-  <li><strong>Original Closure</strong>: Closes the original issue with reference comment</li>
-</ol>
-
-<h2 id="conclusion">Conclusion</h2>
-
-<p>This comprehensive solution provides robust GitHub issue cloning capabilities using both PowerShell and shell scripts. The automated workflow saves time while maintaining data integrity and providing proper cross-references between original and cloned issues.</p>
-
-<p>Choose the PowerShell script for cross-platform compatibility and advanced parameter handling, or use the shell script for lightweight, POSIX-compliant environments. Both scripts provide the same core functionality with appropriate error handling and user feedback. Happy coding!</p>]]></content><author><name>Mahedee Hasan</name></author><category term="Github" /><category term="DevOps" /><category term="Tools" /><category term="Command" /><category term="github" /><category term="git" /><category term="powershell" /><category term="shell" /><category term="bash" /><category term="automation" /><category term="github-issues" /><category term="devops" /><category term="command" /><category term="tools" /><summary type="html"><![CDATA[Step-by-step guide to cloning GitHub issues using PowerShell and shell scripts to automate issue duplication and improve workflow efficiency]]></summary></entry></feed>
+<p><em>Have suggestions for other must-have extensions? Feel free to share in the comments below!</em></p>]]></content><author><name>Mahedee Hasan</name></author><category term="VS Code" /><category term="Tools" /><category term="Productivity" /><category term="DevOps" /><category term="AI" /><category term="vscode" /><category term="extensions" /><category term="tools" /><category term="productivity" /><category term="development" /><category term="ai" /><category term="docker" /><category term="github" /><category term="markdown" /><category term="python" /><category term="csharp" /><category term="java" /><category term="angular" /><category term="reviewed_v02" /><summary type="html"><![CDATA[A comprehensive list of VS Code extensions I use daily for development, productivity, and coding efficiency across multiple languages and frameworks.]]></summary></entry></feed>

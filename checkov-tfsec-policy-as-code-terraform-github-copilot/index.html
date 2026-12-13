@@ -1,0 +1,1245 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot - Think Simple</title>
+<meta name="description" content="Implement automated Terraform security policies using Checkov, tfsec, GitHub Actions and GitHub Copilot. This guide covers built-in and custom checks, policy testing, CI enforcement and an enterprise-ready scanning architecture.">
+
+
+  <meta name="author" content="Mahedee Hasan">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Think Simple">
+<meta property="og:title" content="Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot">
+<meta property="og:url" content="https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/">
+
+
+  <meta property="og:description" content="Implement automated Terraform security policies using Checkov, tfsec, GitHub Actions and GitHub Copilot. This guide covers built-in and custom checks, policy testing, CI enforcement and an enterprise-ready scanning architecture.">
+
+
+
+  <meta property="og:image" content="https://mahedee.net/assets/images/post_banner01.jpeg">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-04-02T00:00:00-04:00">
+
+
+
+
+
+  
+
+  
+    <meta property="fb:app_id" content="941049278506928">
+  
+
+
+<link rel="canonical" href="https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "Mahedee Hasan",
+      "url": "https://mahedee.net/"
+    
+  }
+</script>
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="Think Simple Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+<!-- SEO tags -->
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot | Think Simple</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot" />
+<meta name="author" content="Mahedee Hasan" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Implement automated Terraform security policies using Checkov, tfsec, GitHub Actions and GitHub Copilot. This guide covers built-in and custom checks, policy testing, CI enforcement and an enterprise-ready scanning architecture." />
+<meta property="og:description" content="Implement automated Terraform security policies using Checkov, tfsec, GitHub Actions and GitHub Copilot. This guide covers built-in and custom checks, policy testing, CI enforcement and an enterprise-ready scanning architecture." />
+<link rel="canonical" href="https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/" />
+<meta property="og:url" content="https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/" />
+<meta property="og:site_name" content="Think Simple" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-04-02T00:00:00-04:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot" />
+<meta name="twitter:site" content="@" />
+<meta name="twitter:creator" content="@Mahedee Hasan" />
+<meta property="fb:app_id" content="941049278506928" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Mahedee Hasan"},"dateModified":"2026-04-02T00:00:00-04:00","datePublished":"2026-04-02T00:00:00-04:00","description":"Implement automated Terraform security policies using Checkov, tfsec, GitHub Actions and GitHub Copilot. This guide covers built-in and custom checks, policy testing, CI enforcement and an enterprise-ready scanning architecture.","headline":"Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot","mainEntityOfPage":{"@type":"WebPage","@id":"https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/"},"url":"https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+    <!-- start custom head snippets -->
+
+<!-- insert favicons. use https://realfavicongenerator.net/ -->
+
+<!-- end custom head snippets -->
+
+
+
+     
+  </head>
+
+  <body class="layout--single wide">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          Think Simple
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/" >Home</a>
+            </li><li class="masthead__menu-item">
+              <a href="/categories" >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a href="/about/" >About</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+
+
+<div itemscope itemtype="https://schema.org/Person">
+
+  
+    <div class="author__avatar">
+      
+
+      
+        <img src="/assets/images/me.jpg" alt="Mahedee Hasan" itemprop="image">
+      
+    </div>
+  
+
+  <div class="author__content">
+    
+      <h3 class="author__name" itemprop="name">Mahedee Hasan</h3>
+    
+    
+      <div class="author__bio" itemprop="description">
+        <p>I am a Microsoft MVP (12th times), programmer, software developer, software architect, consultant, author, researcher, technical blogger, technical speaker, trainer and learner. I have more than 17 years experience in the field of software design and development.</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+        <li itemprop="homeLocation" itemscope itemtype="https://schema.org/Place">
+          <i class="fas fa-fw fa-map-marker-alt" aria-hidden="true"></i> <span itemprop="name">Toronto, Ontario, Canada</span>
+        </li>
+      
+
+      
+        
+          
+            <li><a href="mailto:mahedee.hasan@gmail.com" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-envelope-square" aria-hidden="true"></i> Email</a></li>
+          
+        
+          
+            <li><a href="https://mahedee.net" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-link" aria-hidden="true"></i> Website</a></li>
+          
+        
+          
+            <li><a href="https://mvp.microsoft.com/en-us/PublicProfile/5001294" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-award" aria-hidden="true"></i> MVP</a></li>
+          
+        
+          
+            <li><a href="https://www.linkedin.com/in/mahedee/" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i> LinkedIn</a></li>
+          
+        
+          
+            <li><a href="https://twitter.com/mahedeehasan" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-twitter-square" aria-hidden="true"></i> Twitter</a></li>
+          
+        
+          
+            <li><a href="https://facebook.com/mahedee19" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-facebook-square" aria-hidden="true"></i> Facebook</a></li>
+          
+        
+          
+            <li><a href="https://github.com/mahedee" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+          
+        
+          
+        
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      <!--
+  <li>
+    <a href="http://link-to-whatever-social-network.com/user/" itemprop="sameAs" rel="nofollow noopener noreferrer">
+      <i class="fas fa-fw" aria-hidden="true"></i> Custom Social Profile Link
+    </a>
+  </li>
+-->
+    </ul>
+  </div>
+</div>
+
+  
+  </div>
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot">
+    <meta itemprop="description" content="Implement automated Terraform security policies using Checkov, tfsec, GitHub Actions and GitHub Copilot. This guide covers built-in and custom checks, policy testing, CI enforcement and an enterprise-ready scanning architecture.">
+    <meta itemprop="datePublished" content="April 02, 2026">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot
+</h1>
+          
+            <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  6 minute read
+</p>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+        
+        <p><strong>Checkov and tfsec are security scanning tools used to identify security misconfigurations in Infrastructure as Code (IaC).</strong> They help organizations enforce security and compliance policies before infrastructure is deployed to AWS, Azure, Google Cloud, or other cloud platforms.</p>
+
+<p>By combining <strong>GitHub Copilot, Checkov, Terraform, and GitHub Actions</strong>, developers can build an automated Policy as Code (PaC) implementation.</p>
+
+<p>In this approach:</p>
+
+<ul>
+  <li><strong>Terraform</strong> defines the infrastructure.</li>
+  <li><strong>GitHub Copilot</strong> helps generate security policies, test cases, and automation workflows.</li>
+  <li><strong>Checkov</strong> scans Terraform configurations against security policies.</li>
+  <li><strong>tfsec (now transitioned into Trivy)</strong> provides Terraform security scanning capabilities.</li>
+  <li><strong>GitHub Actions</strong> automatically executes security checks and prevents non-compliant code from being merged.</li>
+</ul>
+
+<p>Let’s explore this through a practical example.</p>
+
+<h2 id="1-what-are-checkov-and-tfsec"><strong>1. What are Checkov and tfsec?</strong></h2>
+
+<p><strong>Checkov</strong></p>
+
+<p>An open-source Infrastructure as Code security scanner developed by Bridgecrew, now part of Prisma Cloud. It supports Terraform, Kubernetes, CloudFormation, Dockerfiles, and other infrastructure configurations.</p>
+
+<p><a href="https://www.checkov.io/">Official documentation</a></p>
+
+<p><strong>tfsec</strong></p>
+
+<p>An open-source Terraform security scanner originally developed by Aqua Security. Its capabilities have been incorporated into Trivy, and standalone tfsec development has transitioned to Trivy.</p>
+
+<p><a href="https://github.com/aquasecurity/">GitHub repository</a></p>
+
+<h3 id="checkov-vs-tfsec"><strong>Checkov vs tfsec</strong></h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>Checkov</th>
+      <th>tfsec</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Terraform scanning</td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Kubernetes scanning</td>
+      <td>Yes</td>
+      <td>No, not its primary scope</td>
+    </tr>
+    <tr>
+      <td>CloudFormation</td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Dockerfile scanning</td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Custom policies</td>
+      <td>Python / YAML</td>
+      <td>Legacy capabilities; Trivy supports custom checks</td>
+    </tr>
+    <tr>
+      <td>CI/CD integration</td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Policy as Code</td>
+      <td>Yes</td>
+      <td>Yes, through security rules</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Recommendation:</strong> For new implementations, consider Checkov or Trivy rather than starting a new standalone tfsec implementation.</p>
+
+<h2 id="2-how-does-policy-as-code-work-with-checkov"><strong>2. How does Policy as Code work with Checkov?</strong></h2>
+
+<p>Imagine you are developing a banking application using Terraform and AWS.</p>
+
+<p>Your organization’s security requirements include:</p>
+
+<ul>
+  <li>All AWS RDS databases must have encryption enabled.</li>
+  <li>S3 buckets must not allow public access.</li>
+  <li>All storage resources must use encryption.</li>
+  <li>Infrastructure must have mandatory environment and application tags.</li>
+  <li>Production resources must use approved AWS regions.</li>
+</ul>
+
+<p>Instead of manually reviewing Terraform configurations, you can define executable policies and automatically validate them.</p>
+
+<p><img src="/assets/images/posts/2026/terraform-checkov.png" alt="Checkov Security Scan" /></p>
+
+<h2 id="3-practical-example-enforce-database-encryption-using-checkov"><strong>3. Practical example: Enforce database encryption using Checkov</strong></h2>
+
+<p>Let’s implement a security policy:</p>
+
+<p><strong>Business requirement:</strong> All AWS RDS databases must have encryption at rest enabled.</p>
+
+<h3 id="step-1-create-terraform-configuration"><strong>Step 1: Create Terraform configuration</strong></h3>
+
+<p>Create <code class="language-plaintext highlighter-rouge">main.tf</code>:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>resource "aws_db_instance" "banking_db" {
+  identifier           = "banking-db"
+  allocated_storage    = 20
+  engine               = "postgres"
+  instance_class       = "db.t3.micro"
+
+  username = "admin"
+  password = var.db_password
+
+  storage_encrypted = false
+
+  skip_final_snapshot = true
+}
+</code></pre></div></div>
+
+<p>Notice:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>storage_encrypted = false
+</code></pre></div></div>
+
+<p>This violates our organization’s security policy.</p>
+
+<h3 id="step-2-install-checkov"><strong>Step 2: Install Checkov</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip install checkov
+</code></pre></div></div>
+
+<p>Run:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>checkov -d .
+</code></pre></div></div>
+
+<p>Checkov scans the Terraform configuration against its built-in security rules.</p>
+
+<p>Security violation detected</p>
+
+<p>Example finding:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Check: CKV_AWS_16
+FAILED for resource:
+aws_db_instance.banking_db
+
+Ensure all data stored in the RDS
+is securely encrypted at rest.
+</code></pre></div></div>
+
+<h3 id="step-3-create-a-custom-organizational-policy"><strong>Step 3: Create a custom organizational policy</strong></h3>
+
+<p>Suppose your organization wants to enforce its own rule:</p>
+
+<p>Every AWS RDS database must have encryption enabled.</p>
+
+<p>Create this project structure:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>terraform-project/
+│
+├── main.tf
+│
+├── custom_checks/
+│   └── rds_encryption.yaml
+│
+└── .github/
+    └── workflows/
+        └── security-scan.yml
+</code></pre></div></div>
+
+<p>Create <code class="language-plaintext highlighter-rouge">custom_checks/rds_encryption.yaml</code>:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>metadata:
+  id: "CKV2_CUSTOM_1"
+  name: "Ensure all RDS databases are encrypted"
+  category: "ENCRYPTION"
+  severity: "CRITICAL"
+
+definition:
+  cond_type: "attribute"
+  resource_types:
+    - "aws_db_instance"
+  attribute: "storage_encrypted"
+  operator: "equals"
+  value: true
+</code></pre></div></div>
+
+<p>This is an organization-specific executable security policy.</p>
+
+<h3 id="step-4-execute-the-custom-policy"><strong>Step 4: Execute the custom policy</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>checkov -d . \
+  --external-checks-dir ./custom_checks
+</code></pre></div></div>
+
+<p>Initially, the scan fails because encryption is disabled.</p>
+
+<p>Now update Terraform:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>storage_encrypted = true
+</code></pre></div></div>
+
+<p>Run Checkov again.</p>
+
+<p>Security policy passed</p>
+
+<p>You have successfully implemented an organizational Policy as Code rule.</p>
+
+<h2 id="4-how-to-implement-this-using-github-copilot"><strong>4. How to implement this using GitHub Copilot</strong></h2>
+
+<p>Instead of manually creating every security policy, you can use GitHub Copilot Chat or Agent mode in VS Code.</p>
+
+<p>Copilot can help you:</p>
+
+<ol>
+  <li>Translate business requirements into security policies.</li>
+  <li>Generate Checkov custom YAML or Python policies.</li>
+  <li>Generate positive and negative test cases.</li>
+  <li>Review Terraform configurations.</li>
+  <li>Generate GitHub Actions workflows.</li>
+  <li>Explain security violations and recommend fixes.</li>
+</ol>
+
+<h3 id="prompt-1-generate-checkov-security-policies"><strong>Prompt 1: Generate Checkov security policies</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>I am developing an enterprise banking application using Terraform and AWS.
+
+I want to implement Policy as Code using Checkov.
+
+Generate custom Checkov YAML policies for the following requirements:
+
+1. All RDS databases must have encryption enabled.
+2. S3 buckets must not allow public access.
+3. All storage resources must use encryption.
+4. All infrastructure resources must have mandatory environment and application tags.
+5. Production resources must not use unapproved regions.
+
+Requirements:
+
+- Use Checkov's supported YAML custom policy syntax.
+- Assign unique policy IDs.
+- Define appropriate severity levels.
+- Include meaningful remediation guidance.
+- Organize policies into separate files.
+- Generate compliant and non-compliant Terraform examples.
+- Explain each policy.
+
+</code></pre></div></div>
+
+<h3 id="prompt-2-generate-automated-policy-tests"><strong>Prompt 2: Generate automated policy tests</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Analyze all custom Checkov policies in this repository.
+
+Generate a comprehensive automated testing strategy.
+
+Requirements:
+
+- Test compliant Terraform configurations.
+- Test non-compliant Terraform configurations.
+- Test missing attributes.
+- Test invalid security configurations.
+- Validate policy IDs and severity.
+- Ensure every policy has positive and negative test cases.
+- Document how to execute the tests locally and in CI/CD.
+
+Do not modify existing security policies without approval.
+
+</code></pre></div></div>
+
+<h3 id="prompt-3-generate-github-actions-integration"><strong>Prompt 3: Generate GitHub Actions integration</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create a production-ready GitHub Actions workflow to enforce all Checkov security policies in this repository.
+
+Requirements:
+
+- Run on pull requests and pushes to main.
+- Validate all Terraform configurations.
+- Execute built-in and custom Checkov policies.
+- Fail the pipeline when any policy violation is detected.
+- Pin dependencies and actions to approved versions.
+- Provide meaningful validation logs.
+- Generate SARIF security reports where appropriate.
+- Keep the workflow reusable and maintainable.
+</code></pre></div></div>
+
+<h2 id="5-automate-policy-enforcement-using-github-actions"><strong>5. Automate policy enforcement using GitHub Actions</strong></h2>
+
+<p>Create <code class="language-plaintext highlighter-rouge">.github/workflows/security-scan.yml</code>:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>name: Terraform Security Policy
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Checkov
+        run: pip install checkov
+
+      - name: Run security policies
+        run: |
+          checkov -d . \
+            --external-checks-dir ./custom_checks \
+            --soft-fail false
+</code></pre></div></div>
+
+<p>For production, pin the Checkov package and GitHub Actions to approved versions.</p>
+
+<p>The workflow:</p>
+
+<ol>
+  <li>Developer creates a pull request.</li>
+  <li>GitHub Actions starts the security scan.</li>
+  <li>Checkov evaluates all applicable policies.</li>
+  <li>If a policy fails, the workflow fails.</li>
+  <li>GitHub branch protection prevents merging until the required check succeeds.</li>
+</ol>
+
+<h2 id="6-checkov-vs-tfsec-vs-opa"><strong>6. Checkov vs tfsec vs OPA</strong></h2>
+
+<p>These tools serve different purposes.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Capability</th>
+      <th>Checkov</th>
+      <th>tfsec / Trivy</th>
+      <th>OPA</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Terraform security scanning</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Requires integration</td>
+    </tr>
+    <tr>
+      <td>Built-in security checks</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>You write policies</td>
+    </tr>
+    <tr>
+      <td>Custom policies</td>
+      <td>Python / YAML</td>
+      <td>Trivy custom checks</td>
+      <td>Rego</td>
+    </tr>
+    <tr>
+      <td>Kubernetes governance</td>
+      <td>Yes</td>
+      <td>Trivy supports it</td>
+      <td>Yes, with integration</td>
+    </tr>
+    <tr>
+      <td>Enterprise governance</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>General-purpose policy engine</td>
+      <td>No</td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The important distinction:</p>
+
+<ul>
+  <li><strong>Checkov:</strong> Specialized IaC security and compliance scanner.</li>
+  <li><strong>tfsec:</strong> Terraform security scanner whose capabilities have moved into Trivy.</li>
+  <li><strong>OPA:</strong> General-purpose policy engine for implementing organization-wide governance rules.</li>
+</ul>
+
+<p>You can use Checkov and OPA together.</p>
+
+<h2 id="7-recommended-enterprise-architecture"><strong>7. Recommended enterprise architecture</strong></h2>
+
+<p>For a large enterprise or banking organization, I would recommend exploring the following technology stack:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Technology</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Infrastructure definition</td>
+      <td>Terraform</td>
+    </tr>
+    <tr>
+      <td>AI-assisted development</td>
+      <td>GitHub Copilot</td>
+    </tr>
+    <tr>
+      <td>IaC security scanning</td>
+      <td>Checkov</td>
+    </tr>
+    <tr>
+      <td>General-purpose governance</td>
+      <td>OPA</td>
+    </tr>
+    <tr>
+      <td>Kubernetes security</td>
+      <td>OPA Gatekeeper</td>
+    </tr>
+    <tr>
+      <td>Container security</td>
+      <td>Trivy</td>
+    </tr>
+    <tr>
+      <td>CI/CD</td>
+      <td>GitHub Actions</td>
+    </tr>
+    <tr>
+      <td>Security reporting</td>
+      <td>GitHub Code Scanning / SARIF</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>You can maintain a centralized GitHub repository called <code class="language-plaintext highlighter-rouge">enterprise-security-policies</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>enterprise-security-policies/
+│
+├── terraform/
+│   ├── aws/
+│   ├── azure/
+│   └── common/
+│
+├── kubernetes/
+│   └── rego/
+│
+├── application/
+│   └── security/
+│
+├── custom-checkov/
+│   ├── encryption/
+│   ├── networking/
+│   ├── iam/
+│   └── compliance/
+│
+└── .github/
+    └── workflows/
+</code></pre></div></div>
+
+<p>All application teams can consume the same centrally maintained security policies.</p>
+
+<p>This creates consistency across projects and reduces the risk of individual teams implementing security requirements differently.</p>
+
+<h2 id="conclusion"><strong>Conclusion</strong></h2>
+
+<p>Policy as Code is an important concept for software architects, DevOps engineers, and engineering leaders, particularly in enterprise banking and financial institutions.</p>
+
+<p>Combining GitHub Copilot, Terraform, Checkov, and GitHub Actions allows organizations to move security and compliance checks earlier into the software development lifecycle.</p>
+
+<p>Remember this architectural separation:</p>
+
+<ul>
+  <li><strong>GitHub Copilot</strong> helps create and maintain policies.</li>
+  <li><strong>Checkov</strong> scans infrastructure against security policies.</li>
+  <li><strong>OPA</strong> provides general-purpose policy evaluation.</li>
+  <li><strong>GitHub Actions</strong> automates enforcement through CI/CD.</li>
+</ul>
+
+<p>The ultimate goal is to make security and compliance an automated part of development rather than relying entirely on manual reviews before production deployment.</p>
+
+        
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#cloud-security" class="page__taxonomy-item" rel="tag">cloud-security</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#compliance" class="page__taxonomy-item" rel="tag">compliance</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#github-actions" class="page__taxonomy-item" rel="tag">github-actions</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#github-copilot" class="page__taxonomy-item" rel="tag">github-copilot</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#infrastructure-as-code" class="page__taxonomy-item" rel="tag">infrastructure-as-code</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#policy-as-code" class="page__taxonomy-item" rel="tag">policy-as-code</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#terraform" class="page__taxonomy-item" rel="tag">terraform</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#cloud-computing" class="page__taxonomy-item" rel="tag">Cloud Computing</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/categories/#devops" class="page__taxonomy-item" rel="tag">DevOps</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/categories/#security" class="page__taxonomy-item" rel="tag">Security</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time datetime="2026-04-02T00:00:00-04:00">April 02, 2026</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Checkov+and+tfsec%3A+How+to+implement+Policy+as+Code+for+Terraform+using+GitHub+Copilot%20https%3A%2F%2Fmahedee.net%2Fcheckov-tfsec-policy-as-code-terraform-github-copilot%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmahedee.net%2Fcheckov-tfsec-policy-as-code-terraform-github-copilot%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fmahedee.net%2Fcheckov-tfsec-policy-as-code-terraform-github-copilot%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/policy-as-code-pac-with-github-copilot/" class="pagination--pager" title="Policy as Code (PaC) and how to implement it using GitHub Copilot
+">Previous</a>
+    
+    
+      <a href="#" class="pagination--pager disabled">Next</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">Comments</h4>
+      <div id="fb-root"></div>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v22.0&appId=941049278506928"></script>
+
+<div class="fb-comments" 
+     data-href="https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/" 
+     data-width="100%" 
+     data-numposts="10"
+     data-colorscheme="light"
+     data-order-by="social"
+     data-mobile="true">
+</div>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+    <div class="page__related">
+      <h4 class="page__related-title">You May Also Enjoy</h4>
+      <div class="grid__wrapper">
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/policy-as-code-pac-with-github-copilot/" rel="permalink">Policy as Code (PaC) and how to implement it using GitHub Copilot
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  7 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Discover how Policy as Code turns organizational rules into executable checks, and learn how GitHub Copilot can help you author, test and maintain OPA/Rego p...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/securing-aspnet-web-api-app-using-azure-key-vault/" rel="permalink">Securing an ASP.NET Core Web API by Integrating Azure Key Vault
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  19 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">This step-by-step tutorial demonstrates how to integrate Azure Key Vault with an ASP.NET Core Web API application. You will learn how to create a Key Vault, ...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/how-to-build-microservices-aspnet-core-apache-kafka-docker/" rel="permalink">How to Build a Sample Microservices Application Using ASP.NET Core, Apache Kafka, and Docker
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  24 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">This step-by-step tutorial demonstrates how to build a sample microservices application using ASP.NET Core, Apache Kafka, and Docker. You will learn how to d...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/implementing-distributed-transactions-saga-pattern-rabbitmq-aspnetcore.md/" rel="permalink">Implementing Distributed Transactions in Microservices: SAGA Pattern with RabbitMQ and ASP.NET Core
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  25 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Learn how to implement distributed transactions in microservices using the SAGA choreography pattern with RabbitMQ and ASP.NET Core. This comprehensive guide...</p>
+  </article>
+</div>
+
+        
+      </div>
+    </div>
+  
+  
+</div>
+
+
+      <!-- AdSense disabled:
+      <ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-3654930341568980"
+     data-ad-slot="2244980843"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+     -->
+
+    </div>
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="Enter your search term..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    <li><i class="fas fa-fw fa-award" aria-hidden="true"></i> <a href = "https://mvp.microsoft.com/en-us/PublicProfile/5001294">MVP Profile</a></li> 
+    ||<li><i class="fas fa-fw fa-list-alt" aria-hidden="true"></i> <a href = "/categories/">Categories</a></li>
+    ||<li><i class="fas fa-fw fa-code" aria-hidden="true"></i> <a href = "#">Programming</a></li>  
+    ||<li><i class="fas fa-fw fa-globe" aria-hidden="true"></i> <a href = "/categories/#asp-net">ASP.NET</a></li> 
+    ||<li><a href = "#">AI & ML</a></li>
+    ||<li><a href = "#">Javascript</a></li>
+    ||<li><a href = "#">Software Architecture</a></li>
+    ||<li><a href = "#">Database</a></li>
+    ||<li><a href = "#">OOP</a></li>
+    ||<li><a href = "#">Design Pattern</a></li>  
+    ||<li><a href = "#">Algorithm</a></li>
+    ||<li><a href = "#">Interview Tips</a></li>
+    ||<li><a href = "#">Opinions</a></li>
+    ||<li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 Mahedee Hasan. 
+  <!-- Powered by  -->
+  <!-- <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>. -->
+</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script src="https://kit.fontawesome.com/4eee35f757.js"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id="></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', '', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+        <!-- AdSense disabled: Add sense code for all page : added globaly
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3654930341568980"
+        crossorigin="anonymous"></script>
+        -->
+
+  </body>
+</html>

@@ -1,4 +1,495 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://mahedee.net/feed.xml" rel="self" type="application/atom+xml" /><link href="https://mahedee.net/" rel="alternate" type="text/html" /><updated>2026-12-13T18:00:55-05:00</updated><id>https://mahedee.net/feed.xml</id><title type="html">Think Simple</title><subtitle>Think Simple</subtitle><author><name>Mahedee Hasan</name></author><entry><title type="html">Policy as Code (PaC) and how to implement it using GitHub Copilot</title><link href="https://mahedee.net/policy-as-code-pac-with-github-copilot/" rel="alternate" type="text/html" title="Policy as Code (PaC) and how to implement it using GitHub Copilot" /><published>2026-04-01T00:00:00-04:00</published><updated>2026-04-01T00:00:00-04:00</updated><id>https://mahedee.net/policy-as-code-pac-with-github-copilot</id><content type="html" xml:base="https://mahedee.net/policy-as-code-pac-with-github-copilot/"><![CDATA[<p><strong>Policy as Code (PaC)</strong> is an approach where you define organizational rules, security requirements, compliance standards, and technical governance policies in code rather than relying on manual reviews or documentation.</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://mahedee.net/feed.xml" rel="self" type="application/atom+xml" /><link href="https://mahedee.net/" rel="alternate" type="text/html" /><updated>2026-12-13T18:26:44-05:00</updated><id>https://mahedee.net/feed.xml</id><title type="html">Think Simple</title><subtitle>Think Simple</subtitle><author><name>Mahedee Hasan</name></author><entry><title type="html">Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot</title><link href="https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/" rel="alternate" type="text/html" title="Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot" /><published>2026-04-02T00:00:00-04:00</published><updated>2026-04-02T00:00:00-04:00</updated><id>https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot</id><content type="html" xml:base="https://mahedee.net/checkov-tfsec-policy-as-code-terraform-github-copilot/"><![CDATA[<p><strong>Checkov and tfsec are security scanning tools used to identify security misconfigurations in Infrastructure as Code (IaC).</strong> They help organizations enforce security and compliance policies before infrastructure is deployed to AWS, Azure, Google Cloud, or other cloud platforms.</p>
+
+<p>By combining <strong>GitHub Copilot, Checkov, Terraform, and GitHub Actions</strong>, developers can build an automated Policy as Code (PaC) implementation.</p>
+
+<p>In this approach:</p>
+
+<ul>
+  <li><strong>Terraform</strong> defines the infrastructure.</li>
+  <li><strong>GitHub Copilot</strong> helps generate security policies, test cases, and automation workflows.</li>
+  <li><strong>Checkov</strong> scans Terraform configurations against security policies.</li>
+  <li><strong>tfsec (now transitioned into Trivy)</strong> provides Terraform security scanning capabilities.</li>
+  <li><strong>GitHub Actions</strong> automatically executes security checks and prevents non-compliant code from being merged.</li>
+</ul>
+
+<p>Let’s explore this through a practical example.</p>
+
+<h2 id="1-what-are-checkov-and-tfsec"><strong>1. What are Checkov and tfsec?</strong></h2>
+
+<p><strong>Checkov</strong></p>
+
+<p>An open-source Infrastructure as Code security scanner developed by Bridgecrew, now part of Prisma Cloud. It supports Terraform, Kubernetes, CloudFormation, Dockerfiles, and other infrastructure configurations.</p>
+
+<p><a href="https://www.checkov.io/">Official documentation</a></p>
+
+<p><strong>tfsec</strong></p>
+
+<p>An open-source Terraform security scanner originally developed by Aqua Security. Its capabilities have been incorporated into Trivy, and standalone tfsec development has transitioned to Trivy.</p>
+
+<p><a href="https://github.com/aquasecurity/">GitHub repository</a></p>
+
+<h3 id="checkov-vs-tfsec"><strong>Checkov vs tfsec</strong></h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>Checkov</th>
+      <th>tfsec</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Terraform scanning</td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Kubernetes scanning</td>
+      <td>Yes</td>
+      <td>No, not its primary scope</td>
+    </tr>
+    <tr>
+      <td>CloudFormation</td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Dockerfile scanning</td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Custom policies</td>
+      <td>Python / YAML</td>
+      <td>Legacy capabilities; Trivy supports custom checks</td>
+    </tr>
+    <tr>
+      <td>CI/CD integration</td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Policy as Code</td>
+      <td>Yes</td>
+      <td>Yes, through security rules</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Recommendation:</strong> For new implementations, consider Checkov or Trivy rather than starting a new standalone tfsec implementation.</p>
+
+<h2 id="2-how-does-policy-as-code-work-with-checkov"><strong>2. How does Policy as Code work with Checkov?</strong></h2>
+
+<p>Imagine you are developing a banking application using Terraform and AWS.</p>
+
+<p>Your organization’s security requirements include:</p>
+
+<ul>
+  <li>All AWS RDS databases must have encryption enabled.</li>
+  <li>S3 buckets must not allow public access.</li>
+  <li>All storage resources must use encryption.</li>
+  <li>Infrastructure must have mandatory environment and application tags.</li>
+  <li>Production resources must use approved AWS regions.</li>
+</ul>
+
+<p>Instead of manually reviewing Terraform configurations, you can define executable policies and automatically validate them.</p>
+
+<p><img src="/assets/images/posts/2026/terraform-checkov.png" alt="Checkov Security Scan" /></p>
+
+<h2 id="3-practical-example-enforce-database-encryption-using-checkov"><strong>3. Practical example: Enforce database encryption using Checkov</strong></h2>
+
+<p>Let’s implement a security policy:</p>
+
+<p><strong>Business requirement:</strong> All AWS RDS databases must have encryption at rest enabled.</p>
+
+<h3 id="step-1-create-terraform-configuration"><strong>Step 1: Create Terraform configuration</strong></h3>
+
+<p>Create <code class="language-plaintext highlighter-rouge">main.tf</code>:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>resource "aws_db_instance" "banking_db" {
+  identifier           = "banking-db"
+  allocated_storage    = 20
+  engine               = "postgres"
+  instance_class       = "db.t3.micro"
+
+  username = "admin"
+  password = var.db_password
+
+  storage_encrypted = false
+
+  skip_final_snapshot = true
+}
+</code></pre></div></div>
+
+<p>Notice:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>storage_encrypted = false
+</code></pre></div></div>
+
+<p>This violates our organization’s security policy.</p>
+
+<h3 id="step-2-install-checkov"><strong>Step 2: Install Checkov</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip install checkov
+</code></pre></div></div>
+
+<p>Run:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>checkov -d .
+</code></pre></div></div>
+
+<p>Checkov scans the Terraform configuration against its built-in security rules.</p>
+
+<p>Security violation detected</p>
+
+<p>Example finding:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Check: CKV_AWS_16
+FAILED for resource:
+aws_db_instance.banking_db
+
+Ensure all data stored in the RDS
+is securely encrypted at rest.
+</code></pre></div></div>
+
+<h3 id="step-3-create-a-custom-organizational-policy"><strong>Step 3: Create a custom organizational policy</strong></h3>
+
+<p>Suppose your organization wants to enforce its own rule:</p>
+
+<p>Every AWS RDS database must have encryption enabled.</p>
+
+<p>Create this project structure:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>terraform-project/
+│
+├── main.tf
+│
+├── custom_checks/
+│   └── rds_encryption.yaml
+│
+└── .github/
+    └── workflows/
+        └── security-scan.yml
+</code></pre></div></div>
+
+<p>Create <code class="language-plaintext highlighter-rouge">custom_checks/rds_encryption.yaml</code>:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>metadata:
+  id: "CKV2_CUSTOM_1"
+  name: "Ensure all RDS databases are encrypted"
+  category: "ENCRYPTION"
+  severity: "CRITICAL"
+
+definition:
+  cond_type: "attribute"
+  resource_types:
+    - "aws_db_instance"
+  attribute: "storage_encrypted"
+  operator: "equals"
+  value: true
+</code></pre></div></div>
+
+<p>This is an organization-specific executable security policy.</p>
+
+<h3 id="step-4-execute-the-custom-policy"><strong>Step 4: Execute the custom policy</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>checkov -d . \
+  --external-checks-dir ./custom_checks
+</code></pre></div></div>
+
+<p>Initially, the scan fails because encryption is disabled.</p>
+
+<p>Now update Terraform:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>storage_encrypted = true
+</code></pre></div></div>
+
+<p>Run Checkov again.</p>
+
+<p>Security policy passed</p>
+
+<p>You have successfully implemented an organizational Policy as Code rule.</p>
+
+<h2 id="4-how-to-implement-this-using-github-copilot"><strong>4. How to implement this using GitHub Copilot</strong></h2>
+
+<p>Instead of manually creating every security policy, you can use GitHub Copilot Chat or Agent mode in VS Code.</p>
+
+<p>Copilot can help you:</p>
+
+<ol>
+  <li>Translate business requirements into security policies.</li>
+  <li>Generate Checkov custom YAML or Python policies.</li>
+  <li>Generate positive and negative test cases.</li>
+  <li>Review Terraform configurations.</li>
+  <li>Generate GitHub Actions workflows.</li>
+  <li>Explain security violations and recommend fixes.</li>
+</ol>
+
+<h3 id="prompt-1-generate-checkov-security-policies"><strong>Prompt 1: Generate Checkov security policies</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>I am developing an enterprise banking application using Terraform and AWS.
+
+I want to implement Policy as Code using Checkov.
+
+Generate custom Checkov YAML policies for the following requirements:
+
+1. All RDS databases must have encryption enabled.
+2. S3 buckets must not allow public access.
+3. All storage resources must use encryption.
+4. All infrastructure resources must have mandatory environment and application tags.
+5. Production resources must not use unapproved regions.
+
+Requirements:
+
+- Use Checkov's supported YAML custom policy syntax.
+- Assign unique policy IDs.
+- Define appropriate severity levels.
+- Include meaningful remediation guidance.
+- Organize policies into separate files.
+- Generate compliant and non-compliant Terraform examples.
+- Explain each policy.
+
+</code></pre></div></div>
+
+<h3 id="prompt-2-generate-automated-policy-tests"><strong>Prompt 2: Generate automated policy tests</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Analyze all custom Checkov policies in this repository.
+
+Generate a comprehensive automated testing strategy.
+
+Requirements:
+
+- Test compliant Terraform configurations.
+- Test non-compliant Terraform configurations.
+- Test missing attributes.
+- Test invalid security configurations.
+- Validate policy IDs and severity.
+- Ensure every policy has positive and negative test cases.
+- Document how to execute the tests locally and in CI/CD.
+
+Do not modify existing security policies without approval.
+
+</code></pre></div></div>
+
+<h3 id="prompt-3-generate-github-actions-integration"><strong>Prompt 3: Generate GitHub Actions integration</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create a production-ready GitHub Actions workflow to enforce all Checkov security policies in this repository.
+
+Requirements:
+
+- Run on pull requests and pushes to main.
+- Validate all Terraform configurations.
+- Execute built-in and custom Checkov policies.
+- Fail the pipeline when any policy violation is detected.
+- Pin dependencies and actions to approved versions.
+- Provide meaningful validation logs.
+- Generate SARIF security reports where appropriate.
+- Keep the workflow reusable and maintainable.
+</code></pre></div></div>
+
+<h2 id="5-automate-policy-enforcement-using-github-actions"><strong>5. Automate policy enforcement using GitHub Actions</strong></h2>
+
+<p>Create <code class="language-plaintext highlighter-rouge">.github/workflows/security-scan.yml</code>:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>name: Terraform Security Policy
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Checkov
+        run: pip install checkov
+
+      - name: Run security policies
+        run: |
+          checkov -d . \
+            --external-checks-dir ./custom_checks \
+            --soft-fail false
+</code></pre></div></div>
+
+<p>For production, pin the Checkov package and GitHub Actions to approved versions.</p>
+
+<p>The workflow:</p>
+
+<ol>
+  <li>Developer creates a pull request.</li>
+  <li>GitHub Actions starts the security scan.</li>
+  <li>Checkov evaluates all applicable policies.</li>
+  <li>If a policy fails, the workflow fails.</li>
+  <li>GitHub branch protection prevents merging until the required check succeeds.</li>
+</ol>
+
+<h2 id="6-checkov-vs-tfsec-vs-opa"><strong>6. Checkov vs tfsec vs OPA</strong></h2>
+
+<p>These tools serve different purposes.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Capability</th>
+      <th>Checkov</th>
+      <th>tfsec / Trivy</th>
+      <th>OPA</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Terraform security scanning</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Requires integration</td>
+    </tr>
+    <tr>
+      <td>Built-in security checks</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>You write policies</td>
+    </tr>
+    <tr>
+      <td>Custom policies</td>
+      <td>Python / YAML</td>
+      <td>Trivy custom checks</td>
+      <td>Rego</td>
+    </tr>
+    <tr>
+      <td>Kubernetes governance</td>
+      <td>Yes</td>
+      <td>Trivy supports it</td>
+      <td>Yes, with integration</td>
+    </tr>
+    <tr>
+      <td>Enterprise governance</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>General-purpose policy engine</td>
+      <td>No</td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The important distinction:</p>
+
+<ul>
+  <li><strong>Checkov:</strong> Specialized IaC security and compliance scanner.</li>
+  <li><strong>tfsec:</strong> Terraform security scanner whose capabilities have moved into Trivy.</li>
+  <li><strong>OPA:</strong> General-purpose policy engine for implementing organization-wide governance rules.</li>
+</ul>
+
+<p>You can use Checkov and OPA together.</p>
+
+<h2 id="7-recommended-enterprise-architecture"><strong>7. Recommended enterprise architecture</strong></h2>
+
+<p>For a large enterprise or banking organization, I would recommend exploring the following technology stack:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Technology</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Infrastructure definition</td>
+      <td>Terraform</td>
+    </tr>
+    <tr>
+      <td>AI-assisted development</td>
+      <td>GitHub Copilot</td>
+    </tr>
+    <tr>
+      <td>IaC security scanning</td>
+      <td>Checkov</td>
+    </tr>
+    <tr>
+      <td>General-purpose governance</td>
+      <td>OPA</td>
+    </tr>
+    <tr>
+      <td>Kubernetes security</td>
+      <td>OPA Gatekeeper</td>
+    </tr>
+    <tr>
+      <td>Container security</td>
+      <td>Trivy</td>
+    </tr>
+    <tr>
+      <td>CI/CD</td>
+      <td>GitHub Actions</td>
+    </tr>
+    <tr>
+      <td>Security reporting</td>
+      <td>GitHub Code Scanning / SARIF</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>You can maintain a centralized GitHub repository called <code class="language-plaintext highlighter-rouge">enterprise-security-policies</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>enterprise-security-policies/
+│
+├── terraform/
+│   ├── aws/
+│   ├── azure/
+│   └── common/
+│
+├── kubernetes/
+│   └── rego/
+│
+├── application/
+│   └── security/
+│
+├── custom-checkov/
+│   ├── encryption/
+│   ├── networking/
+│   ├── iam/
+│   └── compliance/
+│
+└── .github/
+    └── workflows/
+</code></pre></div></div>
+
+<p>All application teams can consume the same centrally maintained security policies.</p>
+
+<p>This creates consistency across projects and reduces the risk of individual teams implementing security requirements differently.</p>
+
+<h2 id="conclusion"><strong>Conclusion</strong></h2>
+
+<p>Policy as Code is an important concept for software architects, DevOps engineers, and engineering leaders, particularly in enterprise banking and financial institutions.</p>
+
+<p>Combining GitHub Copilot, Terraform, Checkov, and GitHub Actions allows organizations to move security and compliance checks earlier into the software development lifecycle.</p>
+
+<p>Remember this architectural separation:</p>
+
+<ul>
+  <li><strong>GitHub Copilot</strong> helps create and maintain policies.</li>
+  <li><strong>Checkov</strong> scans infrastructure against security policies.</li>
+  <li><strong>OPA</strong> provides general-purpose policy evaluation.</li>
+  <li><strong>GitHub Actions</strong> automates enforcement through CI/CD.</li>
+</ul>
+
+<p>The ultimate goal is to make security and compliance an automated part of development rather than relying entirely on manual reviews before production deployment.</p>]]></content><author><name>Mahedee Hasan</name></author><category term="DevOps" /><category term="Cloud Computing" /><category term="Security" /><category term="policy-as-code" /><category term="terraform" /><category term="github-copilot" /><category term="github-actions" /><category term="compliance" /><category term="infrastructure-as-code" /><category term="cloud-security" /><summary type="html"><![CDATA[Implement automated Terraform security policies using Checkov, tfsec, GitHub Actions and GitHub Copilot. This guide covers built-in and custom checks, policy testing, CI enforcement and an enterprise-ready scanning architecture.]]></summary></entry><entry><title type="html">Policy as Code (PaC) and how to implement it using GitHub Copilot</title><link href="https://mahedee.net/policy-as-code-pac-with-github-copilot/" rel="alternate" type="text/html" title="Policy as Code (PaC) and how to implement it using GitHub Copilot" /><published>2026-04-01T00:00:00-04:00</published><updated>2026-04-01T00:00:00-04:00</updated><id>https://mahedee.net/policy-as-code-pac-with-github-copilot</id><content type="html" xml:base="https://mahedee.net/policy-as-code-pac-with-github-copilot/"><![CDATA[<p><strong>Policy as Code (PaC)</strong> is an approach where you define organizational rules, security requirements, compliance standards, and technical governance policies in code rather than relying on manual reviews or documentation.</p>
 
 <p>These policies are automatically evaluated by software tools and enforced during the development, deployment, or runtime process.</p>
 
@@ -8110,165 +8601,4 @@ Press any key to exit...
 
 <p>Please share your thoughts and experiences with the Open-Close Principle in the comments below! Share in your networks if you found this guide helpful. Happy coding!</p>
 
-<p><strong><a href="https://github.com/mahedee/code-sample02/tree/main/ocp">Source code</a></strong></p>]]></content><author><name>Mahedee Hasan</name></author><category term="OOP" /><category term="C#" /><category term="Design Principles" /><category term="SOLID" /><category term="csharp" /><category term="oop" /><category term="solid-principles" /><category term="open-closed-principle" /><category term="design-patterns" /><category term="software-architecture" /><category term="clean-code" /><category term="extensibility" /><summary type="html"><![CDATA[Learn how to implement the Open-Close Principle in C# with practical examples. Understand how to write code that's open for extension but closed for modification.]]></summary></entry><entry><title type="html">My VS Code Extensions for Daily Development Work</title><link href="https://mahedee.net/my-vs-code-extensions-for-daily-development/" rel="alternate" type="text/html" title="My VS Code Extensions for Daily Development Work" /><published>2025-11-05T00:00:00-05:00</published><updated>2025-11-05T00:00:00-05:00</updated><id>https://mahedee.net/my-vs-code-extensions-for-daily-development</id><content type="html" xml:base="https://mahedee.net/my-vs-code-extensions-for-daily-development/"><![CDATA[<p>As a developer, VS Code extensions are essential tools that enhance productivity and streamline the development workflow. Here’s a curated list of all the extensions I use daily, organized by category with explanations of why each one is valuable.</p>
-
-<h2 id="-pro-tip-list-your-extensions">💡 Pro Tip: List Your Extensions</h2>
-<p>To see which extensions you have installed, run this command in your terminal:</p>
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>code <span class="nt">--list-extensions</span>
-</code></pre></div></div>
-
-<p>For detailed info with versions:</p>
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>code <span class="nt">--list-extensions</span> <span class="nt">--show-versions</span>
-</code></pre></div></div>
-
-<h2 id="-ai--code-assistance">🤖 AI &amp; Code Assistance</h2>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=GitHub.copilot">GitHub Copilot</a></strong><br />
-AI-powered code completion that suggests entire lines or blocks of code. Essential for faster coding and learning new patterns.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat">GitHub Copilot Chat</a></strong><br />
-Interactive AI assistant for code explanation, debugging, and refactoring suggestions directly in VS Code.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=continue.continue">Continue</a></strong><br />
-Open-source AI code assistant that provides intelligent code completion and chat capabilities.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=bito.bito">Bito AI</a></strong><br />
-AI-powered code assistant for generating, explaining, and optimizing code across multiple programming languages.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=VisualStudioExptTeam.vscodeintellicode">IntelliCode</a></strong><br />
-Microsoft’s AI-assisted development with smart code completion based on best practices from thousands of open-source projects.</p>
-
-<h2 id="-documentation--markdown">📝 Documentation &amp; Markdown</h2>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=shd101wyy.markdown-preview-enhanced">Markdown Preview Enhanced</a></strong><br />
-Advanced markdown preview with support for diagrams, math expressions, and export options. Perfect for README files and documentation.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=yzane.markdown-pdf">Markdown PDF</a></strong><br />
-Convert markdown files to PDF, HTML, PNG, or JPEG formats. Great for sharing documentation in multiple formats.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=huntertran.auto-markdown-toc">Auto Markdown TOC</a></strong><br />
-Automatically generates table of contents for markdown files, saving time when creating structured documents.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=mintlify.document">Mintlify Document</a></strong><br />
-AI-powered documentation generator that creates detailed docstrings and comments for your code.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=ChrisChinchilla.vscode-pandoc">Pandoc</a></strong><br />
-Convert between different document formats using Pandoc directly from VS Code.</p>
-
-<h2 id="-code-quality--formatting">🎨 Code Quality &amp; Formatting</h2>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode">Prettier - Code formatter</a></strong><br />
-Automatic code formatting for consistent code style across JavaScript, TypeScript, CSS, and more.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=aaron-bond.better-comments">Better Comments</a></strong><br />
-Enhances code comments with color coding for TODO, FIXME, and other comment types.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=timonwong.shellcheck">ShellCheck</a></strong><br />
-Linting for shell scripts to catch common errors and improve script quality.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=mkhl.shfmt">Shell Format</a></strong><br />
-Formats shell scripts according to standard conventions for better readability.</p>
-
-<h2 id="-language-support">🔧 Language Support</h2>
-
-<h3 id="java--spring">Java &amp; Spring</h3>
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack">Extension Pack for Java</a></strong><br />
-Complete Java development suite including debugger, test runner, and project management.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=vmware.vscode-boot-dev-pack">Spring Boot Extension Pack</a></strong><br />
-Tools for Spring Boot development including auto-completion and live application information.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-spring-boot-dashboard">Spring Boot Dashboard</a></strong><br />
-Manage and monitor Spring Boot applications directly from VS Code.</p>
-
-<h3 id="c--net">C# &amp; .NET</h3>
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csharp">C#</a></strong><br />
-Essential for C# development with IntelliSense, debugging, and project templates.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit">C# DevKit</a></strong><br />
-Comprehensive C# development experience with enhanced project management and debugging.</p>
-
-<h3 id="python">Python</h3>
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=ms-python.python">Python</a></strong><br />
-Complete Python development environment with debugging, linting, and IntelliSense.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=ms-python.vscode-pylance">Pylance</a></strong><br />
-Fast, feature-rich language support for Python with type checking and auto-imports.</p>
-
-<h3 id="javascript--react">JavaScript &amp; React</h3>
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=dsznajder.es7-react-js-snippets">ES7+ React/Redux/React-Native snippets</a></strong><br />
-Essential code snippets for React development, dramatically speeds up component creation.</p>
-
-<h3 id="angular">Angular</h3>
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=Angular.ng-template">Angular Language Service</a></strong><br />
-Official Angular extension providing IntelliSense and error checking for Angular templates.</p>
-
-<h2 id="-devops--containers">🐳 DevOps &amp; Containers</h2>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-docker">Docker</a></strong><br />
-Manage Docker containers and images directly from VS Code with syntax highlighting for Dockerfiles.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers">Dev Containers</a></strong><br />
-Develop inside Docker containers for consistent development environments.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl">Remote - WSL</a></strong><br />
-Seamless development experience using Windows Subsystem for Linux.</p>
-
-<h2 id="-git--version-control">🔍 Git &amp; Version Control</h2>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens">GitLens</a></strong><br />
-Supercharges Git capabilities with blame annotations, commit history, and repository insights.</p>
-
-<h2 id="-diagrams--visualization">📊 Diagrams &amp; Visualization</h2>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio">Draw.io Integration</a></strong><br />
-Create and edit diagrams directly in VS Code for documentation and system design.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml">PlantUML</a></strong><br />
-Generate UML diagrams from text descriptions, perfect for technical documentation.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=tehpeng.diagramspreviewer">Diagrams Preview</a></strong><br />
-Preview various diagram formats including Mermaid and PlantUML.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=pnp.polacode">Polacode</a></strong><br />
-Create beautiful screenshots of your code for presentations and documentation.</p>
-
-<h2 id="️-utilities--productivity">🛠️ Utilities &amp; Productivity</h2>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=humao.rest-client">REST Client</a></strong><br />
-Test REST APIs directly from VS Code without leaving the editor.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=AykutSarac.jsoncrack-vscode">JSON Crack</a></strong><br />
-Visualize JSON data as interactive graphs for better understanding of complex structures.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=fabiospampinato.vscode-todo-plus">TODO+</a></strong><br />
-Advanced TODO management with nested todos, tags, and time tracking.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=steoates.autoimport">Auto Import - ES6, TS, JSX, TSX</a></strong><br />
-Automatically finds and adds import statements for TypeScript and JavaScript.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=chrmarti.regex">Regex</a></strong><br />
-Test and debug regular expressions with real-time highlighting and explanation.</p>
-
-<h2 id="️-database--cloud">🗄️ Database &amp; Cloud</h2>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=Oracle.sql-developer">Oracle SQL Developer</a></strong><br />
-Connect to and manage Oracle databases directly from VS Code.</p>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=dannysteenman.cdk-snippets">AWS CDK Snippets</a></strong><br />
-Code snippets for AWS Cloud Development Kit to speed up infrastructure as code development.</p>
-
-<h2 id="-shell--bash">💻 Shell &amp; Bash</h2>
-
-<p><strong><a href="https://marketplace.visualstudio.com/items?itemName=mads-hartmann.bash-ide-vscode">Bash IDE</a></strong><br />
-Enhanced Bash scripting experience with syntax highlighting and IntelliSense.</p>
-
-<hr />
-
-<h2 id="summary">Summary</h2>
-
-<p>These 50+ extensions transform VS Code into a powerful, multi-language IDE capable of handling everything from simple scripts to complex enterprise applications. The key is finding the right balance - install extensions that genuinely improve your workflow without overwhelming the editor.</p>
-
-<p><strong>Remember</strong>: Extensions can slow down VS Code startup time, so regularly review and disable extensions you’re not actively using.</p>
-
-<p><em>Have suggestions for other must-have extensions? Feel free to share in the comments below!</em></p>]]></content><author><name>Mahedee Hasan</name></author><category term="VS Code" /><category term="Tools" /><category term="Productivity" /><category term="DevOps" /><category term="AI" /><category term="vscode" /><category term="extensions" /><category term="tools" /><category term="productivity" /><category term="development" /><category term="ai" /><category term="docker" /><category term="github" /><category term="markdown" /><category term="python" /><category term="csharp" /><category term="java" /><category term="angular" /><category term="reviewed_v02" /><summary type="html"><![CDATA[A comprehensive list of VS Code extensions I use daily for development, productivity, and coding efficiency across multiple languages and frameworks.]]></summary></entry></feed>
+<p><strong><a href="https://github.com/mahedee/code-sample02/tree/main/ocp">Source code</a></strong></p>]]></content><author><name>Mahedee Hasan</name></author><category term="OOP" /><category term="C#" /><category term="Design Principles" /><category term="SOLID" /><category term="csharp" /><category term="oop" /><category term="solid-principles" /><category term="open-closed-principle" /><category term="design-patterns" /><category term="software-architecture" /><category term="clean-code" /><category term="extensibility" /><summary type="html"><![CDATA[Learn how to implement the Open-Close Principle in C# with practical examples. Understand how to write code that's open for extension but closed for modification.]]></summary></entry></feed>

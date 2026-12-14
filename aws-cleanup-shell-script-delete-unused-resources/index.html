@@ -1,0 +1,2557 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>AWS Cleanup Automation: Build a Shell Script to Delete Unused AWS Resources and Stop Unnecessary Cloud Bills - Think Simple</title>
+<meta name="description" content="Learn how to automate AWS resource cleanup using a reusable Bash Shell Script with AWS CLI and jq. Includes practical examples for identifying and deleting unused AWS resources to reduce cloud costs.">
+
+
+  <meta name="author" content="Mahedee Hasan">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Think Simple">
+<meta property="og:title" content="AWS Cleanup Automation: Build a Shell Script to Delete Unused AWS Resources and Stop Unnecessary Cloud Bills">
+<meta property="og:url" content="https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources/">
+
+
+  <meta property="og:description" content="Learn how to automate AWS resource cleanup using a reusable Bash Shell Script with AWS CLI and jq. Includes practical examples for identifying and deleting unused AWS resources to reduce cloud costs.">
+
+
+
+  <meta property="og:image" content="https://mahedee.net/assets/images/post_banner01.jpeg">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-10-01T00:00:00-04:00">
+
+
+
+
+
+  
+
+  
+    <meta property="fb:app_id" content="941049278506928">
+  
+
+
+<link rel="canonical" href="https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "Mahedee Hasan",
+      "url": "https://mahedee.net/"
+    
+  }
+</script>
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="Think Simple Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+<!-- SEO tags -->
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>AWS Cleanup Automation: Build a Shell Script to Delete Unused AWS Resources and Stop Unnecessary Cloud Bills | Think Simple</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="AWS Cleanup Automation: Build a Shell Script to Delete Unused AWS Resources and Stop Unnecessary Cloud Bills" />
+<meta name="author" content="Mahedee Hasan" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Learn how to automate AWS resource cleanup using a reusable Bash Shell Script with AWS CLI and jq. Includes practical examples for identifying and deleting unused AWS resources to reduce cloud costs." />
+<meta property="og:description" content="Learn how to automate AWS resource cleanup using a reusable Bash Shell Script with AWS CLI and jq. Includes practical examples for identifying and deleting unused AWS resources to reduce cloud costs." />
+<link rel="canonical" href="https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources/" />
+<meta property="og:url" content="https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources/" />
+<meta property="og:site_name" content="Think Simple" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-10-01T00:00:00-04:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="AWS Cleanup Automation: Build a Shell Script to Delete Unused AWS Resources and Stop Unnecessary Cloud Bills" />
+<meta name="twitter:site" content="@" />
+<meta name="twitter:creator" content="@Mahedee Hasan" />
+<meta property="fb:app_id" content="941049278506928" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Mahedee Hasan"},"dateModified":"2026-10-01T00:00:00-04:00","datePublished":"2026-10-01T00:00:00-04:00","description":"Learn how to automate AWS resource cleanup using a reusable Bash Shell Script with AWS CLI and jq. Includes practical examples for identifying and deleting unused AWS resources to reduce cloud costs.","headline":"AWS Cleanup Automation: Build a Shell Script to Delete Unused AWS Resources and Stop Unnecessary Cloud Bills","mainEntityOfPage":{"@type":"WebPage","@id":"https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources/"},"url":"https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+    <!-- start custom head snippets -->
+
+<!-- insert favicons. use https://realfavicongenerator.net/ -->
+
+<!-- end custom head snippets -->
+
+
+
+     
+  </head>
+
+  <body class="layout--single wide">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          Think Simple
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/" >Home</a>
+            </li><li class="masthead__menu-item">
+              <a href="/categories" >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a href="/about/" >About</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+
+
+<div itemscope itemtype="https://schema.org/Person">
+
+  
+    <div class="author__avatar">
+      
+
+      
+        <img src="/assets/images/me.jpg" alt="Mahedee Hasan" itemprop="image">
+      
+    </div>
+  
+
+  <div class="author__content">
+    
+      <h3 class="author__name" itemprop="name">Mahedee Hasan</h3>
+    
+    
+      <div class="author__bio" itemprop="description">
+        <p>I am a Microsoft MVP (12th times), programmer, software developer, software architect, consultant, author, researcher, technical blogger, technical speaker, trainer and learner. I have more than 18 years experience in the field of software design and development.</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+        <li itemprop="homeLocation" itemscope itemtype="https://schema.org/Place">
+          <i class="fas fa-fw fa-map-marker-alt" aria-hidden="true"></i> <span itemprop="name">Toronto, Ontario, Canada</span>
+        </li>
+      
+
+      
+        
+          
+            <li><a href="mailto:mahedee.hasan@gmail.com" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-envelope-square" aria-hidden="true"></i> Email</a></li>
+          
+        
+          
+            <li><a href="https://mahedee.net" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-link" aria-hidden="true"></i> Website</a></li>
+          
+        
+          
+            <li><a href="https://mvp.microsoft.com/en-us/PublicProfile/5001294" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-award" aria-hidden="true"></i> MVP</a></li>
+          
+        
+          
+            <li><a href="https://www.linkedin.com/in/mahedee/" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i> LinkedIn</a></li>
+          
+        
+          
+            <li><a href="https://twitter.com/mahedeehasan" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-twitter-square" aria-hidden="true"></i> Twitter</a></li>
+          
+        
+          
+            <li><a href="https://facebook.com/mahedee19" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-facebook-square" aria-hidden="true"></i> Facebook</a></li>
+          
+        
+          
+            <li><a href="https://github.com/mahedee" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+          
+        
+          
+        
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      <!--
+  <li>
+    <a href="http://link-to-whatever-social-network.com/user/" itemprop="sameAs" rel="nofollow noopener noreferrer">
+      <i class="fas fa-fw" aria-hidden="true"></i> Custom Social Profile Link
+    </a>
+  </li>
+-->
+    </ul>
+  </div>
+</div>
+
+  
+  </div>
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="AWS Cleanup Automation: Build a Shell Script to Delete Unused AWS Resources and Stop Unnecessary Cloud Bills">
+    <meta itemprop="description" content="Learn how to automate AWS resource cleanup using a reusable Bash Shell Script with AWS CLI and jq. Includes practical examples for identifying and deleting unused AWS resources to reduce cloud costs.">
+    <meta itemprop="datePublished" content="October 01, 2026">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">AWS Cleanup Automation: Build a Shell Script to Delete Unused AWS Resources and Stop Unnecessary Cloud Bills
+</h1>
+          
+            <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  25 minute read
+</p>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+        
+        <h2 id="1-introduction"><strong>1. Introduction</strong></h2>
+
+<p>Have you ever created several AWS resources while learning, experimenting, developing an application, or testing a DevOps project, and then forgotten to delete them?</p>
+
+<p>You might have created:</p>
+
+<ul>
+  <li>EC2 instances for application hosting.</li>
+  <li>EBS volumes and snapshots for storage.</li>
+  <li>Elastic IP addresses.</li>
+  <li>Application Load Balancers.</li>
+  <li>NAT Gateways.</li>
+  <li>RDS databases.</li>
+  <li>S3 buckets.</li>
+  <li>EKS clusters for Kubernetes deployments.</li>
+  <li>CloudWatch log groups.</li>
+  <li>Other AWS infrastructure for testing.</li>
+</ul>
+
+<p>The problem is that <strong>stopping your EC2 instances does not necessarily stop your AWS bill.</strong></p>
+
+<p>Some AWS resources continue generating charges even when you are not actively using them. For example, unattached EBS volumes, NAT Gateways, allocated public IPv4 addresses, database storage, and certain backups can continue to incur costs.</p>
+
+<p>Manually identifying and deleting these resources across multiple AWS regions can be time-consuming.</p>
+
+<p>In this tutorial, we will solve this problem by creating a reusable Bash Shell Script that uses the AWS Command Line Interface (AWS CLI) to:</p>
+
+<ol>
+  <li>Identify the AWS account where the script will execute.</li>
+  <li>Discover resources across AWS regions.</li>
+  <li>Generate a resource inventory.</li>
+  <li>Identify commonly billable resources.</li>
+  <li>Delete selected resources in a controlled order.</li>
+  <li>Protect resources that should not be deleted.</li>
+  <li>Verify the cleanup operation.</li>
+</ol>
+
+<p>Our goal is to create a reusable AWS cleanup automation utility that developers and DevOps engineers can run whenever they want to clean up their AWS development or testing environments.</p>
+
+<h2 id="2-what-are-we-going-to-build"><strong>2. What are we going to build?</strong></h2>
+
+<p>We will build a command-line utility named:</p>
+
+<p><strong>AWS Resource Cleanup Automation</strong></p>
+
+<p>The utility will use Bash, AWS CLI, and <code class="language-plaintext highlighter-rouge">jq</code> to automate resource discovery and deletion. jq is a command-line JSON processor. It allows us to parse, filter, and manipulate JSON data returned by AWS CLI commands efficiently.</p>
+
+<h2 id="aws-resource-cleanup-automation"><strong>AWS Resource Cleanup Automation</strong></h2>
+
+<p><strong>Bash Cleanup Script</strong></p>
+
+<p><code class="language-plaintext highlighter-rouge">cleanup-aws.sh</code></p>
+
+<p><strong>AWS CLI + jq</strong></p>
+
+<p>Authentication, discovery, filtering and deletion</p>
+
+<p>EC2 Instances</p>
+
+<p>EBS Volumes</p>
+
+<p>RDS Databases</p>
+
+<p>NAT Gateways</p>
+
+<p>Elastic IPs</p>
+
+<p>Load Balancers</p>
+
+<p>EBS Snapshots</p>
+
+<p>S3 Buckets</p>
+
+<p><strong>Cleanup Report</strong></p>
+
+<p>Deleted, retained, skipped and failed resources</p>
+
+<h3 id="21-resources-covered-by-this-tutorial"><strong>2.1 Resources covered by this tutorial</strong></h3>
+
+<p>We will implement cleanup for the following resource types:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>AWS resource</th>
+      <th>Cleanup operation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>EC2 instances</td>
+      <td>Terminate</td>
+    </tr>
+    <tr>
+      <td>EBS volumes</td>
+      <td>Delete unattached volumes</td>
+    </tr>
+    <tr>
+      <td>EBS snapshots</td>
+      <td>Delete owned snapshots</td>
+    </tr>
+    <tr>
+      <td>Elastic IPs</td>
+      <td>Release</td>
+    </tr>
+    <tr>
+      <td>NAT Gateways</td>
+      <td>Delete</td>
+    </tr>
+    <tr>
+      <td>Application/Network Load Balancers</td>
+      <td>Delete</td>
+    </tr>
+    <tr>
+      <td>Classic Load Balancers</td>
+      <td>Delete</td>
+    </tr>
+    <tr>
+      <td>RDS databases</td>
+      <td>Optional deletion</td>
+    </tr>
+    <tr>
+      <td>S3 buckets</td>
+      <td>Optional deletion, including objects</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>We will also discuss resources that require additional cleanup modules, such as EKS, ECS, Lambda, CloudWatch, ECR, Route 53, and other services.</p>
+
+<p><strong>Important limitation:</strong> AWS does not provide one universal AWS CLI command that safely deletes every resource in an account. The script below covers the explicitly implemented resource types, not every possible AWS service or billing item.</p>
+
+<p>This tutorial is intended for personal development, experimentation, and disposable testing accounts. Do not run it against a production or shared AWS account.</p>
+
+<h2 id="3-understanding-the-aws-resources-we-need-to-clean-up"><strong>3. Understanding the AWS resources we need to clean up</strong></h2>
+
+<p>Now, let’s understand which resources can continue generating charges.</p>
+
+<p><strong>1. Amazon EC2</strong></p>
+
+<p>Virtual machines used to host applications. Running instances incur compute charges. EBS storage and other attached services may incur separate charges.</p>
+
+<p><strong>2. Amazon EBS</strong></p>
+
+<p>Persistent block storage. Volumes can continue generating storage charges even after their EC2 instance is terminated.</p>
+
+<p><strong>3. NAT Gateway</strong></p>
+
+<p>Provides outbound internet connectivity for private subnets. It can incur hourly and data-processing charges.</p>
+
+<p><strong>4. Elastic IP</strong></p>
+
+<p>Allocated public IPv4 addresses can generate charges even when not associated with a running instance.</p>
+
+<p><strong>5. Amazon RDS</strong></p>
+
+<p>Managed databases can incur compute, storage, backup, and other charges.</p>
+
+<p><strong>6. Elastic Load Balancing</strong></p>
+
+<p>Application, Network, and Classic Load Balancers can incur hourly and capacity-related charges.</p>
+
+<p>Other resources worth checking include:</p>
+
+<ul>
+  <li>EKS clusters and associated node groups.</li>
+  <li>ECS services and Fargate tasks.</li>
+  <li>S3 storage and object versions.</li>
+  <li>ECR container images.</li>
+  <li>CloudWatch logs and custom metrics.</li>
+  <li>Lambda provisioned concurrency.</li>
+  <li>AWS Backup recovery points.</li>
+  <li>Route 53 hosted zones.</li>
+  <li>CloudFront distributions.</li>
+  <li>VPC endpoints.</li>
+</ul>
+
+<p>Remember that some resources are global, while others are regional. Checking only your default AWS region is not sufficient.</p>
+
+<h2 id="4-prerequisites"><strong>4. Prerequisites</strong></h2>
+
+<p>Let’s prepare our development environment.</p>
+
+<h3 id="41-install-aws-cli"><strong>4.1 Install AWS CLI</strong></h3>
+
+<p>AWS CLI allows us to interact with AWS services from the command line.</p>
+
+<p>For Windows, you can install AWS CLI version 2 using the official installer:</p>
+
+<p><a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">Install AWS CLI</a></p>
+
+<p>For macOS:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>brew install awscli
+</code></pre></div></div>
+
+<p>For Ubuntu:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sudo apt-get update
+sudo apt-get install -y awscli
+</code></pre></div></div>
+
+<p>Verify the installation:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws --version
+</code></pre></div></div>
+
+<p>Expected output will look similar to:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws-cli/2.x.x Python/3.x.x ...
+</code></pre></div></div>
+
+<h3 id="42-install-jq"><strong>4.2 Install jq</strong></h3>
+
+<p>We will use <code class="language-plaintext highlighter-rouge">jq</code> to parse JSON responses returned by AWS CLI.</p>
+
+<p>For Ubuntu:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sudo apt-get install -y jq
+</code></pre></div></div>
+
+<p>For macOS:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>brew install jq
+</code></pre></div></div>
+
+<p>For Windows, using Chocolatey:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>choco install jq
+</code></pre></div></div>
+
+<p>Verify:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>jq --version
+</code></pre></div></div>
+
+<h3 id="43-configure-aws-credentials"><strong>4.3 Configure AWS credentials</strong></h3>
+
+<p>Configure your AWS CLI profile:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws configure
+</code></pre></div></div>
+
+<p>Provide the following information:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>AWS Access Key ID: YOUR_ACCESS_KEY
+AWS Secret Access Key: YOUR_SECRET_KEY
+Default region name: us-east-1
+Default output format: json
+</code></pre></div></div>
+
+<p>For a production-quality setup, prefer AWS IAM Identity Center or an assumed IAM role rather than long-lived access keys.</p>
+
+<p>For example, with an IAM Identity Center profile:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws configure sso
+aws sso login --profile my-dev-account
+</code></pre></div></div>
+
+<p>Verify authentication:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws sts get-caller-identity
+</code></pre></div></div>
+
+<p>Example response:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{
+    "UserId": "AIDAXXXXXXXXXXXXXXXX",
+    "Account": "123456789012",
+    "Arn": "arn:aws:iam::123456789012:user/dev-user"
+}
+</code></pre></div></div>
+
+<p><strong>Important:</strong> Note your AWS Account ID. We will use it as a safety check before allowing the script to delete anything.</p>
+
+<h3 id="44-required-iam-permissions"><strong>4.4 Required IAM permissions</strong></h3>
+
+<p>The identity running the script needs permissions to describe resources and delete the selected resource types.</p>
+
+<p>For this tutorial, the relevant permission families include:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Service</th>
+      <th>Example permissions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>EC2</td>
+      <td><code class="language-plaintext highlighter-rouge">ec2:Describe*</code>, <code class="language-plaintext highlighter-rouge">ec2:TerminateInstances</code></td>
+    </tr>
+    <tr>
+      <td>EBS</td>
+      <td><code class="language-plaintext highlighter-rouge">ec2:DeleteVolume</code>, <code class="language-plaintext highlighter-rouge">ec2:DeleteSnapshot</code></td>
+    </tr>
+    <tr>
+      <td>Networking</td>
+      <td><code class="language-plaintext highlighter-rouge">ec2:DeleteNatGateway</code>, <code class="language-plaintext highlighter-rouge">ec2:ReleaseAddress</code></td>
+    </tr>
+    <tr>
+      <td>Load Balancing</td>
+      <td><code class="language-plaintext highlighter-rouge">elasticloadbalancing:Describe*</code>, <code class="language-plaintext highlighter-rouge">elasticloadbalancing:Delete*</code></td>
+    </tr>
+    <tr>
+      <td>RDS</td>
+      <td><code class="language-plaintext highlighter-rouge">rds:Describe*</code></td>
+    </tr>
+    <tr>
+      <td>S3</td>
+      <td><code class="language-plaintext highlighter-rouge">s3:ListAllMyBuckets</code>, <code class="language-plaintext highlighter-rouge">s3:ListBucket</code></td>
+    </tr>
+    <tr>
+      <td>STS</td>
+      <td><code class="language-plaintext highlighter-rouge">sts:GetCallerIdentity</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These are examples of action families, not a ready-to-attach least-privilege policy. Construct the actual policy around the exact operations and resources you enable.</p>
+
+<p>Do not use the AWS root account for this exercise.</p>
+
+<h2 id="5-create-the-project-structure"><strong>5. Create the project structure</strong></h2>
+
+<p>Let’s create a dedicated folder for our AWS cleanup utility.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mkdir aws-cleanup-automation
+
+cd aws-cleanup-automation
+
+touch cleanup-aws.sh
+</code></pre></div></div>
+
+<p>Our project structure will look like this:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws-cleanup-automation/
+│
+├── cleanup-aws.sh
+│
+├── reports/
+│
+└── README.md
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">cleanup-aws.sh</code> file will contain our automation logic.</p>
+
+<p>The <code class="language-plaintext highlighter-rouge">reports</code> folder will store cleanup reports and logs.</p>
+
+<h2 id="6-design-the-cleanup-script"><strong>6. Design the cleanup script</strong></h2>
+
+<p>Before implementation, let’s define the execution flow.</p>
+
+<p><img src="/assets/images/posts/2026//cleanup-script-design-diagram.png" alt="" /></p>
+
+<p>We will use several safety mechanisms.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Safety mechanism</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Account ID validation</td>
+      <td>Prevent running against the wrong account</td>
+    </tr>
+    <tr>
+      <td>Dry-run mode</td>
+      <td>Show planned deletions without deleting</td>
+    </tr>
+    <tr>
+      <td>Explicit <code class="language-plaintext highlighter-rouge">--execute</code></td>
+      <td>Require an intentional destructive operation</td>
+    </tr>
+    <tr>
+      <td>Confirmation phrase</td>
+      <td>Prevent accidental execution</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Keep=true</code> tag</td>
+      <td>Exclude protected resources</td>
+    </tr>
+    <tr>
+      <td>Optional snapshot deletion</td>
+      <td>Avoid deleting backups by default</td>
+    </tr>
+    <tr>
+      <td>Resource report</td>
+      <td>Record operations and failures</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="61-resource-protection-using-tags"><strong>6.1 Resource protection using tags</strong></h3>
+
+<p>We will use the following convention:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Key: Keep
+Value: true
+</code></pre></div></div>
+
+<p>Any resource with this tag will be excluded from supported cleanup operations.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws ec2 create-tags \
+  --resources i-0123456789abcdef0 \
+  --tags Key=Keep,Value=true \
+  --region us-east-1
+</code></pre></div></div>
+
+<p>This is useful if you have an EC2 instance that you want to retain while deleting other development resources.</p>
+
+<p>Note that the script must explicitly check this tag for each resource type it handles. A tag is not a universal AWS deletion protection mechanism.</p>
+
+<h2 id="7-implement-the-aws-cleanup-script"><strong>7. Implement the AWS cleanup script</strong></h2>
+
+<p>Now let’s implement the main script.</p>
+
+<p>Our script will:</p>
+
+<ul>
+  <li>Support a specified AWS CLI profile.</li>
+  <li>Validate the expected AWS Account ID.</li>
+  <li>Discover all enabled AWS regions.</li>
+  <li>Perform a dry run by default.</li>
+  <li>Terminate EC2 instances.</li>
+  <li>Delete unattached EBS volumes.</li>
+  <li>Delete NAT Gateways.</li>
+  <li>Delete Elastic Load Balancers.</li>
+  <li>Release unassociated Elastic IP addresses.</li>
+  <li>Optionally delete EBS snapshots.</li>
+  <li>Generate a report.</li>
+</ul>
+
+<p>We will not automatically delete RDS databases, S3 buckets, EKS clusters, or other data-bearing resources. They require separate review and cleanup procedures.</p>
+
+<h3 id="71-complete-cleanup-awssh"><strong>7.1 Complete cleanup-aws.sh</strong></h3>
+
+<p>Open <code class="language-plaintext highlighter-rouge">cleanup-aws.sh</code> and add the following code.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+#!/usr/bin/env bash
+
+# ==========================================================
+# AWS Resource Cleanup Automation
+# Purpose: Discover and clean selected AWS resources
+# Default: DRY RUN
+# ==========================================================
+
+set -uo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &amp;&amp; pwd)"
+REPORT_DIR="${SCRIPT_DIR}/reports"
+
+mkdir -p "$REPORT_DIR"
+
+TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
+REPORT_FILE="${REPORT_DIR}/cleanup_${TIMESTAMP}.log"
+
+PROFILE="default"
+EXPECTED_ACCOUNT=""
+EXECUTE=false
+DELETE_SNAPSHOTS=false
+
+# ----------------------------------------------------------
+# Logging
+# ----------------------------------------------------------
+
+log() {
+    local message="$1"
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $message" \
+        | tee -a "$REPORT_FILE"
+}
+
+run_delete() {
+    local description="$1"
+    shift
+
+    if [[ "$EXECUTE" == true ]]; then
+        log "DELETING: $description"
+
+        if "$@" &gt;&gt;"$REPORT_FILE" 2&gt;&amp;1; then
+            log "SUCCESS: $description"
+        else
+            log "FAILED: $description"
+            return 1
+        fi
+    else
+        log "DRY-RUN: $description"
+        printf '  Command:'
+        printf ' %q' "$@"
+        printf '\n'
+    fi
+
+    return 0
+}
+
+# ----------------------------------------------------------
+# Arguments
+# ----------------------------------------------------------
+
+usage() {
+    cat &lt;&lt;EOF
+Usage:
+  ./cleanup-aws.sh --account ACCOUNT_ID [options]
+
+Options:
+  --account ID          Expected AWS account ID (required)
+  --profile NAME        AWS CLI profile (default: default)
+  --execute             Perform actual deletions
+  --delete-snapshots    Also delete eligible owned EBS snapshots
+  --help                Display help
+
+Default behavior is DRY RUN.
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --account)
+            EXPECTED_ACCOUNT="${2:?Missing account ID}"
+            shift 2
+            ;;
+        --profile)
+            PROFILE="${2:?Missing profile}"
+            shift 2
+            ;;
+        --execute)
+            EXECUTE=true
+            shift
+            ;;
+        --delete-snapshots)
+            DELETE_SNAPSHOTS=true
+            shift
+            ;;
+        --help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Unknown argument: $1"
+            usage
+            exit 1
+            ;;
+    esac
+done
+
+# ----------------------------------------------------------
+# Validate required account ID
+# ----------------------------------------------------------
+
+if [[ ! "$EXPECTED_ACCOUNT" =~ ^[0-9]{12}$ ]]; then
+    echo "ERROR: A valid 12-digit --account ID is required."
+    exit 1
+fi
+
+# ----------------------------------------------------------
+# Validate dependencies
+# ----------------------------------------------------------
+
+for command in aws jq; do
+    if ! command -v "$command" &gt;/dev/null 2&gt;&amp;1; then
+        echo "ERROR: $command is not installed."
+        exit 1
+    fi
+done
+
+# ----------------------------------------------------------
+# Validate AWS identity
+# ----------------------------------------------------------
+
+if ! IDENTITY="$(aws sts get-caller-identity \
+    --profile "$PROFILE" \
+    --output json 2&gt;/dev/null)"; then
+
+    echo "ERROR: AWS authentication failed."
+    exit 1
+fi
+
+ACCOUNT_ID="$(echo "$IDENTITY" | jq -r '.Account')"
+CALLER_ARN="$(echo "$IDENTITY" | jq -r '.Arn')"
+
+if [[ "$ACCOUNT_ID" != "$EXPECTED_ACCOUNT" ]]; then
+    echo "ERROR: Account ID mismatch."
+    echo "Expected: $EXPECTED_ACCOUNT"
+    echo "Actual:   $ACCOUNT_ID"
+    exit 1
+fi
+
+log "AWS account validated: $ACCOUNT_ID"
+log "Identity: $CALLER_ARN"
+log "Profile: $PROFILE"
+
+# ----------------------------------------------------------
+# Explicit confirmation
+# ----------------------------------------------------------
+
+if [[ "$EXECUTE" == true ]]; then
+    echo
+    echo "WARNING: DESTRUCTIVE AWS CLEANUP"
+    echo "Account: $ACCOUNT_ID"
+    echo "Profile: $PROFILE"
+    echo
+    echo "This operation can permanently delete resources."
+    echo "It does not provide a complete AWS account cleanup."
+    echo
+
+    read -r -p "Type DELETE-$ACCOUNT_ID to continue: " CONFIRM
+
+    if [[ "$CONFIRM" != "DELETE-$ACCOUNT_ID" ]]; then
+        echo "Confirmation failed. Exiting."
+        exit 1
+    fi
+fi
+
+# ----------------------------------------------------------
+# Discover enabled AWS regions
+# ----------------------------------------------------------
+
+log "Discovering enabled AWS regions..."
+
+if ! REGIONS_JSON="$(aws ec2 describe-regions \
+    --all-regions \
+    --profile "$PROFILE" \
+    --output json)"; then
+
+    log "ERROR: Could not discover AWS regions."
+    exit 1
+fi
+
+mapfile -t REGIONS &lt; &lt;(
+    echo "$REGIONS_JSON" |
+    jq -r '.Regions[]
+      | select(.OptInStatus == "opt-in-not-required"
+            or .OptInStatus == "opted-in")
+      | .RegionName'
+)
+
+if [[ ${#REGIONS[@]} -eq 0 ]]; then
+    log "No enabled regions found."
+    exit 1
+fi
+
+log "Regions discovered: ${#REGIONS[@]}"
+
+# ----------------------------------------------------------
+# Check Keep=true tag
+# ----------------------------------------------------------
+
+is_protected() {
+    local resource_json="$1"
+
+    echo "$resource_json" |
+        jq -e '
+          any(.[]?;
+            .Key == "Keep" and
+            (.Value | ascii_downcase) == "true"
+          )
+        ' &gt;/dev/null
+}
+
+# ----------------------------------------------------------
+# 1. EC2 instances
+# ----------------------------------------------------------
+
+cleanup_ec2() {
+    local region="$1"
+
+    log "Checking EC2 instances in $region"
+
+    local data
+
+    if ! data="$(aws ec2 describe-instances \
+        --region "$region" \
+        --profile "$PROFILE" \
+        --filters "Name=instance-state-name,Values=pending,running,stopping,stopped" \
+        --output json)"; then
+
+        log "FAILED: Could not list EC2 instances in $region"
+        return
+    fi
+
+    while IFS= read -r item; do
+
+        local id
+        local tags
+
+        id="$(echo "$item" | jq -r '.InstanceId')"
+        tags="$(echo "$item" | jq -c '.Tags // []')"
+
+        if is_protected "$tags"; then
+            log "SKIPPED: Protected EC2 instance $id"
+            continue
+        fi
+
+        run_delete "EC2 instance $id in $region" \
+            aws ec2 terminate-instances \
+            --instance-ids "$id" \
+            --region "$region" \
+            --profile "$PROFILE"
+
+    done &lt; &lt;(echo "$data" | jq -c '
+        .Reservations[].Instances[]
+    ')
+}
+
+# ----------------------------------------------------------
+# 2. Unattached EBS volumes
+# ----------------------------------------------------------
+
+cleanup_volumes() {
+    local region="$1"
+
+    log "Checking unattached EBS volumes in $region"
+
+    local data
+
+    if ! data="$(aws ec2 describe-volumes \
+        --region "$region" \
+        --profile "$PROFILE" \
+        --filters "Name=status,Values=available" \
+        --output json)"; then
+
+        log "FAILED: Could not list EBS volumes in $region"
+        return
+    fi
+
+    while IFS= read -r item; do
+
+        local id
+        local tags
+
+        id="$(echo "$item" | jq -r '.VolumeId')"
+        tags="$(echo "$item" | jq -c '.Tags // []')"
+
+        if is_protected "$tags"; then
+            log "SKIPPED: Protected volume $id"
+            continue
+        fi
+
+        run_delete "Unattached EBS volume $id" \
+            aws ec2 delete-volume \
+            --volume-id "$id" \
+            --region "$region" \
+            --profile "$PROFILE"
+
+    done &lt; &lt;(echo "$data" | jq -c '.Volumes[]')
+}
+
+# ----------------------------------------------------------
+# 3. NAT Gateways
+# ----------------------------------------------------------
+
+cleanup_nat_gateways() {
+    local region="$1"
+
+    log "Checking NAT Gateways in $region"
+
+    local data
+
+    if ! data="$(aws ec2 describe-nat-gateways \
+        --region "$region" \
+        --profile "$PROFILE" \
+        --filter "Name=state,Values=pending,available" \
+        --output json)"; then
+
+        log "FAILED: Could not list NAT Gateways in $region"
+        return
+    fi
+
+    while IFS= read -r item; do
+
+        local id
+        local tags
+
+        id="$(echo "$item" | jq -r '.NatGatewayId')"
+        tags="$(echo "$item" | jq -c '.Tags // []')"
+
+        if is_protected "$tags"; then
+            log "SKIPPED: Protected NAT Gateway $id"
+            continue
+        fi
+
+        if [[ "$EXECUTE" == true ]]; then
+
+            if run_delete "NAT Gateway $id" \
+                aws ec2 delete-nat-gateway \
+                --nat-gateway-id "$id" \
+                --region "$region" \
+                --profile "$PROFILE"; then
+
+                log "Waiting for NAT Gateway deletion: $id"
+
+                if aws ec2 wait nat-gateway-deleted \
+                    --nat-gateway-ids "$id" \
+                    --region "$region" \
+                    --profile "$PROFILE" \
+                    &gt;&gt;"$REPORT_FILE" 2&gt;&amp;1; then
+
+                    log "SUCCESS: NAT Gateway deleted: $id"
+                else
+                    log "FAILED: NAT Gateway waiter: $id"
+                fi
+            fi
+        else
+            log "DRY-RUN: Delete NAT Gateway $id"
+        fi
+
+    done &lt; &lt;(echo "$data" | jq -c '.NatGateways[]')
+}
+
+# ----------------------------------------------------------
+# 4. Application and Network Load Balancers
+# ----------------------------------------------------------
+
+cleanup_load_balancers() {
+    local region="$1"
+
+    log "Checking Load Balancers in $region"
+
+    local data
+
+    if ! data="$(aws elbv2 describe-load-balancers \
+        --region "$region" \
+        --profile "$PROFILE" \
+        --output json)"; then
+
+        log "FAILED: Could not list ELBv2 resources in $region"
+        return
+    fi
+
+    while IFS= read -r item; do
+
+        local arn
+        local name
+        local tags
+
+        arn="$(echo "$item" | jq -r '.LoadBalancerArn')"
+        name="$(echo "$item" | jq -r '.LoadBalancerName')"
+
+        tags="$(aws elbv2 describe-tags \
+            --resource-arns "$arn" \
+            --region "$region" \
+            --profile "$PROFILE" \
+            --output json 2&gt;/dev/null |
+            jq -c '.TagDescriptions[0].Tags // []')"
+
+        if is_protected "$tags"; then
+            log "SKIPPED: Protected Load Balancer $name"
+            continue
+        fi
+
+        run_delete "Load Balancer $name" \
+            aws elbv2 delete-load-balancer \
+            --load-balancer-arn "$arn" \
+            --region "$region" \
+            --profile "$PROFILE"
+
+    done &lt; &lt;(echo "$data" | jq -c '.LoadBalancers[]')
+}
+
+# ----------------------------------------------------------
+# 5. Classic Load Balancers
+# ----------------------------------------------------------
+
+cleanup_classic_load_balancers() {
+    local region="$1"
+
+    log "Checking Classic Load Balancers in $region"
+
+    local data
+
+    if ! data="$(aws elb describe-load-balancers \
+        --region "$region" \
+        --profile "$PROFILE" \
+        --output json)"; then
+
+        log "FAILED: Could not list Classic Load Balancers"
+        return
+    fi
+
+    while IFS= read -r item; do
+
+        local name
+
+        name="$(echo "$item" | jq -r '.LoadBalancerName')"
+
+        local tags
+
+        tags="$(aws elb describe-tags \
+            --load-balancer-names "$name" \
+            --region "$region" \
+            --profile "$PROFILE" \
+            --output json 2&gt;/dev/null |
+            jq -c '.TagDescriptions[0].Tags // []')"
+
+        if is_protected "$tags"; then
+            log "SKIPPED: Protected Classic Load Balancer $name"
+            continue
+        fi
+
+        run_delete "Classic Load Balancer $name" \
+            aws elb delete-load-balancer \
+            --load-balancer-name "$name" \
+            --region "$region" \
+            --profile "$PROFILE"
+
+    done &lt; &lt;(echo "$data" | jq -c '.LoadBalancerDescriptions[]')
+}
+
+# ----------------------------------------------------------
+# 6. Unassociated Elastic IP addresses
+# ----------------------------------------------------------
+
+cleanup_elastic_ips() {
+    local region="$1"
+
+    log "Checking Elastic IP addresses in $region"
+
+    local data
+
+    if ! data="$(aws ec2 describe-addresses \
+        --region "$region" \
+        --profile "$PROFILE" \
+        --output json)"; then
+
+        log "FAILED: Could not list Elastic IP addresses"
+        return
+    fi
+
+    while IFS= read -r item; do
+
+        local allocation
+        local association
+        local tags
+
+        allocation="$(echo "$item" | jq -r '.AllocationId')"
+        association="$(echo "$item" | jq -r '.AssociationId // empty')"
+        tags="$(echo "$item" | jq -c '.Tags // []')"
+
+        if [[ -n "$association" ]]; then
+            log "SKIPPED: Associated Elastic IP $allocation"
+            continue
+        fi
+
+        if is_protected "$tags"; then
+            log "SKIPPED: Protected Elastic IP $allocation"
+            continue
+        fi
+
+        run_delete "Unassociated Elastic IP $allocation" \
+            aws ec2 release-address \
+            --allocation-id "$allocation" \
+            --region "$region" \
+            --profile "$PROFILE"
+
+    done &lt; &lt;(echo "$data" | jq -c '.Addresses[]')
+}
+
+# ----------------------------------------------------------
+# 7. EBS snapshots (opt-in)
+# ----------------------------------------------------------
+
+cleanup_snapshots() {
+    local region="$1"
+
+    if [[ "$DELETE_SNAPSHOTS" != true ]]; then
+        log "Skipping EBS snapshots (not explicitly enabled)"
+        return
+    fi
+
+    log "Checking owned EBS snapshots in $region"
+
+    local data
+
+    if ! data="$(aws ec2 describe-snapshots \
+        --owner-ids self \
+        --region "$region" \
+        --profile "$PROFILE" \
+        --output json)"; then
+
+        log "FAILED: Could not list EBS snapshots in $region"
+        return
+    fi
+
+    while IFS= read -r item; do
+
+        local id
+        local tags
+
+        id="$(echo "$item" | jq -r '.SnapshotId')"
+        tags="$(echo "$item" | jq -c '.Tags // []')"
+
+        if is_protected "$tags"; then
+            log "SKIPPED: Protected snapshot $id"
+            continue
+        fi
+
+        run_delete "Owned EBS snapshot $id" \
+            aws ec2 delete-snapshot \
+            --snapshot-id "$id" \
+            --region "$region" \
+            --profile "$PROFILE"
+
+    done &lt; &lt;(echo "$data" | jq -c '.Snapshots[]')
+}
+
+# ----------------------------------------------------------
+# 8. RDS inventory only - no deletion
+# ----------------------------------------------------------
+
+inventory_rds() {
+    local region="$1"
+
+    log "Checking RDS databases in $region"
+
+    local data
+
+    if ! data="$(aws rds describe-db-instances \
+        --region "$region" \
+        --profile "$PROFILE" \
+        --output json)"; then
+
+        log "FAILED: Could not list RDS databases in $region"
+        return
+    fi
+
+    echo "$data" | jq -r '
+      .DBInstances[] |
+      "RDS: \(.DBInstanceIdentifier) | Status: \(.DBInstanceStatus)"
+    ' &gt;&gt;"$REPORT_FILE"
+}
+
+# ----------------------------------------------------------
+# MAIN EXECUTION
+# ----------------------------------------------------------
+
+log "=================================================="
+log "AWS RESOURCE CLEANUP STARTED"
+log "Account: $ACCOUNT_ID"
+log "Execution mode: $([[ "$EXECUTE" == true ]] &amp;&amp; echo EXECUTE || echo DRY-RUN)"
+log "=================================================="
+
+for region in "${REGIONS[@]}"; do
+
+    log "----------------------------------------------"
+    log "Processing region: $region"
+    log "----------------------------------------------"
+
+    cleanup_ec2 "$region"
+    cleanup_nat_gateways "$region"
+    cleanup_load_balancers "$region"
+    cleanup_classic_load_balancers "$region"
+    cleanup_volumes "$region"
+    cleanup_elastic_ips "$region"
+    cleanup_snapshots "$region"
+    inventory_rds "$region"
+
+done
+
+# ----------------------------------------------------------
+# Global S3 inventory (read-only)
+# ----------------------------------------------------------
+
+log "Checking global S3 bucket inventory"
+
+if S3_DATA="$(aws s3api list-buckets \
+    --profile "$PROFILE" \
+    --output json 2&gt;/dev/null)"; then
+
+    echo "$S3_DATA" | jq -r '
+      .Buckets[]? | "S3 Bucket: \(.Name)"
+    ' &gt;&gt;"$REPORT_FILE"
+
+else
+    log "WARNING: Could not retrieve S3 bucket inventory."
+fi
+
+log "=================================================="
+log "AWS RESOURCE CLEANUP FINISHED"
+log "Report: $REPORT_FILE"
+log "=================================================="
+
+echo
+echo "Cleanup operation completed."
+echo "Review report: $REPORT_FILE"
+
+</code></pre></div></div>
+
+<h3 id="72-make-the-script-executable"><strong>7.2 Make the script executable</strong></h3>
+
+<p>Run:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>chmod +x cleanup-aws.sh
+</code></pre></div></div>
+
+<p>Check its permissions:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ls -l cleanup-aws.sh
+</code></pre></div></div>
+
+<p>Expected output should show executable permissions.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-rwxr-xr-x
+</code></pre></div></div>
+
+<h3 id="73-what-does-the-script-do"><strong>7.3 What does the script do?</strong></h3>
+
+<p>Let’s understand some important functions.</p>
+
+<p><strong>Account validation</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws sts get-caller-identity
+</code></pre></div></div>
+
+<p>This retrieves the identity associated with the current AWS credentials. We compare its account ID with the account ID supplied by the user.</p>
+
+<p><strong>Region discovery</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws ec2 describe-regions --all-regions
+</code></pre></div></div>
+
+<p>We filter the response to include regions that are enabled or available without opt-in.</p>
+
+<p><strong>Resource protection</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>if is_protected "$tags"; then
+    log "SKIPPED: Protected resource"
+    continue
+fi
+</code></pre></div></div>
+
+<p>This checks whether the resource has the <code class="language-plaintext highlighter-rouge">Keep=true</code> tag.</p>
+
+<p><strong>Dry-run mode</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>if [[ "$EXECUTE" == true ]]; then
+    # Execute deletion
+else
+    # Display the planned operation
+fi
+</code></pre></div></div>
+
+<p>Unless <code class="language-plaintext highlighter-rouge">--execute</code> is supplied, the script will not perform deletions.</p>
+
+<p><strong>Cleanup reporting</strong></p>
+
+<p>Every operation is recorded in a timestamped log file under the <code class="language-plaintext highlighter-rouge">reports</code> directory.</p>
+
+<h3 id="74-important-implementation-considerations"><strong>7.4 Important implementation considerations</strong></h3>
+
+<p>The script is a practical starter utility, not a transactional deletion engine.</p>
+
+<p>In particular:</p>
+
+<ul>
+  <li>EC2 termination can also delete attached EBS volumes configured with <code class="language-plaintext highlighter-rouge">DeleteOnTermination=true</code>.</li>
+  <li>The script does not wait for EC2 termination before checking dependent resources.</li>
+  <li>NAT Gateway deletion is asynchronous. Its automatically associated public addresses may require additional handling.</li>
+  <li>Some load balancers may be managed by Kubernetes controllers or infrastructure-as-code tools.</li>
+  <li>The script does not recursively delete S3 object versions or delete RDS databases.</li>
+  <li>Some resources may fail deletion because of dependencies, protection settings, or insufficient IAM permissions.</li>
+</ul>
+
+<p>AWS recommends deleting dependent resources in the correct order.</p>
+
+<p>For these reasons, run the dry run first, inspect the report, and resolve dependencies before executing the destructive operation.</p>
+
+<h2 id="8-run-the-script-in-dry-run-mode"><strong>8. Run the script in dry-run mode</strong></h2>
+
+<p>Now let’s test our implementation.</p>
+
+<p>We will start with dry-run mode. This is the most important step because we want to know exactly which resources the script intends to delete.</p>
+
+<p>Suppose our AWS account ID is:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>123456789012
+</code></pre></div></div>
+
+<p>Run:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./cleanup-aws.sh \
+  --account 123456789012 \
+  --profile default
+</code></pre></div></div>
+
+<p>Notice that we have not supplied <code class="language-plaintext highlighter-rouge">--execute</code>.</p>
+
+<p>Therefore, the script will:</p>
+
+<ol>
+  <li>Authenticate with AWS.</li>
+  <li>Validate the AWS account ID.</li>
+  <li>Discover enabled regions.</li>
+  <li>Identify EC2 instances.</li>
+  <li>Identify unattached EBS volumes.</li>
+  <li>Identify NAT Gateways.</li>
+  <li>Identify Load Balancers.</li>
+  <li>Identify unassociated Elastic IPs.</li>
+  <li>List RDS databases.</li>
+  <li>List S3 buckets.</li>
+</ol>
+
+<p>It will not delete any resources.</p>
+
+<h3 id="81-example-dry-run-output"><strong>8.1 Example dry-run output</strong></h3>
+
+<p>Your output will look similar to this:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[2026-12-14 12:00:00] AWS account validated: 123456789012
+
+[2026-12-14 12:00:01] Discovering enabled AWS regions...
+
+[2026-12-14 12:00:02] Regions discovered: 3
+
+[2026-12-14 12:00:03] Processing region: us-east-1
+
+[2026-12-14 12:00:04] DRY-RUN: EC2 instance i-0123456789
+[2026-12-14 12:00:05] DRY-RUN: NAT Gateway nat-0123456789
+[2026-12-14 12:00:06] DRY-RUN: Load Balancer my-test-alb
+[2026-12-14 12:00:07] DRY-RUN: Unattached EBS volume vol-0123456789
+
+[2026-12-14 12:00:08] SKIPPED: Protected EC2 instance i-0987654321
+
+[2026-12-14 12:00:09] Processing region: ca-central-1
+
+[2026-12-14 12:00:10] DRY-RUN: EC2 instance i-abcdef123456
+
+[2026-12-14 12:00:11] AWS RESOURCE CLEANUP FINISHED
+</code></pre></div></div>
+
+<p>No resources deleted</p>
+
+<p>Review the output and report carefully.</p>
+
+<p>If you see any resource that you want to retain, tag it with:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Keep=true
+</code></pre></div></div>
+
+<p>Then run the dry-run command again.</p>
+
+<h2 id="9-execute-the-cleanup-operation"><strong>9. Execute the cleanup operation</strong></h2>
+
+<p>Once you are satisfied with the dry-run results, you can execute the cleanup.</p>
+
+<p><strong>Warning:</strong> This operation is destructive. EC2 instances may be permanently terminated, storage may be deleted, and snapshots may be removed. Back up anything you need before proceeding.</p>
+
+<p>Run:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./cleanup-aws.sh \
+  --account 123456789012 \
+  --profile default \
+  --execute
+</code></pre></div></div>
+
+<p>The script will display:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>WARNING: DESTRUCTIVE AWS CLEANUP
+
+Account: 123456789012
+Profile: default
+
+This operation can permanently delete resources.
+It does not provide a complete AWS account cleanup.
+
+Type DELETE-123456789012 to continue:
+</code></pre></div></div>
+
+<p>You must explicitly enter:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DELETE-123456789012
+</code></pre></div></div>
+
+<p>If the confirmation does not match, the script exits.</p>
+
+<p>If it matches, the script starts executing the selected cleanup operations.</p>
+
+<h3 id="91-example-execution-output"><strong>9.1 Example execution output</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[2026-12-14 12:10:00] AWS account validated: 123456789012
+
+[2026-12-14 12:10:01] AWS RESOURCE CLEANUP STARTED
+
+[2026-12-14 12:10:02] Processing region: us-east-1
+
+[2026-12-14 12:10:03] DELETING: EC2 instance i-0123456789
+[2026-12-14 12:10:05] SUCCESS: EC2 instance i-0123456789
+
+[2026-12-14 12:10:06] DELETING: NAT Gateway nat-0123456789
+[2026-12-14 12:10:10] SUCCESS: NAT Gateway nat-0123456789
+
+[2026-12-14 12:10:11] Waiting for NAT Gateway deletion
+
+[2026-12-14 12:12:30] SUCCESS: NAT Gateway deleted
+
+[2026-12-14 12:12:31] DELETING: Load Balancer my-test-alb
+[2026-12-14 12:12:35] SUCCESS: Load Balancer my-test-alb
+
+[2026-12-14 12:12:36] DELETING: Unattached EBS volume vol-0123456789
+[2026-12-14 12:12:38] SUCCESS: Unattached EBS volume vol-0123456789
+
+[2026-12-14 12:12:39] AWS RESOURCE CLEANUP FINISHED
+</code></pre></div></div>
+
+<p>These are illustrative outputs, not results from an actual AWS account.</p>
+
+<h3 id="92-delete-ebs-snapshots"><strong>9.2 Delete EBS snapshots</strong></h3>
+
+<p>By default, our script does not delete EBS snapshots.</p>
+
+<p>Snapshots can contain important backups, application data, and database information.</p>
+
+<p>If you have reviewed your snapshots and want to delete all unprotected, self-owned EBS snapshots in the enabled regions, use:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./cleanup-aws.sh \
+  --account 123456789012 \
+  --profile default \
+  --execute \
+  --delete-snapshots
+</code></pre></div></div>
+
+<p>Be careful: this operation can remove backups that are not associated with your currently running EC2 instances.</p>
+
+<h2 id="10-what-about-s3-buckets-and-rds-databases"><strong>10. What about S3 buckets and RDS databases?</strong></h2>
+
+<p>Our main script deliberately inventories these resources without deleting them.</p>
+
+<p>Let’s understand why.</p>
+
+<h3 id="101-s3-buckets"><strong>10.1 S3 buckets</strong></h3>
+
+<p>S3 buckets can contain:</p>
+
+<ul>
+  <li>Application files.</li>
+  <li>Database backups.</li>
+  <li>Deployment packages.</li>
+  <li>Log files.</li>
+  <li>Terraform state files.</li>
+  <li>Application artifacts.</li>
+</ul>
+
+<p>Deleting a bucket can permanently destroy its contents.</p>
+
+<p>For a non-versioned test bucket, the following command can delete the objects and the bucket:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws s3 rb s3://my-test-bucket --force
+</code></pre></div></div>
+
+<p>However, <code class="language-plaintext highlighter-rouge">--force</code> does not remove all retained object versions and delete markers from versioned buckets. Those require a separate version-aware cleanup process.</p>
+
+<p>You can list your buckets using:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws s3api list-buckets \
+  --query 'Buckets[].Name' \
+  --output table
+</code></pre></div></div>
+
+<p>Review each bucket before deleting it.</p>
+
+<h3 id="102-rds-databases"><strong>10.2 RDS databases</strong></h3>
+
+<p>Our script only inventories RDS databases.</p>
+
+<p>To inspect them:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws rds describe-db-instances \
+  --region us-east-1 \
+  --query 'DBInstances[].{
+    Identifier:DBInstanceIdentifier,
+    Status:DBInstanceStatus,
+    Engine:Engine
+  }' \
+  --output table
+</code></pre></div></div>
+
+<p>If you have a disposable test database, review it individually.</p>
+
+<p>An example deletion command is:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws rds delete-db-instance \
+  --db-instance-identifier my-test-database \
+  --skip-final-snapshot
+</code></pre></div></div>
+
+<p>Permanent data loss possible</p>
+
+<p><code class="language-plaintext highlighter-rouge">--skip-final-snapshot</code> means AWS will not create a final database snapshot. Only use this when you have explicitly decided that the database and its data are no longer needed.</p>
+
+<p>Also review automated backups and retained manual snapshots separately.</p>
+
+<h2 id="11-verify-the-cleanup-operation"><strong>11. Verify the cleanup operation</strong></h2>
+
+<p>After running the script, we should verify that the resources have actually been deleted.</p>
+
+<p>Do not assume that a successful API response means every dependent resource has already disappeared.</p>
+
+<h3 id="111-check-ec2-instances"><strong>11.1 Check EC2 instances</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws ec2 describe-instances \
+  --region us-east-1 \
+  --query 'Reservations[].Instances[].{
+    InstanceId:InstanceId,
+    State:State.Name
+  }' \
+  --output table
+</code></pre></div></div>
+
+<h3 id="112-check-unattached-ebs-volumes"><strong>11.2 Check unattached EBS volumes</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws ec2 describe-volumes \
+  --region us-east-1 \
+  --filters Name=status,Values=available \
+  --output table
+</code></pre></div></div>
+
+<h3 id="113-check-nat-gateways"><strong>11.3 Check NAT Gateways</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws ec2 describe-nat-gateways \
+  --region us-east-1 \
+  --query 'NatGateways[].{
+    ID:NatGatewayId,
+    State:State
+  }' \
+  --output table
+</code></pre></div></div>
+
+<h3 id="114-check-elastic-ip-addresses"><strong>11.4 Check Elastic IP addresses</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws ec2 describe-addresses \
+  --region us-east-1 \
+  --output table
+</code></pre></div></div>
+
+<h3 id="115-check-load-balancers"><strong>11.5 Check Load Balancers</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws elbv2 describe-load-balancers \
+  --region us-east-1 \
+  --output table
+</code></pre></div></div>
+
+<p>For Classic Load Balancers:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws elb describe-load-balancers \
+  --region us-east-1 \
+  --output table
+</code></pre></div></div>
+
+<p>Repeat these checks for all enabled regions.</p>
+
+<h2 id="12-review-aws-billing-and-cost-reports"><strong>12. Review AWS billing and cost reports</strong></h2>
+
+<p>Deleting resources is only part of the process. We also need to verify that unnecessary costs have stopped.</p>
+
+<p>Open the AWS Billing and Cost Management console:</p>
+
+<p><a href="https://console.aws.amazon.com/billing/home">AWS Billing and Cost Management</a></p>
+
+<p>Then navigate to:</p>
+
+<ol>
+  <li>Cost Explorer.</li>
+  <li>Cost and usage reports.</li>
+  <li>Select the relevant date range.</li>
+  <li>Group costs by Service.</li>
+  <li>Review the services that previously generated charges.</li>
+</ol>
+
+<p>You can also check:</p>
+
+<ul>
+  <li>EC2-Instances.</li>
+  <li>EC2-Other.</li>
+  <li>Amazon VPC.</li>
+  <li>Amazon RDS.</li>
+  <li>Amazon S3.</li>
+  <li>Elastic Load Balancing.</li>
+  <li>Amazon EKS.</li>
+  <li>CloudWatch.</li>
+</ul>
+
+<p><strong>Important:</strong> Billing information is not necessarily updated immediately after deletion. Some usage and cost data can appear later, and charges already incurred during the billing period will remain payable.</p>
+
+<p>Deleting resources does not automatically remove every AWS charge. Review remaining services, Marketplace subscriptions, support plans, data transfer, and other account-level charges.</p>
+
+<h2 id="13-additional-aws-resources-you-should-check"><strong>13. Additional AWS resources you should check</strong></h2>
+
+<p>Our script handles a useful set of common AWS resources, but a real AWS account can contain many other billable resources.</p>
+
+<p>Here are additional resources worth reviewing before considering your cleanup complete.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Service</th>
+      <th>What to review</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>EKS</td>
+      <td>Clusters, managed node groups, Fargate profiles</td>
+    </tr>
+    <tr>
+      <td>ECS</td>
+      <td>Services, tasks, capacity providers</td>
+    </tr>
+    <tr>
+      <td>ECR</td>
+      <td>Container images and repositories</td>
+    </tr>
+    <tr>
+      <td>Lambda</td>
+      <td>Provisioned concurrency and associated resources</td>
+    </tr>
+    <tr>
+      <td>CloudWatch</td>
+      <td>Log groups, custom metrics, alarms</td>
+    </tr>
+    <tr>
+      <td>AWS Backup</td>
+      <td>Recovery points and backup vaults</td>
+    </tr>
+    <tr>
+      <td>VPC</td>
+      <td>Endpoints, peering connections and other networking resources</td>
+    </tr>
+    <tr>
+      <td>Route 53</td>
+      <td>Hosted zones and health checks</td>
+    </tr>
+    <tr>
+      <td>CloudFront</td>
+      <td>Distributions and associated resources</td>
+    </tr>
+    <tr>
+      <td>DynamoDB</td>
+      <td>Tables and backups</td>
+    </tr>
+    <tr>
+      <td>OpenSearch</td>
+      <td>Domains</td>
+    </tr>
+    <tr>
+      <td>ElastiCache</td>
+      <td>Clusters and replication groups</td>
+    </tr>
+    <tr>
+      <td>API Gateway</td>
+      <td>APIs and associated custom domains</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Some of these resources have dependencies. For example, an EKS cluster may have node groups, load balancers, EBS volumes, and networking resources.</p>
+
+<p>You should remove application-managed infrastructure before deleting the infrastructure it depends on.</p>
+
+<h3 id="a-note-about-helm-and-kubernetes"><strong>A note about Helm and Kubernetes</strong></h3>
+
+<p>If you originally created your infrastructure using Helm and Kubernetes, Helm can uninstall releases:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>helm list --all-namespaces
+</code></pre></div></div>
+
+<p>To uninstall a specific release:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>helm uninstall my-release \
+  --namespace my-namespace
+</code></pre></div></div>
+
+<p>However, uninstalling a Helm release does not guarantee that all AWS resources created by Kubernetes controllers will be removed. Persistent volumes, retained storage, manually created resources, and certain external resources may remain.</p>
+
+<p>If your EKS cluster was created using Terraform, CloudFormation, eksctl, or another infrastructure management tool, use the corresponding tool to clean up its infrastructure.</p>
+
+<h2 id="14-improve-the-script-for-real-world-usage"><strong>14. Improve the script for real-world usage</strong></h2>
+
+<p>There are a few additional improvements I recommend before using this utility regularly.</p>
+
+<h3 id="141-add-resource-exclusions"><strong>14.1 Add resource exclusions</strong></h3>
+
+<p>Currently, the script protects resources with <code class="language-plaintext highlighter-rouge">Keep=true</code>.</p>
+
+<p>For more control, you can introduce an exclusion configuration file.</p>
+
+<p>Example:</p>
+
+<p><code class="language-plaintext highlighter-rouge">exclude-resources.txt</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>i-0123456789abcdef0
+vol-0123456789abcdef0
+nat-0123456789abcdef0
+</code></pre></div></div>
+
+<p>The cleanup functions can read this file and skip matching resource IDs.</p>
+
+<p>This is useful when you want to preserve a particular resource regardless of its tags.</p>
+
+<p>Remember that this requires adding the exclusion check to every applicable resource cleanup function.</p>
+
+<h3 id="142-use-a-separate-iam-cleanup-role"><strong>14.2 Use a separate IAM cleanup role</strong></h3>
+
+<p>Instead of using administrator credentials, create a dedicated IAM role for cleanup operations.</p>
+
+<p>The role should have:</p>
+
+<ul>
+  <li>Read-only permissions for resource discovery.</li>
+  <li>Delete permissions only for approved resource types.</li>
+  <li>Access restricted to the intended AWS account.</li>
+  <li>No unnecessary IAM user, account, or security administration permissions.</li>
+</ul>
+
+<p>For an organization with multiple AWS accounts, consider a centralized cleanup workflow using AWS Organizations and separately approved account roles.</p>
+
+<h3 id="143-improve-the-reporting-mechanism"><strong>14.3 Improve the reporting mechanism</strong></h3>
+
+<p>The current script creates timestamped logs.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>reports/
+│
+├── cleanup_20261214_120000.log
+├── cleanup_20261215_120000.log
+└── cleanup_20261216_120000.log
+</code></pre></div></div>
+
+<p>For a more mature implementation, I would recommend a CSV report with columns such as:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Timestamp,Account,Region,ResourceType,ResourceId,Action,Status
+</code></pre></div></div>
+
+<p>This makes it easier to analyze cleanup operations and failures.</p>
+
+<h3 id="144-use-infrastructure-as-code-cleanup"><strong>14.4 Use infrastructure-as-code cleanup</strong></h3>
+
+<p>If you created your resources using Terraform or CloudFormation, consider using the same tool to destroy them.</p>
+
+<p>For Terraform:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>terraform plan -destroy
+</code></pre></div></div>
+
+<p>Review the plan before executing:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>terraform destroy
+</code></pre></div></div>
+
+<p>For CloudFormation, review the stack and its deletion policies before deleting it.</p>
+
+<p>This is generally safer than trying to independently delete resources that are managed by infrastructure-as-code.</p>
+
+<h2 id="15-common-issues-and-troubleshooting"><strong>15. Common issues and troubleshooting</strong></h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Problem</th>
+      <th>Possible reason</th>
+      <th>Solution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>AccessDenied</td>
+      <td>Insufficient IAM permissions</td>
+      <td>Review IAM policies</td>
+    </tr>
+    <tr>
+      <td>InvalidClientTokenId</td>
+      <td>Invalid or expired credentials</td>
+      <td>Reauthenticate</td>
+    </tr>
+    <tr>
+      <td>DependencyViolation</td>
+      <td>Dependent resources still exist</td>
+      <td>Remove dependencies first</td>
+    </tr>
+    <tr>
+      <td>VolumeInUse</td>
+      <td>EBS volume is attached</td>
+      <td>Investigate the attachment</td>
+    </tr>
+    <tr>
+      <td>OperationNotPermitted</td>
+      <td>Resource has protection enabled</td>
+      <td>Review protection settings</td>
+    </tr>
+    <tr>
+      <td>NAT Gateway still visible</td>
+      <td>Deletion is asynchronous</td>
+      <td>Wait and check again</td>
+    </tr>
+    <tr>
+      <td>Load Balancer deletion fails</td>
+      <td>Dependencies or permissions</td>
+      <td>Review listeners, integrations and permissions</td>
+    </tr>
+    <tr>
+      <td>EBS snapshot deletion fails</td>
+      <td>Snapshot is protected or otherwise restricted</td>
+      <td>Investigate the snapshot</td>
+    </tr>
+    <tr>
+      <td>Charges continue</td>
+      <td>Other billable resources remain</td>
+      <td>Review Cost Explorer</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="bash-compatibility-note"><strong>Bash compatibility note</strong></h3>
+
+<p>This script uses <code class="language-plaintext highlighter-rouge">mapfile</code>, so use Bash 4 or newer. Linux installations generally provide a suitable Bash version. On macOS, install a newer version if the system-provided Bash is older:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>brew install bash
+</code></pre></div></div>
+
+<h3 id="additional-safety-improvement-for-load-balancer-tags"><strong>Additional safety improvement for Load Balancer tags</strong></h3>
+
+<p>The script retrieves tags separately for each Load Balancer. In a hardened implementation, treat a failed tag lookup as a reason to skip deletion, rather than assuming the resource has no protection tag.</p>
+
+<p>For example, use an explicit error check:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>if ! TAG_RESPONSE="$(aws elbv2 describe-tags \
+    --resource-arns "$arn" \
+    --region "$region" \
+    --profile "$PROFILE" \
+    --output json)"; then
+
+    log "SKIPPED: Could not verify tags for $name"
+    continue
+fi
+
+tags="$(echo "$TAG_RESPONSE" |
+    jq -c '.TagDescriptions[0].Tags // []')"
+</code></pre></div></div>
+
+<p>Apply the same principle to Classic Load Balancer tag retrieval.</p>
+
+<p>This follows an important automation principle: <strong>when a safety check fails, do not perform the destructive operation.</strong></p>
+
+<h2 id="16-final-execution-checklist"><strong>16. Final execution checklist</strong></h2>
+
+<p>Before running the cleanup script against an AWS account, use this checklist.</p>
+
+<p><strong>Pre-cleanup checklist</strong></p>
+
+<p>0/12 completed</p>
+
+<p>AWS CLI version 2 is installed.</p>
+
+<p>Bash 4 or newer is installed.</p>
+
+<p>jq is installed.</p>
+
+<p>AWS credentials are configured and authenticated.</p>
+
+<p>The expected AWS Account ID is verified.</p>
+
+<p>Important application data has been backed up.</p>
+
+<p>Protected resources have Keep=true tags.</p>
+
+<p>All enabled AWS regions have been reviewed.</p>
+
+<p>The dry-run output has been inspected.</p>
+
+<p>RDS, S3, EKS and other unimplemented services have been reviewed separately.</p>
+
+<p>The cleanup IAM permissions have been reviewed.</p>
+
+<p>The destructive execution has been explicitly approved.</p>
+
+<p>Reset checklist</p>
+
+<h2 id="17-conclusion"><strong>17. Conclusion</strong></h2>
+
+<p>AWS is a powerful cloud platform, but managing unused resources is an important part of cloud cost optimization.</p>
+
+<p>When experimenting with AWS, developers often create EC2 instances, databases, storage volumes, NAT Gateways, Load Balancers, and Kubernetes clusters. These resources can continue generating costs even when the associated application is no longer running.</p>
+
+<p>In this tutorial, we built an AWS Resource Cleanup Automation utility using Bash Shell Script, AWS CLI, and jq.</p>
+
+<p><a href="https://github.com/mahedee/code-sample02/tree/main/aws-cleanup-automation">Source code</a></p>
+
+        
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#aws-cleanup" class="page__taxonomy-item" rel="tag">aws-cleanup</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#aws-cli" class="page__taxonomy-item" rel="tag">aws-cli</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#aws" class="page__taxonomy-item" rel="tag">aws</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#bash" class="page__taxonomy-item" rel="tag">bash</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#cloud-automation" class="page__taxonomy-item" rel="tag">cloud-automation</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#cloud-cost-management" class="page__taxonomy-item" rel="tag">cloud-cost-management</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#cost-optimization" class="page__taxonomy-item" rel="tag">cost-optimization</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#devops" class="page__taxonomy-item" rel="tag">devops</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#jq" class="page__taxonomy-item" rel="tag">jq</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#shell-script" class="page__taxonomy-item" rel="tag">shell-script</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#cloud-computing" class="page__taxonomy-item" rel="tag">Cloud Computing</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/categories/#devops" class="page__taxonomy-item" rel="tag">DevOps</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/categories/#shell-scripting" class="page__taxonomy-item" rel="tag">Shell Scripting</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time datetime="2026-10-01T00:00:00-04:00">October 01, 2026</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+
+  <a href="https://twitter.com/intent/tweet?text=AWS+Cleanup+Automation%3A+Build+a+Shell+Script+to+Delete+Unused+AWS+Resources+and+Stop+Unnecessary+Cloud+Bills%20https%3A%2F%2Fmahedee.net%2Faws-cleanup-shell-script-delete-unused-resources%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmahedee.net%2Faws-cleanup-shell-script-delete-unused-resources%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fmahedee.net%2Faws-cleanup-shell-script-delete-unused-resources%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/github-copilot-custom-agents-step-by-step-practical-guide/" class="pagination--pager" title="GitHub Copilot Custom Agents: A Step-by-Step Practical Implementation Guide
+">Previous</a>
+    
+    
+      <a href="#" class="pagination--pager disabled">Next</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">Comments</h4>
+      <div id="fb-root"></div>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v22.0&appId=941049278506928"></script>
+
+<div class="fb-comments" 
+     data-href="https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources/" 
+     data-width="100%" 
+     data-numposts="10"
+     data-colorscheme="light"
+     data-order-by="social"
+     data-mobile="true">
+</div>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+    <div class="page__related">
+      <h4 class="page__related-title">You May Also Enjoy</h4>
+      <div class="grid__wrapper">
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/github-copilot-custom-agents-step-by-step-practical-guide/" rel="permalink">GitHub Copilot Custom Agents: A Step-by-Step Practical Implementation Guide
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  23 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Build a reusable multi-agent workflow with GitHub Copilot custom agents for solution architecture, .NET development, security review and QA. Includes practic...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/github-copilot-agent-skills-and-prompt-files-practical-guide/" rel="permalink">GitHub Copilot Agent Skills and Prompt Files: A Practical Guide
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  14 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Build reusable GitHub Copilot workflows with Agent Skills and Prompt Files. Follow a practical .NET 10 example covering skill structure, supporting documenta...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/checkov-tfsec-policy-as-code-terraform-github-copilot/" rel="permalink">Checkov and tfsec: How to implement Policy as Code for Terraform using GitHub Copilot
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  6 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Implement automated Terraform security policies using Checkov, tfsec, GitHub Actions and GitHub Copilot. This guide covers built-in and custom checks, policy...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/policy-as-code-pac-with-github-copilot/" rel="permalink">Policy as Code (PaC) and how to implement it using GitHub Copilot
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  7 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Discover how Policy as Code turns organizational rules into executable checks, and learn how GitHub Copilot can help you author, test and maintain OPA/Rego p...</p>
+  </article>
+</div>
+
+        
+      </div>
+    </div>
+  
+  
+</div>
+
+
+      <!-- AdSense disabled:
+      <ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-3654930341568980"
+     data-ad-slot="2244980843"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+     -->
+
+    </div>
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="Enter your search term..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    <li><i class="fas fa-fw fa-award" aria-hidden="true"></i> <a href = "https://mvp.microsoft.com/en-us/PublicProfile/5001294">MVP Profile</a></li> 
+    ||<li><i class="fas fa-fw fa-list-alt" aria-hidden="true"></i> <a href = "/categories/">Categories</a></li>
+    ||<li><i class="fas fa-fw fa-code" aria-hidden="true"></i> <a href = "#">Programming</a></li>  
+    ||<li><i class="fas fa-fw fa-globe" aria-hidden="true"></i> <a href = "/categories/#asp-net">ASP.NET</a></li> 
+    ||<li><a href = "#">AI & ML</a></li>
+    ||<li><a href = "#">Javascript</a></li>
+    ||<li><a href = "#">Software Architecture</a></li>
+    ||<li><a href = "#">Database</a></li>
+    ||<li><a href = "#">OOP</a></li>
+    ||<li><a href = "#">Design Pattern</a></li>  
+    ||<li><a href = "#">Algorithm</a></li>
+    ||<li><a href = "#">Interview Tips</a></li>
+    ||<li><a href = "#">Opinions</a></li>
+    ||<li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 Mahedee Hasan. 
+  <!-- Powered by  -->
+  <!-- <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>. -->
+</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script src="https://kit.fontawesome.com/4eee35f757.js"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id="></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', '', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+        <!-- AdSense disabled: Add sense code for all page : added globaly
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3654930341568980"
+        crossorigin="anonymous"></script>
+        -->
+
+  </body>
+</html>

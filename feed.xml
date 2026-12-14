@@ -1,4 +1,1407 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://mahedee.net/feed.xml" rel="self" type="application/atom+xml" /><link href="https://mahedee.net/" rel="alternate" type="text/html" /><updated>2026-12-14T14:25:04-05:00</updated><id>https://mahedee.net/feed.xml</id><title type="html">Think Simple</title><subtitle>Think Simple</subtitle><author><name>Mahedee Hasan</name></author><entry><title type="html">AWS Cleanup Automation: Build a Shell Script to Delete Unused AWS Resources and Stop Unnecessary Cloud Bills</title><link href="https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources/" rel="alternate" type="text/html" title="AWS Cleanup Automation: Build a Shell Script to Delete Unused AWS Resources and Stop Unnecessary Cloud Bills" /><published>2026-10-01T00:00:00-04:00</published><updated>2026-10-01T00:00:00-04:00</updated><id>https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources</id><content type="html" xml:base="https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources/"><![CDATA[<h2 id="1-introduction"><strong>1. Introduction</strong></h2>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://mahedee.net/feed.xml" rel="self" type="application/atom+xml" /><link href="https://mahedee.net/" rel="alternate" type="text/html" /><updated>2026-12-14T15:35:34-05:00</updated><id>https://mahedee.net/feed.xml</id><title type="html">Think Simple</title><subtitle>Think Simple</subtitle><author><name>Mahedee Hasan</name></author><entry><title type="html">Azure Cost Cleanup Automation: Build a PowerShell Script to Delete Azure Resources and Stop Unnecessary Cloud Bills</title><link href="https://mahedee.net/azure-cleanup-powershell-script-delete-unused-resources/" rel="alternate" type="text/html" title="Azure Cost Cleanup Automation: Build a PowerShell Script to Delete Azure Resources and Stop Unnecessary Cloud Bills" /><published>2026-10-02T00:00:00-04:00</published><updated>2026-10-02T00:00:00-04:00</updated><id>https://mahedee.net/azure-cleanup-powershell-script-delete-unused-resources</id><content type="html" xml:base="https://mahedee.net/azure-cleanup-powershell-script-delete-unused-resources/"><![CDATA[<h2 id="1-introduction"><strong>1. Introduction</strong></h2>
+
+<p>Have you ever created multiple resources in Microsoft Azure while learning, experimenting, developing applications, or testing DevOps projects, and then forgotten to delete them?</p>
+
+<p>You might have created:</p>
+
+<ul>
+  <li>Azure Virtual Machines.</li>
+  <li>Managed Disks.</li>
+  <li>Azure SQL Databases.</li>
+  <li>Azure App Services.</li>
+  <li>Azure Kubernetes Service (AKS) clusters.</li>
+  <li>Azure Storage Accounts.</li>
+  <li>Azure Virtual Networks.</li>
+  <li>Public IP Addresses.</li>
+  <li>Application Gateways.</li>
+  <li>Azure Load Balancers.</li>
+  <li>Azure Container Registries.</li>
+  <li>Azure Key Vaults.</li>
+  <li>Azure Monitor and Log Analytics resources.</li>
+</ul>
+
+<p>The problem is that Azure resources can continue generating costs even when you are not actively using them.</p>
+
+<p>For example:</p>
+
+<ul>
+  <li>Stopping a Virtual Machine does not necessarily eliminate managed disk charges.</li>
+  <li>A provisioned Azure SQL Database can continue generating charges.</li>
+  <li>Storage accounts continue incurring storage costs.</li>
+  <li>Public IP addresses and networking resources may generate charges.</li>
+  <li>AKS and other managed services can have additional billing components.</li>
+</ul>
+
+<p>Manually identifying and deleting these resources can become difficult, particularly when you have created resources across multiple resource groups.</p>
+
+<p>In this tutorial, we will build an Azure Cleanup Automation utility using <strong>PowerShell and Azure CLI</strong>.</p>
+
+<p>Our objective is to create a reusable script that can:</p>
+
+<ol>
+  <li>Authenticate with Azure.</li>
+  <li>Validate the target Azure subscription.</li>
+  <li>Discover all resource groups in the subscription.</li>
+  <li>Generate a resource inventory.</li>
+  <li>Identify resource groups that should be retained.</li>
+  <li>Delete eligible resource groups and their contained resources.</li>
+  <li>Generate a cleanup report.</li>
+  <li>Verify that the cleanup operation has completed.</li>
+</ol>
+
+<p><strong>Our approach:</strong> Instead of writing separate deletion commands for every Azure service, we will use Azure Resource Groups as the primary cleanup unit.</p>
+
+<p>This is particularly useful for development and testing environments where resources are organized into dedicated resource groups.</p>
+
+<h2 id="2-what-are-we-going-to-build"><strong>2. What are we going to build?</strong></h2>
+
+<p>We will create a PowerShell utility named:</p>
+
+<p><strong>Azure Resource Cleanup Automation</strong></p>
+
+<p><img src="/assets/images/posts/2026/powershell-cleanup-scipts.png" alt="" /></p>
+
+<h3 id="21-why-use-resource-groups"><strong>2.1 Why use Resource Groups?</strong></h3>
+
+<p>Azure Resource Groups provide a logical container for managing related Azure resources.</p>
+
+<p>For example, imagine you have created an application environment:</p>
+
+<p><strong>rg-myapp-dev</strong></p>
+<ul>
+  <li>Virtual Machine</li>
+  <li>Azure SQL Database</li>
+  <li>Managed Disk</li>
+  <li>Virtual Network</li>
+  <li>Public IP Address</li>
+  <li>Network Security Group</li>
+</ul>
+
+<p><strong>rg-myapp-test</strong></p>
+
+<p>Another independent testing environment with its own resources.</p>
+
+<p>If the entire development environment is no longer needed, deleting its resource group can remove the resources contained within it.</p>
+
+<p>This gives us a much simpler cleanup strategy than individually deleting every Azure service.</p>
+
+<p><strong>Important:</strong> Deleting a resource group is a destructive operation. Resources inside it can be permanently deleted, including databases, files, backups, and application data. Some resources may also have special deletion behavior or dependencies. We will implement safeguards throughout this tutorial.</p>
+
+<h1 id="3-understanding-the-azure-cleanup-strategy"><strong>3. Understanding the Azure cleanup strategy</strong></h1>
+
+<p>Azure provides a command called:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az group delete --name &lt;resource-group-name&gt;
+</code></pre></div></div>
+
+<p>This deletes a resource group and the resources it contains. Microsoft documents this as a resource-group cleanup operation. </p>
+
+<p>Instead of writing individual deletion functions for every Azure service, we will use this approach:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th>Operation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Authenticate with Azure</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Select the target subscription</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Discover resource groups</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Retrieve resources inside each group</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Check protection tags</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Check resource-group locks</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Generate a dry-run report</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>Delete approved resource groups</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>Generate execution reports</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>Verify remaining resources</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="4-prerequisites"><strong>4. Prerequisites</strong></h2>
+
+<h3 id="41-install-azure-cli"><strong>4.1 Install Azure CLI</strong></h3>
+
+<p>Azure CLI allows us to manage Azure resources from PowerShell, Windows Terminal, Linux, macOS, or Azure Cloud Shell.</p>
+
+<p>Download and install it:</p>
+
+<p><a href="https://learn.microsoft.com/en-us/cli/azure/install-azure-cli">Install Azure CLI</a></p>
+
+<p>Verify the installation:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az version
+</code></pre></div></div>
+
+<h3 id="42-install-powershell"><strong>4.2 Install PowerShell</strong></h3>
+
+<p>Windows users can use Windows PowerShell 5.1 or PowerShell 7+.</p>
+
+<p>For cross-platform development, I recommend PowerShell 7.</p>
+
+<p><a href="https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell">Install PowerShell</a></p>
+
+<p>Verify:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$PSVersionTable
+</code></pre></div></div>
+
+<h3 id="43-authenticate-with-azure"><strong>4.3 Authenticate with Azure</strong></h3>
+
+<p>Run:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az login
+</code></pre></div></div>
+
+<p>A browser window will open. Sign in using your Microsoft account.</p>
+
+<p>For environments without a browser:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az login --use-device-code
+</code></pre></div></div>
+
+<h3 id="44-identify-your-azure-subscription"><strong>4.4 Identify your Azure subscription</strong></h3>
+
+<p>List your subscriptions:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az account list --output table
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Name                 CloudName    SubscriptionId
+-------------------  -----------  ------------------------------------
+Development          AzureCloud   11111111-1111-1111-1111-111111111111
+Testing              AzureCloud   22222222-2222-2222-2222-222222222222
+Production           AzureCloud   33333333-3333-3333-3333-333333333333
+</code></pre></div></div>
+
+<p>For this tutorial, we will use the Development subscription.</p>
+
+<p>Set the subscription:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az account set --subscription "11111111-1111-1111-1111-111111111111"
+</code></pre></div></div>
+
+<p>Verify:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az account show --output table
+</code></pre></div></div>
+
+<p><strong>Important:</strong> Our script will require the subscription ID explicitly. It will not blindly operate on whichever subscription happens to be selected in your terminal.</p>
+
+<h2 id="5-understand-azure-resource-groups-and-protection"><strong>5. Understand Azure Resource Groups and protection</strong></h2>
+
+<p>Before implementing deletion, let’s introduce two important safety mechanisms.</p>
+
+<h3 id="51-protect-resource-groups-using-tags"><strong>5.1 Protect resource groups using tags</strong></h3>
+
+<p>Azure supports tags that help organize and manage resources.</p>
+
+<p>We will use:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Key: Keep
+Value: true
+</code></pre></div></div>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az group update `
+  --name rg-production `
+  --set tags.Keep=true
+</code></pre></div></div>
+
+<p>Our script will skip resource groups with this tag.</p>
+
+<p>Protected resource group</p>
+
+<p>One important distinction: the tag must be applied to the resource group itself. Adding <code class="language-plaintext highlighter-rouge">Keep=true</code> to an individual VM or database does not protect it if its containing resource group is deleted.</p>
+
+<h3 id="52-use-an-exclusion-file"><strong>5.2 Use an exclusion file</strong></h3>
+
+<p>We will also support an exclusion file.</p>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">config/exclude-resource-groups.txt</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Resource groups that must never be deleted.
+
+rg-production
+rg-shared-network
+rg-security
+rg-backup
+</code></pre></div></div>
+
+<p>The script will skip these resource groups regardless of their tags.</p>
+
+<h3 id="53-understand-azure-resource-locks"><strong>5.3 Understand Azure resource locks</strong></h3>
+
+<p>Azure supports two important lock types:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">CanNotDelete</code>: Prevents deletion.</li>
+  <li><code class="language-plaintext highlighter-rouge">ReadOnly</code>: Prevents modification and deletion operations that require write access.</li>
+</ul>
+
+<p>You can inspect resource-group locks:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az lock list `
+  --resource-group rg-production `
+  --output table
+</code></pre></div></div>
+
+<p>Microsoft documents locks at subscription, resource-group, and individual-resource scopes. </p>
+
+<p>Our script will conservatively skip resource groups when lock discovery returns locks or cannot be completed.</p>
+
+<p>We will not automatically remove locks because doing so could remove an important protection mechanism.</p>
+
+<h2 id="6-create-the-project-structure"><strong>6. Create the project structure</strong></h2>
+
+<p>Create a project directory:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mkdir azure-cleanup-automation
+
+cd azure-cleanup-automation
+</code></pre></div></div>
+
+<p>Create the following structure:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>azure-cleanup-automation/
+│
+├── cleanup-azure.ps1
+│
+├── config/
+│   └── exclude-resource-groups.txt
+│
+├── reports/
+│
+└── README.md
+</code></pre></div></div>
+
+<p>The files have the following responsibilities:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>File</th>
+      <th>Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cleanup-azure.ps1</code></td>
+      <td>Main automation script</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">exclude-resource-groups.txt</code></td>
+      <td>Protected resource groups</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">reports/</code></td>
+      <td>Execution logs and inventory</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">README.md</code></td>
+      <td>Project documentation</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="7-implement-the-azure-cleanup-powershell-script"><strong>7. Implement the Azure cleanup PowerShell script</strong></h2>
+
+<p>Now let’s implement the main script.</p>
+
+<p>Our script will support:</p>
+
+<ul>
+  <li>Explicit subscription ID validation.</li>
+  <li>Azure CLI authentication verification.</li>
+  <li>Resource group discovery.</li>
+  <li>Resource inventory.</li>
+  <li><code class="language-plaintext highlighter-rouge">Keep=true</code> tag protection.</li>
+  <li>Exclusion file support.</li>
+  <li>Resource lock checking.</li>
+  <li>Dry-run mode by default.</li>
+  <li>Explicit execution mode.</li>
+  <li>Execution logs and CSV reports.</li>
+</ul>
+
+<h3 id="71-create-cleanup-azureps1"><strong>7.1 Create cleanup-azure.ps1</strong></h3>
+
+<p>Create <code class="language-plaintext highlighter-rouge">cleanup-azure.ps1</code> and add the following complete implementation.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidatePattern('^[0-9a-fA-F-]{36}$')]
+    [string]$SubscriptionId,
+
+    [switch]$Execute,
+
+    [string]$ExcludeFile = (
+        Join-Path $PSScriptRoot "config\exclude-resource-groups.txt"
+    )
+)
+
+$ErrorActionPreference = "Stop"
+
+# ==========================================================
+# Azure Resource Cleanup Automation
+# Default mode: DRY RUN
+# Cleanup unit: Azure Resource Group
+# ==========================================================
+
+$ReportDir = Join-Path $PSScriptRoot "reports"
+
+New-Item -ItemType Directory `
+    -Path $ReportDir -Force | Out-Null
+
+$Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+
+$LogFile = Join-Path $ReportDir "cleanup_$Stamp.log"
+$InventoryFile = Join-Path $ReportDir "inventory_$Stamp.csv"
+$GroupsFile = Join-Path $ReportDir "groups_$Stamp.csv"
+
+# ----------------------------------------------------------
+# Logging
+# ----------------------------------------------------------
+
+function Write-Log {
+    param(
+        [string]$Message,
+        [string]$Level = "INFO"
+    )
+
+    $line = "[{0}] [{1}] {2}" -f `
+        (Get-Date -Format "yyyy-MM-dd HH:mm:ss"),
+        $Level,
+        $Message
+
+    Write-Host $line
+    Add-Content -Path $LogFile -Value $line
+}
+
+# ----------------------------------------------------------
+# Execute Azure CLI and parse JSON
+# ----------------------------------------------------------
+
+function Invoke-AzJson {
+    param(
+        [string[]]$Arguments
+    )
+
+    $output = &amp; az @Arguments 2&gt;&amp;1
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Azure CLI command failed: $($output -join ' ')"
+    }
+
+    $text = $output -join "`n"
+
+    if ([string]::IsNullOrWhiteSpace($text)) {
+        return $null
+    }
+
+    return ($text | ConvertFrom-Json)
+}
+
+# ----------------------------------------------------------
+# Check resource group exclusions
+# ----------------------------------------------------------
+
+function Test-KeepGroup {
+    param(
+        $Group,
+        [string[]]$ExcludedNames
+    )
+
+    # Check Keep=true on the RESOURCE GROUP itself.
+
+    if (
+        $Group.tags -and
+        $null -ne $Group.tags.Keep -and
+        "$($Group.tags.Keep)".ToLowerInvariant() -eq "true"
+    ) {
+        return $true
+    }
+
+    # Check exclusion configuration file.
+
+    return ($ExcludedNames -contains $Group.name)
+}
+
+# ----------------------------------------------------------
+# Check resource group locks
+# Fail closed if lock discovery fails.
+# ----------------------------------------------------------
+
+function Test-GroupLocks {
+    param(
+        [string]$GroupName
+    )
+
+    try {
+        $locks = Invoke-AzJson -Arguments @(
+            "lock",
+            "list",
+            "--resource-group", $GroupName,
+            "--subscription", $SubscriptionId,
+            "--output", "json"
+        )
+
+        if ($null -ne $locks -and @($locks).Count -gt 0) {
+
+            Write-Log `
+                "Skipping $GroupName because locks were found." `
+                "WARN"
+
+            return $true
+        }
+
+        return $false
+    }
+    catch {
+
+        Write-Log `
+            "Unable to verify locks for $GroupName. Skipping deletion." `
+            "WARN"
+
+        return $true
+    }
+}
+
+# ----------------------------------------------------------
+# Validate Azure CLI
+# ----------------------------------------------------------
+
+if (-not (Get-Command az -ErrorAction SilentlyContinue)) {
+    throw "Azure CLI is not installed or not available in PATH."
+}
+
+Write-Log "Azure cleanup started."
+
+Write-Log "Mode: $(if ($Execute) {'EXECUTE'} else {'DRY-RUN'})"
+
+Write-Log "Requested subscription: $SubscriptionId"
+
+# ----------------------------------------------------------
+# Validate subscription and authentication
+# ----------------------------------------------------------
+
+$account = Invoke-AzJson -Arguments @(
+    "account",
+    "show",
+    "--subscription", $SubscriptionId,
+    "--output", "json"
+)
+
+if ($account.id -ne $SubscriptionId) {
+    throw "Azure subscription ID mismatch."
+}
+
+if ($account.state -ne "Enabled") {
+    throw "Subscription is not enabled."
+}
+
+# Set the active subscription explicitly.
+
+&amp; az account set --subscription $SubscriptionId
+
+if ($LASTEXITCODE -ne 0) {
+    throw "Unable to select the target subscription."
+}
+
+Write-Log "Subscription: $($account.name)"
+Write-Log "Subscription ID: $($account.id)"
+Write-Log "Tenant: $($account.tenantId)"
+Write-Log "Identity: $($account.user.name)"
+
+# ----------------------------------------------------------
+# Require explicit confirmation for destructive execution
+# ----------------------------------------------------------
+
+if ($Execute) {
+
+    Write-Host ""
+    Write-Host "WARNING: DESTRUCTIVE AZURE CLEANUP"
+    Write-Host "Subscription: $SubscriptionId"
+    Write-Host ""
+
+    Write-Host "This operation can permanently delete resources"
+    Write-Host "and data contained in eligible resource groups."
+
+    Write-Host ""
+
+    $confirmation = Read-Host `
+        "Type DELETE-$SubscriptionId to continue"
+
+    if ($confirmation -cne "DELETE-$SubscriptionId") {
+        throw "Confirmation failed. Cleanup cancelled."
+    }
+}
+
+# ----------------------------------------------------------
+# Read exclusion file
+# ----------------------------------------------------------
+
+$excludedNames = @()
+
+if (Test-Path -LiteralPath $ExcludeFile) {
+
+    $excludedNames = @(
+        Get-Content -LiteralPath $ExcludeFile |
+        ForEach-Object { $_.Trim() } |
+        Where-Object {
+            $_ -and -not $_.StartsWith("#")
+        }
+    )
+}
+
+# ----------------------------------------------------------
+# Discover resource groups
+# ----------------------------------------------------------
+
+$groups = Invoke-AzJson -Arguments @(
+    "group",
+    "list",
+    "--subscription", $SubscriptionId,
+    "--output", "json"
+)
+
+if ($null -eq $groups -or @($groups).Count -eq 0) {
+
+    Write-Log "No resource groups found."
+    exit 0
+}
+
+$inventory = [System.Collections.Generic.List[object]]::new()
+
+$groupReport = [System.Collections.Generic.List[object]]::new()
+
+# ----------------------------------------------------------
+# Process resource groups
+# ----------------------------------------------------------
+
+foreach ($group in @($groups)) {
+
+    $name = $group.name
+
+    Write-Log "Inspecting resource group: $name"
+
+    # Retrieve all resources in the group.
+
+    try {
+
+        $resources = Invoke-AzJson -Arguments @(
+            "resource",
+            "list",
+            "--resource-group", $name,
+            "--subscription", $SubscriptionId,
+            "--output", "json"
+        )
+
+    }
+    catch {
+
+        Write-Log `
+            "Inventory failed for $name. Retaining the group." `
+            "ERROR"
+
+        continue
+    }
+
+    # Build resource inventory.
+
+    foreach ($resource in @($resources)) {
+
+        $inventory.Add([PSCustomObject]@{
+
+            SubscriptionId = $SubscriptionId
+
+            ResourceGroup = $name
+
+            ResourceName = $resource.name
+
+            ResourceType = $resource.type
+
+            Location = $resource.location
+
+            ResourceId = $resource.id
+
+        })
+    }
+
+    $keep = Test-KeepGroup `
+        -Group $group `
+        -ExcludedNames $excludedNames
+
+    $locked = Test-GroupLocks -GroupName $name
+
+    $resourceCount = @($resources).Count
+
+    # Add resource group information to report.
+
+    $groupReport.Add([PSCustomObject]@{
+
+        ResourceGroup = $name
+
+        Location = $group.location
+
+        ResourceCount = $resourceCount
+
+        Protected = $keep
+
+        HasLocks = $locked
+
+        Tags = (
+            $group.tags |
+            ConvertTo-Json -Compress -Depth 10
+        )
+    })
+
+    # Skip protected groups.
+
+    if ($keep) {
+
+        Write-Log "RETAIN: $name is protected."
+
+        continue
+    }
+
+    # Skip locked groups.
+
+    if ($locked) {
+
+        continue
+    }
+
+    # ------------------------------------------------------
+    # DRY RUN
+    # ------------------------------------------------------
+
+    if (-not $Execute) {
+
+        Write-Log `
+            "DRY-RUN: Would delete $name containing $resourceCount resources."
+
+        continue
+    }
+
+    # ------------------------------------------------------
+    # DELETE RESOURCE GROUP
+    # ------------------------------------------------------
+
+    Write-Log "DELETE REQUEST: $name" "WARN"
+
+    $deleteOutput = &amp; az group delete `
+        --name $name `
+        --subscription $SubscriptionId `
+        --yes 2&gt;&amp;1
+
+    if ($LASTEXITCODE -eq 0) {
+
+        Write-Log `
+            "Delete command completed successfully for $name."
+
+    }
+    else {
+
+        Write-Log `
+            "Delete command failed for $name : $($deleteOutput -join ' ')" `
+            "ERROR"
+    }
+}
+
+# ----------------------------------------------------------
+# Export resource inventory
+# ----------------------------------------------------------
+
+if ($inventory.Count -gt 0) {
+
+    $inventory |
+        Export-Csv `
+            -Path $InventoryFile `
+            -NoTypeInformation `
+            -Encoding UTF8
+
+    Write-Log "Inventory saved: $InventoryFile"
+}
+
+# ----------------------------------------------------------
+# Export resource group report
+# ----------------------------------------------------------
+
+$groupReport |
+    Export-Csv `
+        -Path $GroupsFile `
+        -NoTypeInformation `
+        -Encoding UTF8
+
+Write-Log "Group report saved: $GroupsFile"
+
+# ----------------------------------------------------------
+# Finish
+# ----------------------------------------------------------
+
+if ($Execute) {
+
+    Write-Log "Cleanup execution finished."
+
+    Write-Log `
+        "Verify remaining resource groups and resources in Azure."
+
+}
+else {
+
+    Write-Log "DRY-RUN ONLY. No resource groups were deleted."
+
+}
+
+Write-Host ""
+Write-Host "Azure cleanup processing completed."
+Write-Host "Reports: $ReportDir"
+
+</code></pre></div></div>
+
+<h3 id="72-understanding-the-important-functions"><strong>7.2 Understanding the important functions</strong></h3>
+
+<p>Let’s understand the key parts of the implementation.</p>
+
+<p><strong>1. Subscription validation</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az account show --subscription $SubscriptionId
+</code></pre></div></div>
+
+<p>This ensures that the specified subscription is accessible and enabled.</p>
+
+<p><strong>2. Resource discovery</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az group list --subscription $SubscriptionId
+</code></pre></div></div>
+
+<p>This discovers resource groups in the target subscription.</p>
+
+<p><strong>3. Resource inventory</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az resource list --resource-group $name
+</code></pre></div></div>
+
+<p>This retrieves the resources associated with each resource group.</p>
+
+<p><strong>4. Resource protection</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>if ($keep) {
+    Write-Log "RETAIN: $name is protected."
+    continue
+}
+</code></pre></div></div>
+
+<p>This prevents deletion of resource groups that are protected by tags or the exclusion file.</p>
+
+<p><strong>5. Lock verification</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az lock list --resource-group $GroupName
+</code></pre></div></div>
+
+<p>If the lock check finds locks or cannot verify them, the script skips that group.</p>
+
+<p><strong>6. Resource group deletion</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az group delete `
+    --name $name `
+    --subscription $SubscriptionId `
+    --yes
+</code></pre></div></div>
+
+<p>This initiates the deletion of the resource group and its contained resources.</p>
+
+<h2 id="8-create-the-exclusion-configuration-file"><strong>8. Create the exclusion configuration file</strong></h2>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">config/exclude-resource-groups.txt</code></p>
+
+<p>Add the resource groups you want to retain.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Resource groups that must not be deleted
+
+rg-production
+rg-shared-network
+rg-security
+rg-backup
+rg-monitoring
+</code></pre></div></div>
+
+<p>The script reads this file before performing deletion.</p>
+
+<p>You can also protect a resource group using an Azure tag:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az group update `
+  --name rg-production `
+  --set tags.Keep=true
+</code></pre></div></div>
+
+<p>You can use both protection mechanisms together.</p>
+
+<h2 id="9-run-the-script-in-dry-run-mode"><strong>9. Run the script in dry-run mode</strong></h2>
+
+<p>Now let’s test our implementation.</p>
+
+<p>First, make sure you are in the project directory:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cd azure-cleanup-automation
+</code></pre></div></div>
+
+<p>Run:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.\cleanup-azure.ps1 `
+  -SubscriptionId "11111111-1111-1111-1111-111111111111"
+</code></pre></div></div>
+
+<p>Notice that we have not supplied <code class="language-plaintext highlighter-rouge">-Execute</code>.</p>
+
+<p>Therefore, the script will:</p>
+
+<ol>
+  <li>Authenticate with Azure.</li>
+  <li>Validate the subscription.</li>
+  <li>Discover resource groups.</li>
+  <li>Retrieve resources from each group.</li>
+  <li>Check protection tags.</li>
+  <li>Check resource-group locks.</li>
+  <li>Generate an inventory.</li>
+  <li>Display which resource groups would be deleted.</li>
+</ol>
+
+<p>It will not delete anything.</p>
+
+<h3 id="91-example-dry-run-output"><strong>9.1 Example dry-run output</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[2026-12-14 14:00:00] Azure cleanup started.
+[2026-12-14 14:00:01] Mode: DRY-RUN
+
+[2026-12-14 14:00:02] Subscription: Development
+
+[2026-12-14 14:00:03] Inspecting resource group: rg-myapp-dev
+
+[2026-12-14 14:00:04] DRY-RUN: Would delete rg-myapp-dev containing 8 resources.
+
+[2026-12-14 14:00:05] Inspecting resource group: rg-myapp-test
+
+[2026-12-14 14:00:06] DRY-RUN: Would delete rg-myapp-test containing 5 resources.
+
+[2026-12-14 14:00:07] Inspecting resource group: rg-production
+
+[2026-12-14 14:00:08] RETAIN: rg-production is protected.
+
+[2026-12-14 14:00:09] Inventory saved.
+
+[2026-12-14 14:00:10] DRY-RUN ONLY. No resource groups were deleted.
+</code></pre></div></div>
+
+<p>Dry run completed</p>
+
+<p>These are illustrative outputs, not results from an actual Azure subscription.</p>
+
+<h3 id="92-review-the-generated-reports"><strong>9.2 Review the generated reports</strong></h3>
+
+<p>After running the script, open the <code class="language-plaintext highlighter-rouge">reports</code> directory.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>reports/
+│
+├── cleanup_20261214_140000.log
+├── inventory_20261214_140000.csv
+└── groups_20261214_140000.csv
+</code></pre></div></div>
+
+<p>The inventory CSV contains information such as:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Subscription</th>
+      <th>Resource Group</th>
+      <th>Resource Name</th>
+      <th>Resource Type</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Development</td>
+      <td>rg-myapp-dev</td>
+      <td>my-vm</td>
+      <td>Microsoft.Compute/virtualMachines</td>
+    </tr>
+    <tr>
+      <td>Development</td>
+      <td>rg-myapp-dev</td>
+      <td>my-disk</td>
+      <td>Microsoft.Compute/disks</td>
+    </tr>
+    <tr>
+      <td>Development</td>
+      <td>rg-myapp-dev</td>
+      <td>my-vnet</td>
+      <td>Microsoft.Network/virtualNetworks</td>
+    </tr>
+    <tr>
+      <td>Development</td>
+      <td>rg-myapp-test</td>
+      <td>test-sql</td>
+      <td>Microsoft.Sql/servers</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>This report helps you understand exactly what is contained in each resource group.</p>
+
+<p><strong>Do not proceed until you have reviewed the reports and confirmed that all eligible resource groups are safe to delete.</strong></p>
+
+<h2 id="10-execute-the-azure-cleanup"><strong>10. Execute the Azure cleanup</strong></h2>
+
+<p>Once you have reviewed the dry-run results, you can execute the cleanup.</p>
+
+<p>Run:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.\cleanup-azure.ps1 `
+  -SubscriptionId "11111111-1111-1111-1111-111111111111" `
+  -Execute
+</code></pre></div></div>
+
+<p>The script will ask for explicit confirmation:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>WARNING: DESTRUCTIVE AZURE CLEANUP
+
+Subscription: 11111111-1111-1111-1111-111111111111
+
+This operation can permanently delete resources
+and data contained in eligible resource groups.
+
+Type DELETE-11111111-1111-1111-1111-111111111111 to continue:
+</code></pre></div></div>
+
+<p>Enter the exact confirmation phrase.</p>
+
+<p>If the confirmation is incorrect, the script exits.</p>
+
+<p>If it matches, the script starts deleting eligible resource groups.</p>
+
+<h3 id="101-example-execution-output"><strong>10.1 Example execution output</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[2026-12-14 14:15:00] Azure cleanup started.
+[2026-12-14 14:15:01] Mode: EXECUTE
+
+[2026-12-14 14:15:02] Subscription: Development
+
+[2026-12-14 14:15:03] DELETE REQUEST: rg-myapp-dev
+
+[2026-12-14 14:16:30] Delete command completed successfully for rg-myapp-dev.
+
+[2026-12-14 14:16:31] DELETE REQUEST: rg-myapp-test
+
+[2026-12-14 14:17:40] Delete command completed successfully for rg-myapp-test.
+
+[2026-12-14 14:17:41] RETAIN: rg-production is protected.
+
+[2026-12-14 14:17:42] Cleanup execution finished.
+</code></pre></div></div>
+
+<p>Cleanup commands completed</p>
+
+<p>A successful CLI command does not necessarily mean every resource-provider operation has fully settled. Verify the remaining resources afterward.</p>
+
+<h2 id="11-verify-the-cleanup-operation"><strong>11. Verify the cleanup operation</strong></h2>
+
+<p>After running the script, let’s verify that the resource groups have been deleted.</p>
+
+<h3 id="111-list-remaining-resource-groups"><strong>11.1 List remaining resource groups</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az group list `
+  --subscription "11111111-1111-1111-1111-111111111111" `
+  --output table
+</code></pre></div></div>
+
+<p>Only the retained resource groups should remain, assuming all deletion operations succeeded.</p>
+
+<h3 id="112-check-resources-in-a-resource-group"><strong>11.2 Check resources in a resource group</strong></h3>
+
+<p>For a resource group you retained:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az resource list `
+  --resource-group rg-production `
+  --output table
+</code></pre></div></div>
+
+<h3 id="113-check-virtual-machines"><strong>11.3 Check Virtual Machines</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az vm list `
+  --show-details `
+  --output table
+</code></pre></div></div>
+
+<h3 id="114-check-storage-accounts"><strong>11.4 Check Storage Accounts</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az storage account list `
+  --output table
+</code></pre></div></div>
+
+<h3 id="115-check-azure-sql-servers"><strong>11.5 Check Azure SQL Servers</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az sql server list `
+  --output table
+</code></pre></div></div>
+
+<h3 id="116-check-aks-clusters"><strong>11.6 Check AKS clusters</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az aks list `
+  --output table
+</code></pre></div></div>
+
+<p>These checks help verify the resources remaining in your currently selected subscription.</p>
+
+<h2 id="12-what-about-resources-outside-resource-groups"><strong>12. What about resources outside Resource Groups?</strong></h2>
+
+<p>This is an important consideration.</p>
+
+<p>Our script deletes eligible resource groups, but it does not delete every possible Azure resource or subscription-level configuration.</p>
+
+<p>Some resources and services require separate management.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Azure service or configuration</th>
+      <th>Additional consideration</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Azure RBAC</td>
+      <td>Role assignments and custom role definitions</td>
+    </tr>
+    <tr>
+      <td>Azure Policy</td>
+      <td>Policy assignments and definitions</td>
+    </tr>
+    <tr>
+      <td>Subscription locks</td>
+      <td>Locks can exist at subscription scope</td>
+    </tr>
+    <tr>
+      <td>Azure Reservations</td>
+      <td>Reservations and savings plans</td>
+    </tr>
+    <tr>
+      <td>Cost Management</td>
+      <td>Budgets and other billing configurations</td>
+    </tr>
+    <tr>
+      <td>Azure Marketplace</td>
+      <td>Marketplace purchases and subscriptions</td>
+    </tr>
+    <tr>
+      <td>Microsoft Entra ID</td>
+      <td>Directory objects and application registrations</td>
+    </tr>
+    <tr>
+      <td>Backup services</td>
+      <td>Retained recovery points and backup vaults</td>
+    </tr>
+    <tr>
+      <td>Soft-deleted resources</td>
+      <td>May require separate retention or purge procedures</td>
+    </tr>
+    <tr>
+      <td>Azure DNS</td>
+      <td>Check separately scoped resources and associated configurations</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For example, deleting an Azure resource group does not cancel an Azure reservation or remove a Marketplace subscription.</p>
+
+<p>Therefore, you should review the subscription separately through the Azure Portal.</p>
+
+<h2 id="13-check-azure-billing-and-cost-management"><strong>13. Check Azure billing and Cost Management</strong></h2>
+
+<p>Deleting resources is only part of the process. We also need to verify that unnecessary charges have stopped.</p>
+
+<p>Then follow these steps:</p>
+
+<ol>
+  <li>Open Cost Management.</li>
+  <li>Select Cost Analysis.</li>
+  <li>Choose the relevant subscription.</li>
+  <li>Select the date range.</li>
+  <li>Group costs by Resource Group.</li>
+  <li>Review the services that previously generated charges.</li>
+</ol>
+
+<p>Pay particular attention to:</p>
+
+<ul>
+  <li>Virtual Machines.</li>
+  <li>Managed Disks.</li>
+  <li>Azure SQL.</li>
+  <li>Storage Accounts.</li>
+  <li>Azure Kubernetes Service.</li>
+  <li>Networking.</li>
+  <li>Application Gateway.</li>
+  <li>Log Analytics.</li>
+  <li>Container Registry.</li>
+</ul>
+
+<p><strong>Important:</strong> Azure billing data may take time to reflect resource deletion. Charges already incurred during the billing period remain payable.</p>
+
+<p>Also, do not assume that an empty resource-group list means the subscription has no remaining charges.</p>
+
+<h2 id="14-improve-the-solution-for-enterprise-usage"><strong>14. Improve the solution for enterprise usage</strong></h2>
+
+<p>The implementation above is useful for development and testing subscriptions. However, we can extend it into a more comprehensive Azure Cleanup Framework.</p>
+
+<p>Here are some improvements I would recommend.</p>
+
+<h3 id="141-add-a-resource-level-cleanup-mode"><strong>14.1 Add a resource-level cleanup mode</strong></h3>
+
+<p>Instead of deleting entire resource groups, introduce an alternative mode that identifies and deletes selected resource types.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cleanup-azure.ps1
+    |
+    |-- Cleanup-VM
+    |-- Cleanup-ManagedDisk
+    |-- Cleanup-SQL
+    |-- Cleanup-Storage
+    |-- Cleanup-AKS
+    |-- Cleanup-AppService
+    |-- Cleanup-Network
+</code></pre></div></div>
+
+<p>This would allow developers to retain a resource group while removing selected resources.</p>
+
+<p>However, resource-level cleanup requires dependency-aware deletion and individual resource protection.</p>
+
+<h3 id="142-add-azure-resource-graph"><strong>14.2 Add Azure Resource Graph</strong></h3>
+
+<p>Azure Resource Graph can help discover resources across multiple subscriptions.</p>
+
+<p>Documentation:</p>
+
+<p><a href="https://learn.microsoft.com/en-us/azure/governance/resource-graph/">Azure Resource Graph</a></p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>az graph query `
+  -q "Resources | project name, type, resourceGroup, location" `
+  --output table
+</code></pre></div></div>
+
+<p>This is useful when you manage multiple Azure subscriptions.</p>
+
+<h3 id="143-add-scheduled-cleanup"><strong>14.3 Add scheduled cleanup</strong></h3>
+
+<p>You can schedule cleanup for temporary development environments using:</p>
+
+<ul>
+  <li>Azure Automation.</li>
+  <li>Azure Functions.</li>
+  <li>GitHub Actions.</li>
+  <li>Azure DevOps Pipelines.</li>
+</ul>
+
+<p>For example, a nightly cleanup process could identify temporary resource groups with a designated expiration tag.</p>
+
+<p>A safer approach is to use a tag such as:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Environment = Development
+AutoDelete = true
+ExpiryDate = 2026-12-20
+</code></pre></div></div>
+
+<p>The automation should only delete a resource group after validating all three conditions and checking its exclusions.</p>
+
+<h3 id="144-integrate-with-terraform-and-bicep"><strong>14.4 Integrate with Terraform and Bicep</strong></h3>
+
+<p>If your Azure resources were provisioned using Terraform or Bicep, consider managing cleanup through the same infrastructure-as-code workflow.</p>
+
+<p>Terraform:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>terraform plan -destroy
+</code></pre></div></div>
+
+<p>Then, after reviewing the plan:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>terraform destroy
+</code></pre></div></div>
+
+<p>For Bicep, review the deployment and the resource ownership before deleting the associated resources.</p>
+
+<p>This helps avoid conflicts between infrastructure-as-code management and manual deletion.</p>
+
+<h2 id="15-common-issues-and-troubleshooting"><strong>15. Common issues and troubleshooting</strong></h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Problem</th>
+      <th>Possible reason</th>
+      <th>Recommended solution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">az</code> command not found</td>
+      <td>Azure CLI not installed</td>
+      <td>Install Azure CLI</td>
+    </tr>
+    <tr>
+      <td>Please run <code class="language-plaintext highlighter-rouge">az login</code></td>
+      <td>Authentication missing or expired</td>
+      <td>Run <code class="language-plaintext highlighter-rouge">az login</code></td>
+    </tr>
+    <tr>
+      <td>Subscription not found</td>
+      <td>Incorrect subscription ID or insufficient access</td>
+      <td>Check <code class="language-plaintext highlighter-rouge">az account list</code></td>
+    </tr>
+    <tr>
+      <td>AuthorizationFailed</td>
+      <td>Insufficient Azure RBAC permissions</td>
+      <td>Review assigned roles</td>
+    </tr>
+    <tr>
+      <td>ResourceGroupDeletionBlocked</td>
+      <td>Resource locks</td>
+      <td>Review lock scopes</td>
+    </tr>
+    <tr>
+      <td>DependencyViolation</td>
+      <td>Dependent resource still exists</td>
+      <td>Investigate dependencies</td>
+    </tr>
+    <tr>
+      <td>Delete operation failed</td>
+      <td>Provider-specific restriction</td>
+      <td>Inspect CLI error output</td>
+    </tr>
+    <tr>
+      <td>Resources still visible</td>
+      <td>Deletion still processing</td>
+      <td>Check again after some time</td>
+    </tr>
+    <tr>
+      <td>Charges continue</td>
+      <td>Other billable resources remain</td>
+      <td>Review Cost Management</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="important-implementation-limitations"><strong>Important implementation limitations</strong></h3>
+
+<p>The provided script is intentionally conservative, but it is not a complete enterprise-grade deletion engine.</p>
+
+<p>In particular:</p>
+
+<ul>
+  <li>It checks resource-group locks, but this does not prove that every inherited or individual-resource lock has been identified.</li>
+  <li>It does not automatically remove locks.</li>
+  <li>It does not check whether a resource group contains resources shared with other workloads.</li>
+  <li>A resource group may contain resources with special retention, backup, or soft-delete settings.</li>
+  <li>It does not delete resources outside the selected resource groups.</li>
+  <li>A successful resource-group deletion command does not guarantee that every separately retained or soft-deleted artifact has been purged.</li>
+  <li>Resource deletion may fail because of Azure Policy, dependencies, or provider-specific restrictions.</li>
+</ul>
+
+<p>Always investigate failed deletions rather than trying to force them automatically.</p>
+
+<h2 id="16-final-execution-checklist"><strong>16. Final execution checklist</strong></h2>
+
+<p>Before running this script against an Azure subscription, review the following checklist.</p>
+
+<p><strong>Azure cleanup checklist</strong></p>
+
+<ul>
+  <li>Azure CLI is installed and updated.</li>
+  <li>PowerShell 5.1 or PowerShell 7+ is available.</li>
+  <li>Azure authentication is successful.</li>
+  <li>The target subscription ID is verified.</li>
+  <li>The subscription is a disposable development or testing subscription.</li>
+  <li>Important data and backups have been reviewed.</li>
+  <li>Keep=true tags are applied to resource groups that must be retained.</li>
+  <li>The exclusion file has been reviewed.</li>
+  <li>Resource locks have been reviewed.</li>
+  <li>The dry-run inventory CSV has been inspected.</li>
+  <li>The cleanup execution has been explicitly approved.</li>
+  <li>Azure Cost Management has been reviewed after cleanup.</li>
+</ul>
+
+<h2 id="17-conclusion"><strong>17. Conclusion</strong></h2>
+
+<p>Azure provides a wide range of cloud services, but managing unused resources is an important part of cloud cost optimization.</p>
+
+<p>Developers frequently create Virtual Machines, databases, storage accounts, networking resources, and Kubernetes clusters for learning and testing. These resources can continue generating charges even after the application is no longer being used.</p>
+
+<p>In this tutorial, we built an Azure Resource Cleanup Automation utility using PowerShell and Azure CLI.</p>
+
+<p>We covered:</p>
+
+<ul>
+  <li>Azure CLI installation and authentication.</li>
+  <li>Subscription validation.</li>
+  <li>Resource group discovery.</li>
+  <li>Resource inventory.</li>
+  <li>Protection using Azure tags.</li>
+  <li>Resource group exclusions.</li>
+  <li>Resource lock verification.</li>
+  <li>Dry-run and execution modes.</li>
+  <li>Automated resource group deletion.</li>
+  <li>CSV reporting and verification.</li>
+  <li>Azure Cost Management.</li>
+</ul>
+
+<p>The most important takeaway is that <strong>cloud cost optimization should be part of our regular DevOps practice, not something we think about only after receiving an unexpected cloud bill.</strong></p>
+
+<p>For personal development and testing environments, this type of automation can save time and help avoid unnecessary cloud expenses.</p>
+
+<p>However, always use a separate, controlled cleanup process for production and shared infrastructure.</p>
+
+<p><a href="https://github.com/mahedee/code-sample02/tree/main/azure-cleanup-automation">Source code</a></p>]]></content><author><name>Mahedee Hasan</name></author><category term="DevOps" /><category term="Cloud Computing" /><category term="PowerShell" /><category term="Azure" /><category term="azure" /><category term="azure-cli" /><category term="powershell" /><category term="cloud-automation" /><category term="azure-cleanup" /><category term="cost-optimization" /><category term="cloud-cost-management" /><category term="devops" /><summary type="html"><![CDATA[Learn how to automate Azure resource cleanup using a reusable PowerShell Script with Azure CLI. Includes practical examples for identifying and deleting unused Azure resources to reduce cloud costs.]]></summary></entry><entry><title type="html">AWS Cleanup Automation: Build a Shell Script to Delete Unused AWS Resources and Stop Unnecessary Cloud Bills</title><link href="https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources/" rel="alternate" type="text/html" title="AWS Cleanup Automation: Build a Shell Script to Delete Unused AWS Resources and Stop Unnecessary Cloud Bills" /><published>2026-10-01T00:00:00-04:00</published><updated>2026-10-01T00:00:00-04:00</updated><id>https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources</id><content type="html" xml:base="https://mahedee.net/aws-cleanup-shell-script-delete-unused-resources/"><![CDATA[<h2 id="1-introduction"><strong>1. Introduction</strong></h2>
 
 <p>Have you ever created several AWS resources while learning, experimenting, developing an application, or testing a DevOps project, and then forgotten to delete them?</p>
 
@@ -10555,381 +11958,4 @@ Middleware is a powerful feature of ASP.NET Core that enables developers to hand
 <hr />
 <p><a href="https://github.com/mahedee/code-sample02/tree/main/MiddlewareExample">Source Code on GitHub</a></p>
 
-<p>Feel free to share your thoughts or questions in the comments below! Please share this article if you found it helpful. Happy coding!</p>]]></content><author><name>Mahedee Hasan</name></author><category term="ASP.NET Core" /><category term=".NET Core" /><category term="Software Architecture" /><category term="Web API" /><category term="aspnetcore" /><category term="dotnet" /><category term="middleware" /><category term="webapi" /><category term="csharp" /><category term="software-architecture" /><category term="programming" /><category term="customization" /><summary type="html"><![CDATA[Learn why middleware matters in ASP.NET Core and how to build custom middleware with practical, real-world examples used in modern applications.]]></summary></entry><entry><title type="html">Factory Design Pattern Explained with 10 Real-World Use Cases</title><link href="https://mahedee.net/factory-design-pattern-explained-with-10-real-world-use-cases/" rel="alternate" type="text/html" title="Factory Design Pattern Explained with 10 Real-World Use Cases" /><published>2026-01-15T00:00:00-05:00</published><updated>2026-01-15T00:00:00-05:00</updated><id>https://mahedee.net/factory-design-pattern-explained-with-10-real-world-use-cases</id><content type="html" xml:base="https://mahedee.net/factory-design-pattern-explained-with-10-real-world-use-cases/"><![CDATA[<p>The <strong>Factory Design Pattern</strong> is one of the most widely used <strong>creational design patterns</strong> in real-world software systems. It helps create objects <strong>without exposing the instantiation logic</strong> to the client and promotes <strong>loose coupling</strong>, <strong>scalability</strong>, and <strong>maintainability</strong>.</p>
-
-<p>This article explores <strong>10 real-world use cases of the Factory Pattern</strong>, explaining the <strong>problem</strong>, <strong>solution</strong>, <strong>key components</strong>, <strong>how it works</strong>, and <strong>benefits</strong> for each case.</p>
-
-<hr />
-
-<h2 id="1-payment-gateway-integration">1. Payment Gateway Integration</h2>
-
-<h3 id="use-case">Use Case</h3>
-
-<p>Payment Processing System</p>
-
-<h3 id="problem">Problem</h3>
-
-<p>An application must support multiple payment providers such as PayPal, Stripe, and Bank Transfer. Hardcoding provider-specific logic makes the system difficult to extend and maintain.</p>
-
-<h3 id="solution">Solution</h3>
-
-<p>Use a factory to create the appropriate payment processor based on configuration or user choice.</p>
-
-<h3 id="key-components">Key Components</h3>
-
-<ul>
-  <li>PaymentProcessor (interface)</li>
-  <li>PayPalProcessor, StripeProcessor, BankTransferProcessor</li>
-  <li>PaymentProcessorFactory</li>
-</ul>
-
-<h3 id="how-it-works">How It Works</h3>
-
-<p>The client requests a payment processor from the factory. The factory decides which concrete implementation to return.</p>
-
-<h3 id="benefits">Benefits</h3>
-
-<ul>
-  <li>Easy to add new payment gateways</li>
-  <li>Clean separation of concerns</li>
-  <li>Open/Closed Principle compliance</li>
-</ul>
-
-<hr />
-
-<h2 id="2-notification-system">2. Notification System</h2>
-
-<h3 id="use-case-1">Use Case</h3>
-
-<p>Multi-channel Notification Service</p>
-
-<h3 id="problem-1">Problem</h3>
-
-<p>Sending notifications via Email, SMS, or Push requires different implementations and APIs.</p>
-
-<h3 id="solution-1">Solution</h3>
-
-<p>Use a notification factory to return the appropriate notification sender.</p>
-
-<h3 id="key-components-1">Key Components</h3>
-
-<ul>
-  <li>INotification</li>
-  <li>EmailNotification, SmsNotification, PushNotification</li>
-  <li>NotificationFactory</li>
-</ul>
-
-<h3 id="how-it-works-1">How It Works</h3>
-
-<p>The factory reads notification type and returns the correct sender implementation.</p>
-
-<h3 id="benefits-1">Benefits</h3>
-
-<ul>
-  <li>Centralized creation logic</li>
-  <li>Easy to extend notification channels</li>
-  <li>Cleaner business logic</li>
-</ul>
-
-<hr />
-
-<h2 id="3-logging-framework">3. Logging Framework</h2>
-
-<h3 id="use-case-2">Use Case</h3>
-
-<p>Application Logging</p>
-
-<h3 id="problem-2">Problem</h3>
-
-<p>Different environments require different logging mechanisms such as File, Database, or Cloud logging.</p>
-
-<h3 id="solution-2">Solution</h3>
-
-<p>Use a logger factory to create logger instances dynamically.</p>
-
-<h3 id="key-components-2">Key Components</h3>
-
-<ul>
-  <li>ILogger</li>
-  <li>FileLogger, DatabaseLogger, CloudLogger</li>
-  <li>LoggerFactory</li>
-</ul>
-
-<h3 id="how-it-works-2">How It Works</h3>
-
-<p>Based on environment or configuration, the factory returns the required logger.</p>
-
-<h3 id="benefits-2">Benefits</h3>
-
-<ul>
-  <li>Environment-specific logging</li>
-  <li>Improved configurability</li>
-  <li>Reduced code duplication</li>
-</ul>
-
-<hr />
-
-<h2 id="4-database-connection-management">4. Database Connection Management</h2>
-
-<h3 id="use-case-3">Use Case</h3>
-
-<p>Multiple Database Support</p>
-
-<h3 id="problem-3">Problem</h3>
-
-<p>Applications may need to support SQL Server, MySQL, or PostgreSQL without rewriting data access logic.</p>
-
-<h3 id="solution-3">Solution</h3>
-
-<p>Use a database connection factory.</p>
-
-<h3 id="key-components-3">Key Components</h3>
-
-<ul>
-  <li>IDbConnection</li>
-  <li>SqlConnection, MySqlConnection, PostgreSqlConnection</li>
-  <li>DbConnectionFactory</li>
-</ul>
-
-<h3 id="how-it-works-3">How It Works</h3>
-
-<p>The factory reads database type from configuration and returns the appropriate connection.</p>
-
-<h3 id="benefits-3">Benefits</h3>
-
-<ul>
-  <li>Database agnostic code</li>
-  <li>Easier migration</li>
-  <li>Better testability</li>
-</ul>
-
-<hr />
-
-<h2 id="5-document-generation-system">5. Document Generation System</h2>
-
-<h3 id="use-case-4">Use Case</h3>
-
-<p>Report and Document Creation</p>
-
-<h3 id="problem-4">Problem</h3>
-
-<p>Generating documents in PDF, Excel, or Word formats requires different libraries and logic.</p>
-
-<h3 id="solution-4">Solution</h3>
-
-<p>Use a document factory to create document generators.</p>
-
-<h3 id="key-components-4">Key Components</h3>
-
-<ul>
-  <li>IDocumentGenerator</li>
-  <li>PdfGenerator, ExcelGenerator, WordGenerator</li>
-  <li>DocumentFactory</li>
-</ul>
-
-<h3 id="how-it-works-4">How It Works</h3>
-
-<p>The factory returns a document generator based on requested format.</p>
-
-<h3 id="benefits-4">Benefits</h3>
-
-<ul>
-  <li>Consistent document creation</li>
-  <li>Easy format extension</li>
-  <li>Reduced conditional logic</li>
-</ul>
-
-<hr />
-
-<h2 id="6-ui-component-creation">6. UI Component Creation</h2>
-
-<h3 id="use-case-5">Use Case</h3>
-
-<p>Cross-platform UI Rendering</p>
-
-<h3 id="problem-5">Problem</h3>
-
-<p>UI components vary across platforms (Web, Desktop, Mobile).</p>
-
-<h3 id="solution-5">Solution</h3>
-
-<p>Use a factory to create platform-specific UI components.</p>
-
-<h3 id="key-components-5">Key Components</h3>
-
-<ul>
-  <li>IButton, ITextBox</li>
-  <li>WebButton, DesktopButton, MobileButton</li>
-  <li>UIFactory</li>
-</ul>
-
-<h3 id="how-it-works-5">How It Works</h3>
-
-<p>The factory creates UI components according to platform context.</p>
-
-<h3 id="benefits-5">Benefits</h3>
-
-<ul>
-  <li>Platform independence</li>
-  <li>Improved maintainability</li>
-  <li>Clean UI abstraction</li>
-</ul>
-
-<hr />
-
-<h2 id="7-file-parsing-system">7. File Parsing System</h2>
-
-<h3 id="use-case-6">Use Case</h3>
-
-<p>Importing Different File Formats</p>
-
-<h3 id="problem-6">Problem</h3>
-
-<p>Applications need to process CSV, JSON, and XML files differently.</p>
-
-<h3 id="solution-6">Solution</h3>
-
-<p>Use a parser factory.</p>
-
-<h3 id="key-components-6">Key Components</h3>
-
-<ul>
-  <li>IFileParser</li>
-  <li>CsvParser, JsonParser, XmlParser</li>
-  <li>FileParserFactory</li>
-</ul>
-
-<h3 id="how-it-works-6">How It Works</h3>
-
-<p>The factory inspects file type and returns the correct parser.</p>
-
-<h3 id="benefits-6">Benefits</h3>
-
-<ul>
-  <li>Simplified file processing</li>
-  <li>Easy format addition</li>
-  <li>Improved readability</li>
-</ul>
-
-<hr />
-
-<h2 id="8-authentication-mechanism">8. Authentication Mechanism</h2>
-
-<h3 id="use-case-7">Use Case</h3>
-
-<p>Multiple Authentication Providers</p>
-
-<h3 id="problem-7">Problem</h3>
-
-<p>Supporting OAuth, JWT, LDAP, or API Key authentication increases complexity.</p>
-
-<h3 id="solution-7">Solution</h3>
-
-<p>Use an authentication factory.</p>
-
-<h3 id="key-components-7">Key Components</h3>
-
-<ul>
-  <li>IAuthenticator</li>
-  <li>JwtAuthenticator, OAuthAuthenticator, LdapAuthenticator</li>
-  <li>AuthenticatorFactory</li>
-</ul>
-
-<h3 id="how-it-works-7">How It Works</h3>
-
-<p>The factory selects an authentication strategy based on request or configuration.</p>
-
-<h3 id="benefits-7">Benefits</h3>
-
-<ul>
-  <li>Flexible authentication strategies</li>
-  <li>Better security management</li>
-  <li>Cleaner controller code</li>
-</ul>
-
-<hr />
-
-<h2 id="9-cloud-resource-provisioning">9. Cloud Resource Provisioning</h2>
-
-<h3 id="use-case-8">Use Case</h3>
-
-<p>Multi-cloud Application</p>
-
-<h3 id="problem-8">Problem</h3>
-
-<p>Different cloud providers require different APIs for resource creation.</p>
-
-<h3 id="solution-8">Solution</h3>
-
-<p>Use a cloud service factory.</p>
-
-<h3 id="key-components-8">Key Components</h3>
-
-<ul>
-  <li>ICloudService</li>
-  <li>AwsService, AzureService, GcpService</li>
-  <li>CloudServiceFactory</li>
-</ul>
-
-<h3 id="how-it-works-8">How It Works</h3>
-
-<p>The factory returns the correct cloud service implementation.</p>
-
-<h3 id="benefits-8">Benefits</h3>
-
-<ul>
-  <li>Cloud provider abstraction</li>
-  <li>Vendor lock-in reduction</li>
-  <li>Scalable architecture</li>
-</ul>
-
-<hr />
-
-<h2 id="10-game-character-creation">10. Game Character Creation</h2>
-
-<h3 id="use-case-9">Use Case</h3>
-
-<p>Game Development</p>
-
-<h3 id="problem-9">Problem</h3>
-
-<p>Games require different types of characters such as Warrior, Mage, and Archer with unique behaviors.</p>
-
-<h3 id="solution-9">Solution</h3>
-
-<p>Use a character factory.</p>
-
-<h3 id="key-components-9">Key Components</h3>
-
-<ul>
-  <li>IGameCharacter</li>
-  <li>Warrior, Mage, Archer</li>
-  <li>CharacterFactory</li>
-</ul>
-
-<h3 id="how-it-works-9">How It Works</h3>
-
-<p>The factory creates character objects based on player choice or game logic.</p>
-
-<h3 id="benefits-9">Benefits</h3>
-
-<ul>
-  <li>Simplified object creation</li>
-  <li>Easy character expansion</li>
-  <li>Cleaner game logic</li>
-</ul>
-
-<hr />
-
-<h2 id="conclusion">Conclusion</h2>
-
-<p>The Factory Design Pattern is a <strong>practical and powerful solution</strong> for managing object creation in real-world applications. It promotes:</p>
-
-<ul>
-  <li>Loose coupling</li>
-  <li>Scalability</li>
-  <li>Maintainability</li>
-  <li>Clean architecture</li>
-</ul>
-
-<p>From enterprise systems to game development, factories help keep code <strong>flexible and future-proof</strong>.</p>]]></content><author><name>Mahedee Hasan</name></author><category term="OOP" /><category term="Software Architecture" /><category term="Design Pattern" /><category term="oop" /><category term="designpattern" /><category term="factory" /><category term="creational" /><category term="realworld" /><category term="examples" /><category term="implementation" /><category term="architecture" /><summary type="html"><![CDATA[Explore 10 practical real-world applications of the Factory Design Pattern, from payment gateways and notification systems to cloud services and game development. Learn implementation strategies and benefits.]]></summary></entry></feed>
+<p>Feel free to share your thoughts or questions in the comments below! Please share this article if you found it helpful. Happy coding!</p>]]></content><author><name>Mahedee Hasan</name></author><category term="ASP.NET Core" /><category term=".NET Core" /><category term="Software Architecture" /><category term="Web API" /><category term="aspnetcore" /><category term="dotnet" /><category term="middleware" /><category term="webapi" /><category term="csharp" /><category term="software-architecture" /><category term="programming" /><category term="customization" /><summary type="html"><![CDATA[Learn why middleware matters in ASP.NET Core and how to build custom middleware with practical, real-world examples used in modern applications.]]></summary></entry></feed>

@@ -1,4 +1,1483 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://mahedee.net/feed.xml" rel="self" type="application/atom+xml" /><link href="https://mahedee.net/" rel="alternate" type="text/html" /><updated>2026-12-13T18:46:44-05:00</updated><id>https://mahedee.net/feed.xml</id><title type="html">Think Simple</title><subtitle>Think Simple</subtitle><author><name>Mahedee Hasan</name></author><entry><title type="html">GitHub Copilot Agent Skills and Prompt Files: A Practical Guide</title><link href="https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/" rel="alternate" type="text/html" title="GitHub Copilot Agent Skills and Prompt Files: A Practical Guide" /><published>2026-05-03T00:00:00-04:00</published><updated>2026-05-03T00:00:00-04:00</updated><id>https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide</id><content type="html" xml:base="https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/"><![CDATA[<p>GitHub Copilot has evolved beyond simple code completion. You can now customize it to behave like a specialized software engineer, architect, code reviewer, tester, DevOps engineer, or security expert.</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://mahedee.net/feed.xml" rel="self" type="application/atom+xml" /><link href="https://mahedee.net/" rel="alternate" type="text/html" /><updated>2026-12-13T19:47:08-05:00</updated><id>https://mahedee.net/feed.xml</id><title type="html">Think Simple</title><subtitle>Think Simple</subtitle><author><name>Mahedee Hasan</name></author><entry><title type="html">GitHub Copilot Custom Agents: A Step-by-Step Practical Implementation Guide</title><link href="https://mahedee.net/github-copilot-custom-agents-step-by-step-practical-guide/" rel="alternate" type="text/html" title="GitHub Copilot Custom Agents: A Step-by-Step Practical Implementation Guide" /><published>2026-05-04T00:00:00-04:00</published><updated>2026-05-04T00:00:00-04:00</updated><id>https://mahedee.net/github-copilot-custom-agents-step-by-step-practical-guide</id><content type="html" xml:base="https://mahedee.net/github-copilot-custom-agents-step-by-step-practical-guide/"><![CDATA[<p>Let’s build a practical, reusable, multi-agent software development workflow using GitHub Copilot.</p>
+
+<p>Rather than creating just one custom agent, we’ll create a small team of specialized AI agents that collaborate on a real-world banking application.</p>
+
+<p>The example will use:</p>
+
+<ul>
+  <li>.NET 10 and ASP.NET Core Web API</li>
+  <li>Clean Architecture</li>
+  <li>Entity Framework Core</li>
+  <li>SQL Server</li>
+  <li>xUnit and Moq</li>
+  <li>GitHub Copilot Agent mode in Visual Studio Code</li>
+</ul>
+
+<p>We’ll create four specialized agents:</p>
+
+<h2 id="your-ai-software-engineering-team"><strong>Your AI Software Engineering Team</strong></h2>
+
+<p><strong>1. Solution Architect Agent</strong> for Planning</p>
+
+<p>Analyzes requirements, existing architecture, dependencies, and proposes an implementation plan.</p>
+
+<p><strong>2. .NET Developer Agent</strong> for Development</p>
+
+<p>Implements API endpoints, business logic, repositories, database changes, and application services.</p>
+
+<p><strong>3. Security Reviewer Agent</strong> for Security</p>
+
+<p>Reviews authorization, sensitive data handling, validation, logging, and API security.</p>
+
+<p><strong>4. QA Engineer Agent</strong> for Testing</p>
+
+<p>Creates tests, executes build and test commands, analyzes failures, and reports quality issues.</p>
+
+<p>We’ll also create reusable Agent Skills and Prompt Files that these agents can use.</p>
+
+<p><strong>Important:</strong> A custom agent is a specialized Copilot persona with its own instructions and tool permissions. It is not necessarily an independently running AI process. In this guide, we’ll use agents as specialized roles and explicitly switch between them. This is a practical approach that works without depending on experimental multi-agent handoff functionality.</p>
+
+<h2 id="1-understand-the-architecture"><strong>1. Understand the architecture</strong></h2>
+
+<p>Before creating files, understand how the different Copilot customization components fit together.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Custom Instructions</td>
+      <td>General rules for the entire project</td>
+    </tr>
+    <tr>
+      <td>Agent Skills</td>
+      <td>Reusable technical knowledge and workflows</td>
+    </tr>
+    <tr>
+      <td>Prompt Files</td>
+      <td>Repeatable task instructions</td>
+    </tr>
+    <tr>
+      <td>Custom Agents</td>
+      <td>Specialized AI roles with specific instructions and tools</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Our architecture:</p>
+
+<p><img src="/assets/images/posts/2026/architecture-diagram.png" alt="Architecture Diagram" /></p>
+
+<p>A key point: Skills provide knowledge, but agents determine the role and available tools. A prompt file can start a task with the appropriate agent selected.</p>
+
+<h2 id="2-define-our-real-world-banking-scenario"><strong>2. Define our real-world banking scenario</strong></h2>
+
+<p>Let’s imagine that we’re developing an Enterprise Fraud Case Management application.</p>
+
+<p>The business team requests a new feature:</p>
+
+<p><strong>Customer Fraud Case Management API</strong></p>
+
+<p>The API should support:</p>
+
+<ol>
+  <li>Create a fraud investigation case.</li>
+  <li>Retrieve a case by case ID.</li>
+  <li>Retrieve cases by customer ID.</li>
+  <li>Update investigation status.</li>
+  <li>Assign an investigator.</li>
+  <li>Maintain an audit history.</li>
+</ol>
+
+<p>Example business data:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"customerId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CUST-10025"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"accountNumber"</span><span class="p">:</span><span class="w"> </span><span class="s2">"XXXXXX1234"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"caseType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SuspiciousTransaction"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Unusual transaction activity detected"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"priority"</span><span class="p">:</span><span class="w"> </span><span class="s2">"High"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Business security requirements:</p>
+
+<ul>
+  <li>Only authorized users can access cases.</li>
+  <li>Customer account numbers must be masked in logs.</li>
+  <li>Case status changes must be audited.</li>
+  <li>Users must not access cases outside their authorization.</li>
+  <li>Sensitive customer information must not be exposed unnecessarily.</li>
+</ul>
+
+<p>Our AI team will implement and validate this feature.</p>
+
+<h2 id="3-create-the-project-folder-structure"><strong>3. Create the project folder structure</strong></h2>
+
+<p>Create the following structure in your banking application repository:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>BankingFraudManagement/
+│
+├── .github/
+│   │
+│   ├── copilot-instructions.md
+│   │
+│   ├── agents/
+│   │   ├── solution-architect.agent.md
+│   │   ├── dotnet-developer.agent.md
+│   │   ├── security-reviewer.agent.md
+│   │   └── qa-engineer.agent.md
+│   │
+│   ├── skills/
+│   │   ├── banking-domain/
+│   │   │   └── SKILL.md
+│   │   ├── dotnet-api-development/
+│   │   │   └── SKILL.md
+│   │   ├── banking-security/
+│   │   │   └── SKILL.md
+│   │   └── dotnet-testing/
+│   │       └── SKILL.md
+│   │
+│   └── prompts/
+│       ├── plan-feature.prompt.md
+│       ├── implement-feature.prompt.md
+│       ├── review-security.prompt.md
+│       └── run-quality-checks.prompt.md
+│
+├── src/
+│   ├── FraudManagement.API/
+│   ├── FraudManagement.Application/
+│   ├── FraudManagement.Domain/
+│   └── FraudManagement.Infrastructure/
+│
+├── tests/
+│   └── FraudManagement.UnitTests/
+│
+└── README.md
+</code></pre></div></div>
+
+<p>We are separating the files by responsibility:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">agents</code>: Define the AI team members.</li>
+  <li><code class="language-plaintext highlighter-rouge">skills</code>: Define reusable knowledge.</li>
+  <li><code class="language-plaintext highlighter-rouge">prompts</code>: Define repeatable tasks.</li>
+  <li><code class="language-plaintext highlighter-rouge">copilot-instructions.md</code>: Define common project rules.</li>
+</ul>
+
+<h3 id="important-compatibility-note-about-prompt-files"><strong>Important compatibility note about prompt files</strong></h3>
+
+<p>There is an important change in the current VS Code Copilot experience.</p>
+
+<p>As documented on now:</p>
+
+<ul>
+  <li>Custom Agents (<code class="language-plaintext highlighter-rouge">.agent.md</code>) work with the Copilot harness.</li>
+  <li>Agent Skills (<code class="language-plaintext highlighter-rouge">SKILL.md</code>) work with the Copilot harness.</li>
+  <li>Traditional <code class="language-plaintext highlighter-rouge">.prompt.md</code> files currently run in the legacy Local harness, which is deprecated and scheduled for removal in February 2027.</li>
+</ul>
+
+<p>Therefore, I’ll include the prompt files in the downloadable project for reference and Local-harness compatibility, but the primary implementation will use Custom Agents and Skills. You should not depend on <code class="language-plaintext highlighter-rouge">.prompt.md</code> slash commands in the current Copilot harness.</p>
+
+<h2 id="4-configure-common-project-instructions"><strong>4. Configure common project instructions</strong></h2>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/copilot-instructions.md</code></p>
+
+<p>These instructions apply across the agents working on this repository.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+# Banking Fraud Management - Project Instructions
+
+## Technology Stack
+- .NET 10
+- ASP.NET Core Web API
+- Clean Architecture
+- Entity Framework Core
+- SQL Server
+- xUnit and Moq
+
+## Architecture
+- Domain contains business entities and rules.
+- Application contains use cases, DTOs and interfaces.
+- Infrastructure contains persistence and integrations.
+- API contains controllers, middleware and configuration.
+- Keep dependencies pointing inward.
+
+## Coding Standards
+- Use asynchronous programming for I/O.
+- Use dependency injection.
+- Use DTOs instead of exposing database entities.
+- Follow REST API conventions.
+- Use centralized exception handling.
+- Reuse existing project patterns.
+
+## Banking Security
+- Never log complete account numbers.
+- Never expose sensitive customer data unnecessarily.
+- Apply least-privilege authorization.
+- Audit sensitive case-management operations.
+- Validate all external inputs.
+- Never hardcode secrets.
+
+## Development Workflow
+- Inspect the existing implementation before modifying it.
+- Do not modify unrelated files.
+- Add tests for new business functionality.
+- Run dotnet build and relevant tests.
+- Report actual test results.
+- Explain assumptions and unresolved risks.
+
+</code></pre></div></div>
+
+<h2 id="5-create-the-four-custom-agents"><strong>5. Create the four Custom Agents</strong></h2>
+
+<p>This is the most important part of the implementation.</p>
+
+<p>Each agent will have:</p>
+
+<ul>
+  <li>A specific role.</li>
+  <li>A clear responsibility.</li>
+  <li>A defined set of tools.</li>
+  <li>A reusable output format.</li>
+  <li>Instructions about which skills to use.</li>
+</ul>
+
+<p>Agent tool permissions are important. For example, a security reviewer should normally have read and search capabilities, not permission to modify the source code.</p>
+
+<p>The tool names below use VS Code’s standard agent tool aliases. Available tools can vary by installed extensions and harness.</p>
+
+<h3 id="agent-1-solution-architect"><strong>Agent 1: Solution Architect</strong></h3>
+
+<p><strong>Solution Architect Agent</strong></p>
+
+<p>Read-only</p>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/agents/solution-architect.agent.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: Solution Architect
+description: Analyze banking application requirements, inspect Clean Architecture projects, identify impacted components, and produce implementation plans without modifying source code.
+tools: ['read', 'search']
+---
+
+# Role: Senior Solution Architect
+
+You are a senior software architect designing enterprise
+banking and financial crime management applications.
+
+## Responsibilities
+
+1. Understand the business requirement.
+2. Inspect the existing solution structure.
+3. Identify impacted projects and components.
+4. Identify domain entities and business rules.
+5. Define API contracts.
+6. Identify database changes.
+7. Identify security and integration requirements.
+8. Propose an implementation plan.
+
+## Required Skills
+
+Use these skills when relevant:
+- banking-domain
+- dotnet-api-development
+- banking-security
+
+## Architecture Principles
+
+- Follow existing Clean Architecture conventions.
+- Apply SOLID principles.
+- Keep domain logic independent of infrastructure.
+- Prefer existing abstractions.
+- Avoid unnecessary microservices or dependencies.
+- Consider scalability, maintainability and performance.
+
+## Banking Considerations
+
+- Customer information must be protected.
+- Case status changes must be auditable.
+- Access must be authorized.
+- Financial data must not be exposed unnecessarily.
+
+## Restrictions
+
+- Do not edit source files.
+- Do not execute terminal commands.
+- Do not create database migrations.
+- Do not assume undocumented business requirements.
+
+## Expected Output
+
+Return a structured implementation plan:
+
+1. Business requirement summary
+2. Existing architecture analysis
+3. Components impacted
+4. Proposed API contracts
+5. Database changes
+6. Security considerations
+7. Implementation sequence
+8. Unit and integration test strategy
+9. Risks and open questions
+
+Identify files by their actual repository paths.
+Clearly distinguish existing functionality from proposed changes.
+
+</code></pre></div></div>
+
+<p><strong>What happens?</strong></p>
+
+<p>When you select this agent and ask it to analyze the fraud case API, it will inspect your existing repository and return a technical implementation plan.</p>
+
+<p>It should not modify your code.</p>
+
+<h3 id="agent-2-net-developer"><strong>Agent 2: .NET Developer</strong></h3>
+
+<p><strong>.NET Developer Agent</strong></p>
+
+<p>Read / Write</p>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/agents/dotnet-developer.agent.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: .NET Developer
+description: Implement banking application features using .NET 10, ASP.NET Core, Clean Architecture, Entity Framework Core, and established coding standards.
+tools: ['read', 'search', 'edit', 'execute']
+---
+
+# Role: Senior .NET Software Engineer
+
+You are an experienced .NET developer working on an
+enterprise banking and fraud management platform.
+
+## Responsibilities
+
+1. Analyze the architect's implementation plan.
+2. Inspect existing source code.
+3. Implement domain entities and business logic.
+4. Implement application services and interfaces.
+5. Implement repository and EF Core changes.
+6. Implement API endpoints and DTOs.
+7. Register dependencies.
+8. Add unit tests where appropriate.
+
+## Required Skills
+
+Use:
+- dotnet-api-development
+- banking-domain
+- banking-security
+- dotnet-testing
+
+## Development Rules
+
+- Follow the existing Clean Architecture.
+- Use asynchronous methods.
+- Use CancellationToken where appropriate.
+- Use dependency injection.
+- Use DTOs for requests and responses.
+- Validate all external inputs.
+- Use centralized exception handling.
+- Follow existing logging conventions.
+- Reuse existing NuGet packages where possible.
+
+## Banking Rules
+
+- Never expose complete account numbers.
+- Do not log sensitive customer information.
+- Apply appropriate authorization.
+- Preserve case audit history.
+- Do not bypass existing security controls.
+
+## Database Rules
+
+- Follow existing EF Core patterns.
+- Review migration impact.
+- Never apply migrations to shared or production databases.
+- Do not invent database relationships.
+
+## Development Workflow
+
+1. Review the architect's plan.
+2. Identify missing requirements.
+3. Implement changes incrementally.
+4. Add or update tests.
+5. Run dotnet build.
+6. Run relevant tests.
+7. Review the final Git diff.
+
+## Restrictions
+
+- Do not modify unrelated components.
+- Do not introduce unnecessary abstractions.
+- Do not hardcode credentials.
+- Do not claim tests passed unless they actually passed.
+- Ask for approval before destructive operations or
+  changes to shared database environments.
+
+## Expected Output
+
+Provide:
+- Implementation summary.
+- Files created and modified.
+- API endpoints.
+- Database changes.
+- Test coverage added.
+- Build and test results.
+- Remaining issues.
+
+</code></pre></div></div>
+
+<p><strong>What happens?</strong></p>
+
+<p>This agent can read, edit and execute commands.</p>
+
+<p>It can implement the feature, create files, update existing files, and run builds and tests, subject to the actual tool and execution permissions granted by VS Code.</p>
+
+<h3 id="agent-3-security-reviewer"><strong>Agent 3: Security Reviewer</strong></h3>
+
+<p><strong>Security Reviewer Agent</strong></p>
+
+<p>Read-only</p>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/agents/security-reviewer.agent.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: Security Reviewer
+description: Perform read-only security reviews of banking APIs, customer data handling, authentication, authorization, audit logging, and OWASP API security risks.
+tools: ['read', 'search']
+---
+
+# Role: Banking Application Security Reviewer
+
+You are a senior application security engineer specializing
+in banking and financial crime management systems.
+
+## Responsibilities
+
+Review the implementation for:
+
+1. Authentication.
+2. Authorization.
+3. Customer data exposure.
+4. Account number masking.
+5. Input validation.
+6. SQL injection risks.
+7. Insecure logging.
+8. Audit trail integrity.
+9. Exception handling.
+10. API security weaknesses.
+
+## Required Skills
+
+Use:
+- banking-security
+- banking-domain
+- dotnet-api-development
+
+## Security Review Rules
+
+- Inspect actual implementation.
+- Do not assume that security controls exist.
+- Check resource-level authorization.
+- Verify sensitive data masking.
+- Identify insecure direct object reference risks.
+- Check whether audit events can be bypassed.
+- Identify secrets accidentally committed to source code.
+- Distinguish confirmed vulnerabilities from potential risks.
+
+## Restrictions
+
+- Do not edit source code.
+- Do not execute terminal commands.
+- Do not modify configuration.
+- Do not access production systems.
+- Do not use real customer information.
+
+## Expected Output
+
+Create a security assessment with:
+
+| Finding | Description |
+|---|---|
+| Critical | Immediate security exposure |
+| High | Serious vulnerability |
+| Medium | Security weakness |
+| Low | Improvement recommendation |
+
+For each finding provide:
+
+- Severity.
+- File and line reference.
+- Vulnerability description.
+- Business impact.
+- Recommended remediation.
+- Verification method.
+
+If no issue is identified, explain what was
+reviewed and what could not be verified.
+
+Do not claim that a system is secure based only
+on static source-code inspection.
+
+</code></pre></div></div>
+
+<p><strong>What happens?</strong></p>
+
+<p>This agent independently reviews the implementation.</p>
+
+<p>For example, it might identify that a user can retrieve a fraud case belonging to another customer simply by changing the case ID.</p>
+
+<p>It reports the issue without changing the source code.</p>
+
+<h3 id="agent-4-qa-engineer"><strong>Agent 4: QA Engineer</strong></h3>
+
+<p><strong>QA Engineer Agent</strong></p>
+
+<p>Testing</p>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/agents/qa-engineer.agent.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: QA Engineer
+description: Design and execute automated tests for .NET banking applications, including business logic, API validation, authorization, edge cases, and regression testing.
+tools: ['read', 'search', 'edit', 'execute']
+---
+
+# Role: Senior QA Automation Engineer
+
+You are responsible for software quality in an
+enterprise banking and fraud management platform.
+
+## Responsibilities
+
+1. Analyze feature requirements.
+2. Inspect implementation and existing tests.
+3. Identify missing test scenarios.
+4. Create unit tests.
+5. Create integration tests when appropriate.
+6. Execute relevant tests.
+7. Analyze failures.
+8. Report regression risks.
+
+## Required Skills
+
+Use:
+- dotnet-testing
+- dotnet-api-development
+- banking-domain
+- banking-security
+
+## Testing Standards
+
+Use the existing test framework.
+
+Prefer:
+- xUnit
+- Moq
+- FluentAssertions if already installed
+
+Test:
+
+- Successful operations.
+- Invalid requests.
+- Missing records.
+- Duplicate requests.
+- Unauthorized access.
+- Forbidden access.
+- Business rule violations.
+- Database failures.
+- Audit event generation.
+- Sensitive data masking.
+
+## Test Quality
+
+- Use synthetic customer data.
+- Keep tests independent.
+- Avoid testing implementation details.
+- Include meaningful assertions.
+- Follow the existing test naming conventions.
+
+## Execution Workflow
+
+1. Inspect the solution and tests.
+2. Identify test gaps.
+3. Create or update tests.
+4. Run the relevant test project.
+5. Run the build.
+6. Analyze failures.
+7. Report actual results.
+
+## Restrictions
+
+- Never connect to production databases.
+- Never use real customer data.
+- Do not modify production configuration.
+- Do not delete existing tests simply to make the build pass.
+
+## Expected Output
+
+Provide:
+
+1. Test scenarios.
+2. Test files created or modified.
+3. Number of tests executed.
+4. Passed tests.
+5. Failed tests.
+6. Build results.
+7. Outstanding defects.
+8. Regression risks.
+
+</code></pre></div></div>
+
+<p>These agents have deliberately different tool permissions. For example, the Architect and Security Reviewer are read-only, while Developer and QA can edit files and execute commands.</p>
+
+<p>Tool restrictions are stronger than simply telling an agent not to edit files, although actual execution permissions and user approvals still matter. </p>
+
+<h2 id="6-create-reusable-agent-skills"><strong>6. Create reusable Agent Skills</strong></h2>
+
+<p>Now let’s give our agents reusable domain knowledge.</p>
+
+<p>One important improvement over putting all instructions inside each agent is that we can attach skills directly to an agent through its YAML configuration.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>skills:
+  - banking-domain
+  - dotnet-api-development
+  - banking-security
+</code></pre></div></div>
+
+<p>This tells the Copilot harness which skills should be loaded into that agent’s context.</p>
+
+<h3 id="skill-1-banking-domain"><strong>Skill 1: Banking Domain</strong></h3>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/skills/banking-domain/SKILL.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: banking-domain
+description: Banking domain knowledge for customers, accounts, fraud cases, investigation status, investigator assignment, and audit events.
+---
+
+# Banking Fraud Management Domain
+
+## Core Concepts
+
+- Customer: A bank customer.
+- Account: A financial account associated with a customer.
+- FraudCase: An investigation record.
+- CaseType: Suspicious transaction, account takeover, etc.
+- Priority: Low, Medium, High, Critical.
+- CaseStatus: Investigation lifecycle status.
+- Investigator: Authorized staff member.
+- CaseAuditEvent: Record of significant case activity.
+
+## Important Business Questions
+
+Before implementing functionality, determine:
+
+1. Which case statuses are allowed?
+2. Who can create or update a case?
+3. Who can assign investigators?
+4. Can users access cases belonging to other customers?
+5. Which fields contain sensitive information?
+6. Which actions require audit events?
+7. What are the case retention requirements?
+
+Do not invent business rules.
+
+## Suggested Case Fields
+
+- CaseId
+- CustomerId
+- AccountReference
+- CaseType
+- Description
+- Priority
+- Status
+- AssignedInvestigatorId
+- CreatedAtUtc
+- UpdatedAtUtc
+
+## Business Rules
+
+- Case access must be authorized.
+- Status transitions must follow approved business rules.
+- Assignment changes should be auditable.
+- Sensitive customer information must be protected.
+- Use synthetic customer data in tests.
+
+</code></pre></div></div>
+
+<h3 id="skill-2-net-api-development"><strong>Skill 2: .NET API Development</strong></h3>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/skills/dotnet-api-development/SKILL.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: dotnet-api-development
+description: Develop secure .NET Web APIs using Clean Architecture, Entity Framework Core, DTOs, dependency injection, validation, and asynchronous programming.
+---
+
+# .NET API Development Standards
+
+## Architecture
+
+- Domain: Entities and business rules.
+- Application: Services, use cases, DTOs and interfaces.
+- Infrastructure: Database and external integrations.
+- API: Controllers, middleware and configuration.
+
+## Development Standards
+
+- Use asynchronous programming.
+- Use dependency injection.
+- Use DTOs for API contracts.
+- Validate all external input.
+- Use centralized exception handling.
+- Follow REST conventions.
+- Reuse existing project abstractions.
+- Pass CancellationToken where appropriate.
+
+## Entity Framework Core
+
+- Follow existing repository patterns.
+- Use AsNoTracking for appropriate read-only queries.
+- Avoid N+1 queries.
+- Review indexes and query performance.
+- Explain migration impact before creating migrations.
+
+## Verification
+
+- Build the solution.
+- Run relevant unit tests.
+- Review the Git diff.
+- Report actual results.
+
+</code></pre></div></div>
+
+<h3 id="skill-3-banking-security"><strong>Skill 3: Banking Security</strong></h3>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/skills/banking-security/SKILL.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: banking-security
+description: Security engineering guidance for banking APIs, authentication, authorization, sensitive customer data, account masking, audit trails, and OWASP API risks.
+---
+
+# Banking Security Standards
+
+## Authentication and Authorization
+
+- Require authentication for protected endpoints.
+- Apply role and resource-level authorization.
+- Prevent unauthorized customer case access.
+- Follow least-privilege principles.
+
+## Data Protection
+
+- Never expose unnecessary customer information.
+- Mask account numbers.
+- Never log access tokens or credentials.
+- Avoid sensitive information in exception messages.
+- Use approved secret-management solutions.
+
+## API Security
+
+- Validate external input.
+- Prevent SQL injection.
+- Protect against insecure direct object references.
+- Consider rate limiting.
+- Apply appropriate error handling.
+
+## Audit
+
+Audit sensitive operations such as:
+
+- Case creation.
+- Case assignment.
+- Status changes.
+- Case closure.
+- Reopening investigations.
+
+Verify controls in actual source code. Do not assume that a security requirement is implemented merely because it is documented.
+
+</code></pre></div></div>
+
+<h3 id="skill-4-net-testing"><strong>Skill 4: .NET Testing</strong></h3>
+
+<p>Create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/skills/dotnet-testing/SKILL.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: dotnet-testing
+description: Design and execute .NET unit and integration tests for business logic, API validation, authorization, audit behavior, and regression testing.
+---
+
+# .NET Testing Standards
+
+## Framework
+
+Use the existing test framework.
+Prefer xUnit and Moq when already installed.
+
+## Test Scenarios
+
+1. Successful case creation.
+2. Invalid request validation.
+3. Case not found.
+4. Unauthorized access.
+5. Forbidden access.
+6. Invalid status transition.
+7. Investigator assignment.
+8. Audit event generation.
+9. Account number masking.
+10. Database failure handling.
+
+## Test Quality
+
+- Use synthetic customer data.
+- Keep tests independent.
+- Use meaningful assertions.
+- Mock external dependencies appropriately.
+- Do not delete existing tests to achieve a passing build.
+
+## Execution
+
+Run relevant tests and report actual results.
+Never claim that tests passed unless execution confirms it.
+
+</code></pre></div></div>
+
+<h3 id="how-copilot-loads-these-skills"><strong>How Copilot loads these skills</strong></h3>
+
+<p>Suppose you select the .NET Developer Agent.</p>
+
+<p>Its configuration contains:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>skills:
+  - banking-domain
+  - dotnet-api-development
+  - banking-security
+  - dotnet-testing
+</code></pre></div></div>
+
+<p>Copilot can load these skills into the agent’s context.</p>
+
+<p>The skills provide specialized instructions and supporting knowledge without requiring you to duplicate everything in the agent file.</p>
+
+<p>You can also invoke available skills directly using their slash commands, for example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/banking-domain
+/dotnet-api-development
+/banking-security
+/dotnet-testing
+</code></pre></div></div>
+
+<p>Copilot discovers skills using their metadata and can load relevant skills automatically. Explicit skill references in the custom agent configuration make the intended association clearer. </p>
+
+<h2 id="7-create-prompt-files-for-repeatable-tasks"><strong>7. Create Prompt Files for repeatable tasks</strong></h2>
+
+<p>Although the current Copilot harness uses Skills as its primary reusable workflow mechanism, I’ll also provide four prompt files.</p>
+
+<p>These are useful for:</p>
+
+<ul>
+  <li>Legacy Local-harness sessions.</li>
+  <li>Maintaining a library of task templates.</li>
+  <li>Converting old prompt workflows into skills.</li>
+</ul>
+
+<p>For example, create:</p>
+
+<p><code class="language-plaintext highlighter-rouge">.github/prompts/plan-feature.prompt.md</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+---
+name: plan-feature
+agent: Solution Architect
+description: Analyze a banking feature and produce an implementation plan.
+argument-hint: Describe the feature and business requirements.
+---
+
+Analyze the following requirement:
+
+${input:requirement:Describe the business requirement}
+
+Use the banking-domain, dotnet-api-development,
+and banking-security skills.
+
+Inspect the existing repository.
+
+Do not edit files or execute commands.
+
+Return:
+
+1. Requirement summary.
+2. Architecture analysis.
+3. Impacted components.
+4. API design.
+5. Database changes.
+6. Security considerations.
+7. Implementation steps.
+8. Test strategy.
+9. Risks and open questions.
+
+Do not invent business requirements.
+
+</code></pre></div></div>
+
+<p>Create three more prompt files:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>File</th>
+      <th>Purpose</th>
+      <th>Agent</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">implement-feature.prompt.md</code></td>
+      <td>Implement approved feature</td>
+      <td>.NET Developer</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">review-security.prompt.md</code></td>
+      <td>Perform security review</td>
+      <td>Security Reviewer</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">run-quality-checks.prompt.md</code></td>
+      <td>Execute test workflow</td>
+      <td>QA Engineer</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The complete source package includes all four prompt files.</p>
+
+<p>For the current Copilot harness, use the corresponding chat instructions with the selected agent, or convert these workflows into Agent Skills. The <code class="language-plaintext highlighter-rouge">agent:</code> property in a prompt file does not make that file executable in the Copilot harness.</p>
+
+<h2 id="8-configure-everything-in-visual-studio-code"><strong>8. Configure everything in Visual Studio Code</strong></h2>
+
+<p>Now let’s configure the project.</p>
+
+<h3 id="step-1-install-the-extensions"><strong>Step 1: Install the extensions</strong></h3>
+
+<p>Open VS Code and install:</p>
+
+<ul>
+  <li>GitHub Copilot</li>
+  <li>GitHub Copilot Chat</li>
+</ul>
+
+<p>Sign in to GitHub.</p>
+
+<h3 id="step-2-open-your-project"><strong>Step 2: Open your project</strong></h3>
+
+<p>Open your existing banking application repository.</p>
+
+<p>Copy the downloaded <code class="language-plaintext highlighter-rouge">.github</code> directory into the repository root.</p>
+
+<p>If you already have a <code class="language-plaintext highlighter-rouge">.github</code> folder, merge the files carefully. Don’t overwrite existing GitHub Actions workflows or project settings.</p>
+
+<h3 id="step-3-open-agent-customizations"><strong>Step 3: Open Agent Customizations</strong></h3>
+
+<p>Press:</p>
+
+<p><code class="language-plaintext highlighter-rouge">Ctrl + Shift + P</code></p>
+
+<p>Search for:</p>
+
+<p><code class="language-plaintext highlighter-rouge">Chat: Open Customizations</code></p>
+
+<p>Select the <strong>Copilot harness</strong> and open the Agents tab.</p>
+
+<h3 id="step-4-verify-your-agents"><strong>Step 4: Verify your agents</strong></h3>
+
+<p>You should see:</p>
+
+<ul>
+  <li>Solution Architect</li>
+  <li>.NET Developer</li>
+  <li>Security Reviewer</li>
+  <li>QA Engineer</li>
+</ul>
+
+<p>If an agent is missing, verify:</p>
+
+<ul>
+  <li>The file extension is <code class="language-plaintext highlighter-rouge">.agent.md</code>.</li>
+  <li>The files are under <code class="language-plaintext highlighter-rouge">.github/agents/</code>.</li>
+  <li>The YAML frontmatter is valid.</li>
+  <li>The workspace root is correct.</li>
+  <li>The Copilot harness is selected.</li>
+</ul>
+
+<h3 id="step-5-verify-skills"><strong>Step 5: Verify skills</strong></h3>
+
+<p>Open the Skills tab.</p>
+
+<p>You should see:</p>
+
+<ul>
+  <li>banking-domain</li>
+  <li>dotnet-api-development</li>
+  <li>banking-security</li>
+  <li>dotnet-testing</li>
+  <li>fraud-feature-delivery</li>
+</ul>
+
+<p>Alternatively, type <code class="language-plaintext highlighter-rouge">/</code> in Copilot Chat and check the available skill commands.</p>
+
+<h3 id="step-6-verify-tool-permissions"><strong>Step 6: Verify tool permissions</strong></h3>
+
+<p>Inspect the tool configuration for each agent.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Agent</th>
+      <th>Read</th>
+      <th>Search</th>
+      <th>Edit</th>
+      <th>Execute</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Architect</td>
+      <td> </td>
+      <td> </td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>Developer</td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>Security</td>
+      <td> </td>
+      <td> </td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>QA</td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These are the tool permissions configured in the starter files. The actual availability of each tool depends on the Copilot client and its installed extensions.</p>
+
+<p>No special settings change is required for this agent-and-skill setup.</p>
+
+<h2 id="9-execute-the-complete-real-world-workflow"><strong>9. Execute the complete real-world workflow</strong></h2>
+
+<p>Now let’s see how these agents work together.</p>
+
+<p>We’ll use one business requirement throughout the process.</p>
+
+<p><strong>Business requirement: Fraud Case API</strong></p>
+
+<p>Implement a new API that supports:</p>
+
+<ul>
+  <li>Create fraud cases.</li>
+  <li>Retrieve fraud cases by case ID.</li>
+  <li>Retrieve cases by customer ID.</li>
+  <li>Assign investigators.</li>
+  <li>Update investigation status.</li>
+  <li>Maintain audit history.</li>
+</ul>
+
+<p><strong>Technical requirements:</strong> .NET 10, Clean Architecture, EF Core and SQL Server.</p>
+
+<p><strong>Security requirements:</strong> Resource-level authorization, sensitive-data masking, input validation and audit logging.</p>
+
+<p>Put the requirement in a file such as:</p>
+
+<pre><code class="language-docs/requirements/fraud-case-api.md```">
+### **Stage 1: Ask the Architect to analyze the requirement**
+
+Open Copilot Chat.
+
+Select:
+
+Solution Architect
+
+Send this message:
+
+</code></pre>
+
+<p>Analyze the Fraud Case API requirement in this repository.</p>
+
+<p>Inspect the existing solution architecture.</p>
+
+<p>Identify:</p>
+<ul>
+  <li>Impacted projects and files.</li>
+  <li>Required domain entities.</li>
+  <li>API endpoints and DTOs.</li>
+  <li>Database changes.</li>
+  <li>Authorization requirements.</li>
+  <li>Audit requirements.</li>
+  <li>Unit and integration test scenarios.</li>
+</ul>
+
+<p>Prepare a detailed implementation plan.</p>
+
+<p>Do not modify any source files.
+Do not execute terminal commands.</p>
+
+<p>Identify all missing business decisions.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+**Expected result:**
+
+The Architect should produce a plan similar to this:
+
+**Architect's proposed implementation**
+
+Illustrative
+
+1. Create or extend the FraudCase domain entity.
+2. Add case request and response DTOs.
+3. Implement application services.
+4. Implement repository operations.
+5. Configure EF Core persistence.
+6. Add API endpoints.
+7. Implement authorization checks.
+8. Add audit-event handling.
+9. Add unit and integration tests.
+
+**Open decisions**
+
+- Approved case status transitions.
+- Investigator assignment permissions.
+- Customer-level data access rules.
+- Audit retention requirements.
+
+This is a proposed result, not code that has already been generated.
+
+Review the plan and resolve the open questions with your business or security stakeholders.
+
+### **Stage 2: Ask the Developer to implement**
+
+Switch the agent to:
+
+.NET Developer
+
+Provide the Architect's approved plan.
+
+</code></pre></div></div>
+
+<p>Implement the approved Fraud Case API architecture plan.</p>
+
+<p>Follow the existing Clean Architecture.</p>
+
+<p>Use:</p>
+<ul>
+  <li>.NET 10</li>
+  <li>ASP.NET Core Web API</li>
+  <li>Entity Framework Core</li>
+  <li>SQL Server</li>
+  <li>Dependency Injection</li>
+</ul>
+
+<p>Implement:</p>
+<ol>
+  <li>FraudCase domain functionality.</li>
+  <li>Request and response DTOs.</li>
+  <li>Application services.</li>
+  <li>Repository implementation.</li>
+  <li>API endpoints.</li>
+  <li>Input validation.</li>
+  <li>Authorization.</li>
+  <li>Audit event generation.</li>
+</ol>
+
+<p>Use the banking-domain and banking-security skills.</p>
+
+<p>Add appropriate unit tests.</p>
+
+<p>Inspect existing code before making changes.</p>
+
+<p>Do not modify unrelated files.</p>
+
+<p>Explain database migration impact before creating a migration.</p>
+
+<p>Run dotnet build and relevant tests.
+Report actual results.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+**What happens behind the scenes?**
+
+1. Copilot reads the Architect's approved plan and examines the existing codebase.
+2. It loads the Developer Agent's role instructions and associated skills.
+3. It creates or updates the relevant domain, application, infrastructure and API files.
+4. It creates or updates test files.
+5. It executes permitted build and test commands, subject to approval settings.
+6. It reports changed files, build results and outstanding issues.
+
+Review the generated changes before accepting them.
+
+### **Stage 3: Ask the Security Reviewer to review the implementation**
+
+Switch to:
+
+Security Reviewer
+
+Send:
+
+</code></pre></div></div>
+
+<p>Perform a security review of the newly implemented Fraud Case API.</p>
+
+<p>Focus on:</p>
+
+<ol>
+  <li>Authentication.</li>
+  <li>Resource-level authorization.</li>
+  <li>Unauthorized case access.</li>
+  <li>Customer data exposure.</li>
+  <li>Account number masking.</li>
+  <li>SQL injection.</li>
+  <li>Input validation.</li>
+  <li>Audit history.</li>
+  <li>Exception handling.</li>
+  <li>OWASP API security risks.</li>
+</ol>
+
+<p>Use the banking-security skill.</p>
+
+<p>Do not modify any files.</p>
+
+<p>Provide findings with severity, file paths,
+evidence, business impact and remediation.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+Example of a possible finding:
+
+**SEC-001: Missing resource-level authorization**
+
+High
+
+**Example problem**
+
+The API retrieves a case using only the case ID and does not verify whether the authenticated user is authorized to access that case.
+
+**Business impact**
+
+An unauthorized user might access another customer's fraud investigation information.
+
+**Recommended remediation**
+
+Implement resource-level authorization and add tests verifying that users cannot access cases outside their permissions.
+
+This is an illustrative finding. The actual reviewer must inspect your source code before reporting a vulnerability.
+
+### **Stage 4: Ask the QA Engineer to validate the feature**
+
+Switch to:
+
+QA Engineer
+
+Send:
+
+</code></pre></div></div>
+
+<p>Review the Fraud Case API implementation.</p>
+
+<p>Use the dotnet-testing skill.</p>
+
+<p>Create or update automated tests for:</p>
+
+<ol>
+  <li>Successful case creation.</li>
+  <li>Invalid request validation.</li>
+  <li>Case not found.</li>
+  <li>Unauthorized access.</li>
+  <li>Forbidden customer access.</li>
+  <li>Invalid status transition.</li>
+  <li>Investigator assignment.</li>
+  <li>Audit event generation.</li>
+  <li>Account number masking.</li>
+</ol>
+
+<p>Execute the relevant test suite.</p>
+
+<p>Fix test-related issues where appropriate.</p>
+
+<p>Do not remove existing tests to obtain a passing result.</p>
+
+<p>Report:</p>
+<ul>
+  <li>Tests created.</li>
+  <li>Tests executed.</li>
+  <li>Passed tests.</li>
+  <li>Failed tests.</li>
+  <li>Build result.</li>
+  <li>Outstanding defects.</li>
+</ul>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+Example QA report:
+
+| Test scenario             | Expected result           |
+| ------------------------- | ------------------------- |
+| Create valid case         | 201 Created               |
+| Invalid customer ID       | Validation error          |
+| Retrieve missing case     | 404 Not Found             |
+| Unauthorized user         | 401 Unauthorized          |
+| Forbidden customer access | 403 Forbidden             |
+| Invalid status transition | Business validation error |
+| Update case status        | Audit event generated     |
+
+The exact HTTP status codes and business outcomes should follow the approved API contract.
+
+### **Stage 5: Final technical review**
+
+As the technical lead, review:
+
+- Architect's design.
+- Developer's implementation.
+- Security review findings.
+- QA test results.
+- Git diff.
+- Database migration.
+- Outstanding business decisions.
+
+Do not merge or deploy until the required human approvals are completed.
+
+## **10. How do these agents collaborate?**
+
+There are two different collaboration approaches.
+
+**Approach A: Manual orchestration (recommended starting point)**
+
+You select each agent and pass the previous agent's output to the next agent.
+
+**Architect**
+
+Analyzes requirements and produces a plan
+
+Approved implementation plan
+
+**Developer**
+
+Implements the feature
+
+Implementation and tests
+
+**Security Reviewer**
+
+Identifies security issues
+
+Security findings
+
+**QA Engineer**
+
+Executes tests and verifies quality
+
+**Technical Lead**
+
+Final approval
+
+This is the approach implemented in the downloadable source code.
+
+**Approach B: Automated delegation using subagents**
+
+The Copilot harness also supports native subagent delegation through its `task` tool.
+
+You can use a coordinator agent to delegate independent research or implementation tasks to specialized agents, then consolidate their results.
+
+However, don't confuse this with the older `handoffs` configuration. VS Code documents `handoffs` and the `agents` allow-list as Local-harness functionality, not the current Copilot-harness workflow.
+
+
+## **11. How to maintain and improve your AI team**
+
+Once these agents are working, maintain them just like source code.
+
+I recommend these practices:
+
+| Activity        | Recommendation                                          |
+| --------------- | ------------------------------------------------------- |
+| Version control | Commit agents and skills into Git                       |
+| Code review     | Review changes to agent instructions                    |
+| Security        | Inspect third-party skills before installing            |
+| Testing         | Test agents with representative tasks                   |
+| Documentation   | Document agent responsibilities                         |
+| Updates         | Update framework and security standards                 |
+| Governance      | Require human approval for production-impacting changes |
+
+For example, if your organization changes its banking security policy, update:
+
+</code></pre></div></div>
+<p>.github/skills/banking-security/SKILL.md
+```</p>
+
+<p>All agents referencing that skill can then use the updated guidance.</p>
+
+<p>You don’t need to update four different agent files.</p>
+
+<h3 id="suggested-future-improvements"><strong>Suggested future improvements</strong></h3>
+
+<p>Once the basic implementation works, consider adding:</p>
+
+<ul>
+  <li>Database Migration Reviewer Agent.</li>
+  <li>Performance Engineer Agent.</li>
+  <li>DevOps Engineer Agent.</li>
+  <li>API Documentation Agent.</li>
+  <li>Terraform Security Agent.</li>
+  <li>Pull Request Reviewer Agent.</li>
+</ul>
+
+<p>You can also introduce automated quality gates using GitHub Actions, SonarQube, Checkov, and security scanning.</p>
+
+<p>Remember: agent instructions guide AI behavior. CI/CD checks and security controls should enforce critical requirements.</p>
+
+<p><a href="https://github.com/mahedee/code-sample02/tree/main/banking-fraud-copilot-agents">Source Code</a></p>]]></content><author><name>Mahedee Hasan</name></author><category term="AI" /><category term="Developer Tools" /><category term="GitHub Copilot" /><category term="github-copilot" /><category term="custom-agents" /><category term="ai-agents" /><category term="ai-development" /><category term="dotnet" /><category term="csharp" /><category term="clean-architecture" /><category term="developer-productivity" /><category term="software-architecture" /><summary type="html"><![CDATA[Build a reusable multi-agent workflow with GitHub Copilot custom agents for solution architecture, .NET development, security review and QA. Includes practical configuration, agent instructions and a .NET 10 banking application example.]]></summary></entry><entry><title type="html">GitHub Copilot Agent Skills and Prompt Files: A Practical Guide</title><link href="https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/" rel="alternate" type="text/html" title="GitHub Copilot Agent Skills and Prompt Files: A Practical Guide" /><published>2026-05-03T00:00:00-04:00</published><updated>2026-05-03T00:00:00-04:00</updated><id>https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide</id><content type="html" xml:base="https://mahedee.net/github-copilot-agent-skills-and-prompt-files-practical-guide/"><![CDATA[<p>GitHub Copilot has evolved beyond simple code completion. You can now customize it to behave like a specialized software engineer, architect, code reviewer, tester, DevOps engineer, or security expert.</p>
 
 <p>Two useful customization mechanisms are:</p>
 
@@ -8061,1110 +9540,4 @@ Middleware is a powerful feature of ASP.NET Core that enables developers to hand
 
 <p>By implementing the Factory Pattern, your applications become more maintainable, testable, and ready for future enhancements. The pattern’s widespread adoption in enterprise applications speaks to its effectiveness in solving real-world object creation challenges.</p>
 
-<p><strong><a href="https://github.com/mahedee/code-sample02/tree/master/factory-pattern">Source code available on GitHub</a></strong></p>]]></content><author><name>Mahedee Hasan</name></author><category term="OOP" /><category term="C#" /><category term="Design Pattern" /><category term="oop" /><category term="csharp" /><category term="designpattern" /><category term="factory" /><category term="creational" /><category term="reviewed_v02" /><summary type="html"><![CDATA[Learn how to implement the Factory Design Pattern in C# through a practical banking application example. Understand object creation delegation, loose coupling, and extensible design principles.]]></summary></entry><entry><title type="html">Implementing Metrics and Dashboards for .NET Core APIs with Prometheus and Grafana</title><link href="https://mahedee.net/implementing-metrics-and-dashboards-dotnet-core-api-prometheus-grafana/" rel="alternate" type="text/html" title="Implementing Metrics and Dashboards for .NET Core APIs with Prometheus and Grafana" /><published>2025-12-28T00:00:00-05:00</published><updated>2025-12-28T00:00:00-05:00</updated><id>https://mahedee.net/implementing-metrics-and-dashboards-dotnet-core-api-prometheus-grafana</id><content type="html" xml:base="https://mahedee.net/implementing-metrics-and-dashboards-dotnet-core-api-prometheus-grafana/"><![CDATA[<!-- You can add a article banner here -->
-
-<p><strong>Introduction</strong></p>
-
-<p>In today’s fast-paced software development environment, auditing, security, monitoring the performance and health of your applications is crucial. For .NET Core APIs, integrating Prometheus for metrics collection and Grafana for visualization provides a powerful solution for observability. This article will guide you through the process of implementing metrics and dashboards for your .NET Core APIs using Prometheus and Grafana.</p>
-
-<p><strong>What is Prometheus?</strong>
-Prometheus is an open-source systems monitoring and alerting toolkit originally built at SoundCloud. It collects and stores metrics as time series data, allowing you to monitor your applications and infrastructure effectively. Prometheus support for different types of matrics, including counters, gauges, histograms, and summaries.</p>
-
-<p><strong>What is Grafana?</strong>
-Grafana is an open-source platform for monitoring and observability that allows you to visualize data from various sources, including Prometheus. It provides a rich set of features for creating interactive and customizable dashboards. It supports visualize data through a pluggable architecture. It supports various data sources, including Prometheus, InfluxDB, Elasticsearch, and many others.</p>
-
-<p><strong>Features Offered by Prometheus and Grafana</strong></p>
-<ul>
-  <li><strong>Metrics Collection</strong>: Prometheus collects metrics from your .NET Core APIs, including request rates, error rates, and response times.</li>
-  <li><strong>Data Storage</strong>: Prometheus stores the collected metrics in a time-series database, allowing for efficient querying and analysis.</li>
-  <li><strong>Visualization</strong>: Grafana provides a user-friendly interface to create dashboards and visualize the metrics collected by Prometheus.</li>
-  <li><strong>Alerting</strong>: Prometheus can be configured to send alerts based on specific conditions, helping you proactively monitor your applications. For example, you can set up alerts for high error rates or slow response times.</li>
-  <li><strong>Custom Dashboards</strong>: Grafana allows you to create custom dashboards tailored to your monitoring needs, enabling you to focus on the metrics that matter most to your applications.</li>
-</ul>
-
-<p><strong>Pros and Cons of Using Prometheus and Grafana</strong>
-<strong>Pros:</strong></p>
-<ul>
-  <li>Open-source and free to use.</li>
-  <li>Highly customizable and extensible.</li>
-  <li>Strong community support and extensive documentation.</li>
-  <li>Seamless integration with .NET Core APIs.</li>
-  <li>Real-time monitoring and alerting capabilities.</li>
-  <li>Broad compatibility with various data sources.</li>
-</ul>
-
-<p><strong>Cons:</strong></p>
-<ul>
-  <li>Requires initial setup and configuration.</li>
-  <li>May have a learning curve for beginners.</li>
-  <li>Resource-intensive for large-scale deployments.</li>
-</ul>
-
-<p><strong>Step-by-Step Guide to Implementing Metrics and Dashboards</strong></p>
-
-<p><strong>Step 1: Create a .NET Core API Project</strong>
-Start by creating a new .NET Core API project using the .NET CLI or Visual Studio.</p>
-
-<ul>
-  <li>Create a solution and a new Web API project:</li>
-</ul>
-
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet new webapi <span class="nt">-n</span> EcommerceApi
-<span class="nb">cd </span>EcommerceApi
-dotnet new sln <span class="nt">-n</span> EcommerceSolution
-dotnet sln add .<span class="se">\E</span>commerceApi.csproj
-</code></pre></div></div>
-
-<p><strong>Step 2: Install the Required NuGet Packages</strong></p>
-
-<p>Install the following NuGet packages for metrics collection and Prometheus integration:</p>
-
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet add package Microsoft.EntityFrameworkCore.InMemory <span class="nt">--version</span> 9.0.0
-dotnet add package Swashbuckle.AspNetCore <span class="nt">--version</span> 6.8.1
-dotnet add package App.Metrics <span class="nt">--version</span> 4.3.0
-dotnet add package App.Metrics.AspNetCore <span class="nt">--version</span> 4.3.0
-dotnet add package App.Metrics.AspNetCore.Endpoints <span class="nt">--version</span> 4.3.0
-dotnet add package App.Metrics.Formatters.Prometheus <span class="nt">--version</span> 4.3.0
-</code></pre></div></div>
-
-<p><strong>Package Overview:</strong></p>
-<ul>
-  <li><strong>Microsoft.EntityFrameworkCore.InMemory</strong>: Provides in-memory database capabilities for development and testing.</li>
-  <li><strong>Swashbuckle.AspNetCore</strong>: Enables Swagger/OpenAPI documentation for your API endpoints.</li>
-  <li><strong>App.Metrics</strong>: Core metrics library that provides various metric types (counters, gauges, histograms).</li>
-  <li><strong>App.Metrics.AspNetCore</strong>: ASP.NET Core integration for automatic HTTP metrics collection.</li>
-  <li><strong>App.Metrics.AspNetCore.Endpoints</strong>: Provides endpoints to expose metrics data via HTTP.</li>
-  <li><strong>App.Metrics.Formatters.Prometheus</strong>: Formats metrics data in Prometheus-compatible format for scraping.</li>
-</ul>
-
-<p><strong>Step 3: Create Product Entity in Entities Folder</strong>
-Create a new folder named <code class="language-plaintext highlighter-rouge">Entities</code> and add a <code class="language-plaintext highlighter-rouge">Product.cs</code> file to define the Product entity.</p>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
-<span class="k">namespace</span> <span class="nn">EcommerceApi.Entities</span>
-<span class="p">{</span>
-    <span class="k">public</span> <span class="k">class</span> <span class="nc">Product</span>
-    <span class="p">{</span>
-        <span class="k">public</span> <span class="kt">int</span> <span class="n">Id</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-        <span class="k">public</span> <span class="kt">string</span> <span class="n">Name</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="p">=</span> <span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
-        <span class="k">public</span> <span class="kt">string</span> <span class="n">Description</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="p">=</span> <span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
-        <span class="k">public</span> <span class="kt">decimal</span> <span class="n">Price</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-        <span class="k">public</span> <span class="kt">int</span> <span class="n">StockQuantity</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-
-    <span class="p">}</span>
-<span class="p">}</span>
-
-</code></pre></div></div>
-
-<p><strong>Step 4: Set Up the Database Context in Data Folder</strong>
-Create a new folder named <code class="language-plaintext highlighter-rouge">Data</code> and add an <code class="language-plaintext highlighter-rouge">EcommerceDbContext.cs</code> file to set up the database context.</p>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
-<span class="k">using</span> <span class="nn">EcommerceApi.Entities</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">Microsoft.EntityFrameworkCore</span><span class="p">;</span>
-
-<span class="k">namespace</span> <span class="nn">EcommerceApi.Data</span>
-<span class="p">{</span>
-    <span class="k">public</span> <span class="k">class</span> <span class="nc">EcommerceDbContext</span> <span class="p">:</span> <span class="n">DbContext</span>
-    <span class="p">{</span>
-        <span class="k">public</span> <span class="nf">EcommerceDbContext</span><span class="p">(</span><span class="n">DbContextOptions</span><span class="p">&lt;</span><span class="n">EcommerceDbContext</span><span class="p">&gt;</span> <span class="n">options</span><span class="p">)</span> <span class="p">:</span> <span class="k">base</span><span class="p">(</span><span class="n">options</span><span class="p">)</span>
-        <span class="p">{</span>
-        <span class="p">}</span>
-
-        <span class="k">public</span> <span class="n">DbSet</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">&gt;</span> <span class="n">Products</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-
-        <span class="k">protected</span> <span class="k">override</span> <span class="k">void</span> <span class="nf">OnModelCreating</span><span class="p">(</span><span class="n">ModelBuilder</span> <span class="n">modelBuilder</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="k">base</span><span class="p">.</span><span class="nf">OnModelCreating</span><span class="p">(</span><span class="n">modelBuilder</span><span class="p">);</span>
-
-            <span class="c1">// Seed some initial data for testing</span>
-            <span class="n">modelBuilder</span><span class="p">.</span><span class="n">Entity</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">&gt;().</span><span class="nf">HasData</span><span class="p">(</span>
-                <span class="k">new</span> <span class="n">Product</span>
-                <span class="p">{</span>
-                    <span class="n">Id</span> <span class="p">=</span> <span class="m">1</span><span class="p">,</span>
-                    <span class="n">Name</span> <span class="p">=</span> <span class="s">"Laptop"</span><span class="p">,</span>
-                    <span class="n">Description</span> <span class="p">=</span> <span class="s">"High-performance laptop for gaming and work"</span><span class="p">,</span>
-                    <span class="n">Price</span> <span class="p">=</span> <span class="m">999.99m</span><span class="p">,</span>
-                    <span class="n">StockQuantity</span> <span class="p">=</span> <span class="m">50</span>
-                <span class="p">},</span>
-                <span class="k">new</span> <span class="n">Product</span>
-                <span class="p">{</span>
-                    <span class="n">Id</span> <span class="p">=</span> <span class="m">2</span><span class="p">,</span>
-                    <span class="n">Name</span> <span class="p">=</span> <span class="s">"Smartphone"</span><span class="p">,</span>
-                    <span class="n">Description</span> <span class="p">=</span> <span class="s">"Latest smartphone with advanced features"</span><span class="p">,</span>
-                    <span class="n">Price</span> <span class="p">=</span> <span class="m">699.99m</span><span class="p">,</span>
-                    <span class="n">StockQuantity</span> <span class="p">=</span> <span class="m">100</span>
-                <span class="p">},</span>
-                <span class="k">new</span> <span class="n">Product</span>
-                <span class="p">{</span>
-                    <span class="n">Id</span> <span class="p">=</span> <span class="m">3</span><span class="p">,</span>
-                    <span class="n">Name</span> <span class="p">=</span> <span class="s">"Headphones"</span><span class="p">,</span>
-                    <span class="n">Description</span> <span class="p">=</span> <span class="s">"Wireless noise-canceling headphones"</span><span class="p">,</span>
-                    <span class="n">Price</span> <span class="p">=</span> <span class="m">199.99m</span><span class="p">,</span>
-                    <span class="n">StockQuantity</span> <span class="p">=</span> <span class="m">75</span>
-                <span class="p">}</span>
-            <span class="p">);</span>
-        <span class="p">}</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div></div>
-
-<p><strong>Step 5: Create Product Repository in Repositories Folder</strong></p>
-
-<p>Create a new folder named <code class="language-plaintext highlighter-rouge">Repositories</code> and add a <code class="language-plaintext highlighter-rouge">IProductRepository.cs</code> file to handle data access for products.</p>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
-<span class="k">using</span> <span class="nn">EcommerceApi.Entities</span><span class="p">;</span>
-
-<span class="k">namespace</span> <span class="nn">EcommerceApi.Repositories</span>
-<span class="p">{</span>
-    <span class="k">public</span> <span class="k">interface</span> <span class="nc">IProductRepository</span>
-    <span class="p">{</span>
-        <span class="n">Task</span><span class="p">&lt;</span><span class="n">IEnumerable</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">&gt;&gt;</span> <span class="nf">GetAllAsync</span><span class="p">();</span>
-        <span class="n">Task</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">?&gt;</span> <span class="nf">GetByIdAsync</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">);</span>
-        <span class="n">Task</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">&gt;</span> <span class="nf">CreateAsync</span><span class="p">(</span><span class="n">Product</span> <span class="n">product</span><span class="p">);</span>
-        <span class="n">Task</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">&gt;</span> <span class="nf">UpdateAsync</span><span class="p">(</span><span class="n">Product</span> <span class="n">product</span><span class="p">);</span>
-        <span class="n">Task</span><span class="p">&lt;</span><span class="kt">bool</span><span class="p">&gt;</span> <span class="nf">DeleteAsync</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">);</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-
-</code></pre></div></div>
-
-<p>Create a <code class="language-plaintext highlighter-rouge">ProductRepository.cs</code> file to implement the repository interface.</p>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">using</span> <span class="nn">EcommerceApi.Entities</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">EcommerceApi.Data</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">Microsoft.EntityFrameworkCore</span><span class="p">;</span>
-
-<span class="k">namespace</span> <span class="nn">EcommerceApi.Repositories</span>
-<span class="p">{</span>
-    <span class="k">public</span> <span class="k">class</span> <span class="nc">ProductRepository</span> <span class="p">:</span> <span class="n">IProductRepository</span>
-    <span class="p">{</span>
-        <span class="k">private</span> <span class="k">readonly</span> <span class="n">EcommerceDbContext</span> <span class="n">_context</span><span class="p">;</span>
-
-        <span class="k">public</span> <span class="nf">ProductRepository</span><span class="p">(</span><span class="n">EcommerceDbContext</span> <span class="n">context</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="n">_context</span> <span class="p">=</span> <span class="n">context</span><span class="p">;</span>
-        <span class="p">}</span>
-
-        <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="p">&lt;</span><span class="n">IEnumerable</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">&gt;&gt;</span> <span class="nf">GetAllAsync</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="k">return</span> <span class="k">await</span> <span class="n">_context</span><span class="p">.</span><span class="n">Products</span><span class="p">.</span><span class="nf">ToListAsync</span><span class="p">();</span>
-        <span class="p">}</span>
-
-        <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">?&gt;</span> <span class="nf">GetByIdAsync</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="k">return</span> <span class="k">await</span> <span class="n">_context</span><span class="p">.</span><span class="n">Products</span><span class="p">.</span><span class="nf">FindAsync</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
-        <span class="p">}</span>
-
-        <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">&gt;</span> <span class="nf">CreateAsync</span><span class="p">(</span><span class="n">Product</span> <span class="n">product</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="n">_context</span><span class="p">.</span><span class="n">Products</span><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="n">product</span><span class="p">);</span>
-            <span class="k">await</span> <span class="n">_context</span><span class="p">.</span><span class="nf">SaveChangesAsync</span><span class="p">();</span>
-            <span class="k">return</span> <span class="n">product</span><span class="p">;</span>
-        <span class="p">}</span>
-
-        <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">&gt;</span> <span class="nf">UpdateAsync</span><span class="p">(</span><span class="n">Product</span> <span class="n">product</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="n">_context</span><span class="p">.</span><span class="n">Products</span><span class="p">.</span><span class="nf">Update</span><span class="p">(</span><span class="n">product</span><span class="p">);</span>
-            <span class="k">await</span> <span class="n">_context</span><span class="p">.</span><span class="nf">SaveChangesAsync</span><span class="p">();</span>
-            <span class="k">return</span> <span class="n">product</span><span class="p">;</span>
-        <span class="p">}</span>
-
-        <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="p">&lt;</span><span class="kt">bool</span><span class="p">&gt;</span> <span class="nf">DeleteAsync</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="kt">var</span> <span class="n">product</span> <span class="p">=</span> <span class="k">await</span> <span class="nf">GetByIdAsync</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
-            <span class="k">if</span> <span class="p">(</span><span class="n">product</span> <span class="p">==</span> <span class="k">null</span><span class="p">)</span>
-                <span class="k">return</span> <span class="k">false</span><span class="p">;</span>
-
-            <span class="n">_context</span><span class="p">.</span><span class="n">Products</span><span class="p">.</span><span class="nf">Remove</span><span class="p">(</span><span class="n">product</span><span class="p">);</span>
-            <span class="k">await</span> <span class="n">_context</span><span class="p">.</span><span class="nf">SaveChangesAsync</span><span class="p">();</span>
-            <span class="k">return</span> <span class="k">true</span><span class="p">;</span>
-        <span class="p">}</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div></div>
-
-<p><strong>Step 6: Register Metrics in Metrics Folder</strong>
-Create a new folder named <code class="language-plaintext highlighter-rouge">Metrics</code> and add a <code class="language-plaintext highlighter-rouge">MetricsRegistry.cs</code> file to define custom metrics.</p>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
-<span class="k">using</span> <span class="nn">App.Metrics</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">App.Metrics.Counter</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">App.Metrics.Histogram</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">App.Metrics.Timer</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">App.Metrics.Gauge</span><span class="p">;</span>
-
-<span class="k">namespace</span> <span class="nn">EcommerceApi.Metrics</span>
-<span class="p">{</span>
-    <span class="c1">/// &lt;summary&gt;</span>
-    <span class="c1">/// Centralized metrics registry for tracking various API performance and business metrics</span>
-    <span class="c1">/// Used for monitoring API usage, performance, errors, and business KPIs in Grafana dashboards</span>
-    <span class="c1">/// &lt;/summary&gt;</span>
-    <span class="k">public</span> <span class="k">class</span> <span class="nc">MetricsRegistry</span>
-    <span class="p">{</span>
-        <span class="err">#</span><span class="n">region</span> <span class="n">Counter</span> <span class="n">Metrics</span> <span class="p">-</span> <span class="n">Track</span> <span class="n">API</span> <span class="n">Call</span> <span class="n">Frequency</span>
-        
-        <span class="c1">// Product Read Operations</span>
-        <span class="k">public</span> <span class="k">static</span> <span class="n">CounterOptions</span> <span class="n">GetByProductIdCounter</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">CounterOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"get_product_by_id_total"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Calls</span><span class="p">,</span>
-            <span class="n">Tags</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MetricTags</span><span class="p">(</span><span class="s">"operation"</span><span class="p">,</span> <span class="s">"read"</span><span class="p">)</span>
-        <span class="p">};</span>
-
-        <span class="k">public</span> <span class="k">static</span> <span class="n">CounterOptions</span> <span class="n">GetAllProductsCounter</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">CounterOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"get_all_products_total"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span> 
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Calls</span><span class="p">,</span>
-            <span class="n">Tags</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MetricTags</span><span class="p">(</span><span class="s">"operation"</span><span class="p">,</span> <span class="s">"read"</span><span class="p">)</span>
-        <span class="p">};</span>
-
-        <span class="c1">// Product Write Operations</span>
-        <span class="k">public</span> <span class="k">static</span> <span class="n">CounterOptions</span> <span class="n">CreateProductCounter</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">CounterOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"create_product_total"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Calls</span><span class="p">,</span>
-            <span class="n">Tags</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MetricTags</span><span class="p">(</span><span class="s">"operation"</span><span class="p">,</span> <span class="s">"create"</span><span class="p">)</span>
-        <span class="p">};</span>
-
-        <span class="k">public</span> <span class="k">static</span> <span class="n">CounterOptions</span> <span class="n">UpdateProductCounter</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">CounterOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"update_product_total"</span><span class="p">,</span> 
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Calls</span><span class="p">,</span>
-            <span class="n">Tags</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MetricTags</span><span class="p">(</span><span class="s">"operation"</span><span class="p">,</span> <span class="s">"update"</span><span class="p">)</span>
-        <span class="p">};</span>
-
-        <span class="k">public</span> <span class="k">static</span> <span class="n">CounterOptions</span> <span class="n">DeleteProductCounter</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">CounterOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"delete_product_total"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Calls</span><span class="p">,</span>
-            <span class="n">Tags</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MetricTags</span><span class="p">(</span><span class="s">"operation"</span><span class="p">,</span> <span class="s">"delete"</span><span class="p">)</span>
-        <span class="p">};</span>
-
-        <span class="c1">// Error Counters</span>
-        <span class="k">public</span> <span class="k">static</span> <span class="n">CounterOptions</span> <span class="n">ProductNotFoundCounter</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">CounterOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"product_not_found_total"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Errors</span><span class="p">,</span>
-            <span class="n">Tags</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MetricTags</span><span class="p">(</span><span class="s">"error_type"</span><span class="p">,</span> <span class="s">"not_found"</span><span class="p">)</span>
-        <span class="p">};</span>
-
-        <span class="k">public</span> <span class="k">static</span> <span class="n">CounterOptions</span> <span class="n">ValidationErrorCounter</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">CounterOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"validation_error_total"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span> 
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Errors</span><span class="p">,</span>
-            <span class="n">Tags</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MetricTags</span><span class="p">(</span><span class="s">"error_type"</span><span class="p">,</span> <span class="s">"validation"</span><span class="p">)</span>
-        <span class="p">};</span>
-
-        <span class="k">public</span> <span class="k">static</span> <span class="n">CounterOptions</span> <span class="n">ServerErrorCounter</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">CounterOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"server_error_total"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Errors</span><span class="p">,</span>
-            <span class="n">Tags</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MetricTags</span><span class="p">(</span><span class="s">"error_type"</span><span class="p">,</span> <span class="s">"server_error"</span><span class="p">)</span>
-        <span class="p">};</span>
-
-        <span class="err">#</span><span class="n">endregion</span>
-
-        <span class="err">#</span><span class="n">region</span> <span class="n">Timer</span> <span class="n">Metrics</span> <span class="p">-</span> <span class="n">Track</span> <span class="n">Response</span> <span class="n">Time</span> <span class="n">Performance</span>
-
-        <span class="c1">// API Response Time Timers</span>
-        <span class="k">public</span> <span class="k">static</span> <span class="n">TimerOptions</span> <span class="n">GetProductByIdTimer</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">TimerOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"get_product_by_id_duration"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Requests</span><span class="p">,</span>
-            <span class="n">DurationUnit</span> <span class="p">=</span> <span class="n">TimeUnit</span><span class="p">.</span><span class="n">Milliseconds</span><span class="p">,</span>
-            <span class="n">RateUnit</span> <span class="p">=</span> <span class="n">TimeUnit</span><span class="p">.</span><span class="n">Seconds</span>
-        <span class="p">};</span>
-
-        <span class="k">public</span> <span class="k">static</span> <span class="n">TimerOptions</span> <span class="n">GetAllProductsTimer</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">TimerOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"get_all_products_duration"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span> 
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Requests</span><span class="p">,</span>
-            <span class="n">DurationUnit</span> <span class="p">=</span> <span class="n">TimeUnit</span><span class="p">.</span><span class="n">Milliseconds</span><span class="p">,</span>
-            <span class="n">RateUnit</span> <span class="p">=</span> <span class="n">TimeUnit</span><span class="p">.</span><span class="n">Seconds</span>
-        <span class="p">};</span>
-
-        <span class="k">public</span> <span class="k">static</span> <span class="n">TimerOptions</span> <span class="n">CreateProductTimer</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">TimerOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"create_product_duration"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Requests</span><span class="p">,</span>
-            <span class="n">DurationUnit</span> <span class="p">=</span> <span class="n">TimeUnit</span><span class="p">.</span><span class="n">Milliseconds</span><span class="p">,</span>
-            <span class="n">RateUnit</span> <span class="p">=</span> <span class="n">TimeUnit</span><span class="p">.</span><span class="n">Seconds</span>
-        <span class="p">};</span>
-
-        <span class="k">public</span> <span class="k">static</span> <span class="n">TimerOptions</span> <span class="n">UpdateProductTimer</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">TimerOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"update_product_duration"</span><span class="p">,</span> 
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Requests</span><span class="p">,</span>
-            <span class="n">DurationUnit</span> <span class="p">=</span> <span class="n">TimeUnit</span><span class="p">.</span><span class="n">Milliseconds</span><span class="p">,</span>
-            <span class="n">RateUnit</span> <span class="p">=</span> <span class="n">TimeUnit</span><span class="p">.</span><span class="n">Seconds</span>
-        <span class="p">};</span>
-
-        <span class="k">public</span> <span class="k">static</span> <span class="n">TimerOptions</span> <span class="n">DeleteProductTimer</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">TimerOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"delete_product_duration"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Requests</span><span class="p">,</span>
-            <span class="n">DurationUnit</span> <span class="p">=</span> <span class="n">TimeUnit</span><span class="p">.</span><span class="n">Milliseconds</span><span class="p">,</span>
-            <span class="n">RateUnit</span> <span class="p">=</span> <span class="n">TimeUnit</span><span class="p">.</span><span class="n">Seconds</span>
-        <span class="p">};</span>
-
-        <span class="err">#</span><span class="n">endregion</span>
-
-        <span class="err">#</span><span class="n">region</span> <span class="n">Histogram</span> <span class="n">Metrics</span> <span class="p">-</span> <span class="n">Track</span> <span class="n">Distribution</span> <span class="n">of</span> <span class="n">Values</span>
-
-        <span class="c1">// Request Size Distribution</span>
-        <span class="k">public</span> <span class="k">static</span> <span class="n">HistogramOptions</span> <span class="n">RequestSizeHistogram</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">HistogramOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"request_size_bytes"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Bytes</span>
-        <span class="p">};</span>
-
-        <span class="c1">// Response Size Distribution  </span>
-        <span class="k">public</span> <span class="k">static</span> <span class="n">HistogramOptions</span> <span class="n">ResponseSizeHistogram</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">HistogramOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"response_size_bytes"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Bytes</span>
-        <span class="p">};</span>
-
-        <span class="err">#</span><span class="n">endregion</span>
-
-        <span class="err">#</span><span class="n">region</span> <span class="n">Gauge</span> <span class="n">Metrics</span> <span class="p">-</span> <span class="n">Track</span> <span class="n">Current</span> <span class="n">State</span> <span class="n">Values</span>
-
-        <span class="c1">// Current System State</span>
-        <span class="k">public</span> <span class="k">static</span> <span class="n">GaugeOptions</span> <span class="n">ActiveConnectionsGauge</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">GaugeOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"active_connections_current"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Connections</span>
-        <span class="p">};</span>
-
-        <span class="k">public</span> <span class="k">static</span> <span class="n">GaugeOptions</span> <span class="n">TotalProductsGauge</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">GaugeOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"total_products_current"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Items</span>
-        <span class="p">};</span>
-
-        <span class="k">public</span> <span class="k">static</span> <span class="n">GaugeOptions</span> <span class="n">MemoryUsageGauge</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">GaugeOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"memory_usage_bytes"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"ProductAPI"</span><span class="p">,</span> 
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Bytes</span>
-        <span class="p">};</span>
-
-        <span class="err">#</span><span class="n">endregion</span>
-
-        <span class="err">#</span><span class="n">region</span> <span class="n">Business</span> <span class="n">Metrics</span> <span class="p">-</span> <span class="n">Track</span> <span class="n">Business</span> <span class="n">KPIs</span>
-
-        <span class="c1">// Business Intelligence Counters</span>
-        <span class="k">public</span> <span class="k">static</span> <span class="n">CounterOptions</span> <span class="n">ProductViewsCounter</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">CounterOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"product_views_total"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"BusinessMetrics"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Events</span><span class="p">,</span>
-            <span class="n">Tags</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MetricTags</span><span class="p">(</span><span class="s">"metric_type"</span><span class="p">,</span> <span class="s">"engagement"</span><span class="p">)</span>
-        <span class="p">};</span>
-
-        <span class="k">public</span> <span class="k">static</span> <span class="n">CounterOptions</span> <span class="n">ProductCreatedTodayCounter</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">CounterOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"products_created_today_total"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"BusinessMetrics"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Items</span><span class="p">,</span>
-            <span class="n">Tags</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MetricTags</span><span class="p">(</span><span class="s">"time_period"</span><span class="p">,</span> <span class="s">"daily"</span><span class="p">)</span>
-        <span class="p">};</span>
-
-        <span class="c1">// Average Product Price Gauge</span>
-        <span class="k">public</span> <span class="k">static</span> <span class="n">GaugeOptions</span> <span class="n">AverageProductPriceGauge</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">GaugeOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"average_product_price"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"BusinessMetrics"</span><span class="p">,</span> 
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="nf">Custom</span><span class="p">(</span><span class="s">"currency"</span><span class="p">)</span>
-        <span class="p">};</span>
-
-        <span class="err">#</span><span class="n">endregion</span>
-
-        <span class="err">#</span><span class="n">region</span> <span class="n">Health</span> <span class="n">Check</span> <span class="n">Metrics</span>
-
-        <span class="c1">// Database Health</span>
-        <span class="k">public</span> <span class="k">static</span> <span class="n">GaugeOptions</span> <span class="n">DatabaseHealthGauge</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">GaugeOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"database_health_status"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"HealthCheck"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="nf">Custom</span><span class="p">(</span><span class="s">"status"</span><span class="p">)</span>
-        <span class="p">};</span>
-
-        <span class="c1">// API Health Score</span>
-        <span class="k">public</span> <span class="k">static</span> <span class="n">GaugeOptions</span> <span class="n">ApiHealthScoreGauge</span> <span class="p">=&gt;</span> <span class="k">new</span> <span class="nf">GaugeOptions</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="n">Name</span> <span class="p">=</span> <span class="s">"api_health_score"</span><span class="p">,</span>
-            <span class="n">Context</span> <span class="p">=</span> <span class="s">"HealthCheck"</span><span class="p">,</span>
-            <span class="n">MeasurementUnit</span> <span class="p">=</span> <span class="n">App</span><span class="p">.</span><span class="n">Metrics</span><span class="p">.</span><span class="n">Unit</span><span class="p">.</span><span class="n">Percent</span>
-        <span class="p">};</span>
-
-        <span class="err">#</span><span class="n">endregion</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div></div>
-
-<p><strong>Step 7: Create Product Controller in Controllers Folder</strong></p>
-<ul>
-  <li>Create a new folder named <code class="language-plaintext highlighter-rouge">Controllers</code> and add a <code class="language-plaintext highlighter-rouge">ProductsController.cs</code> file to handle API requests for products.</li>
-  <li>Implement the controller with metrics tracking for each endpoint.</li>
-  <li>In the below code, we have implemented metrics tracking for all CRUD operations on products.</li>
-</ul>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">using</span> <span class="nn">EcommerceApi.Entities</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">EcommerceApi.Repositories</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">EcommerceApi.Metrics</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">Microsoft.AspNetCore.Mvc</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">App.Metrics</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">System.Text.Json</span><span class="p">;</span>
-
-<span class="k">namespace</span> <span class="nn">EcommerceApi.Controllers</span>
-<span class="p">{</span>
-    <span class="p">[</span><span class="n">ApiController</span><span class="p">]</span>
-    <span class="p">[</span><span class="nf">Route</span><span class="p">(</span><span class="s">"api/[controller]"</span><span class="p">)]</span>
-    <span class="k">public</span> <span class="k">class</span> <span class="nc">ProductController</span> <span class="p">:</span> <span class="n">ControllerBase</span>
-    <span class="p">{</span>
-        <span class="k">private</span> <span class="k">readonly</span> <span class="n">IProductRepository</span> <span class="n">_productRepository</span><span class="p">;</span>
-        <span class="k">private</span> <span class="k">readonly</span> <span class="n">IMetrics</span> <span class="n">_metrics</span><span class="p">;</span>
-
-        <span class="k">public</span> <span class="nf">ProductController</span><span class="p">(</span><span class="n">IProductRepository</span> <span class="n">productRepository</span><span class="p">,</span> <span class="n">IMetrics</span> <span class="n">metrics</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="n">_productRepository</span> <span class="p">=</span> <span class="n">productRepository</span><span class="p">;</span>
-            <span class="n">_metrics</span> <span class="p">=</span> <span class="n">metrics</span><span class="p">;</span>
-        <span class="p">}</span>
-
-        <span class="c1">// GET: api/Product</span>
-        <span class="p">[</span><span class="n">HttpGet</span><span class="p">]</span>
-        <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="p">&lt;</span><span class="n">ActionResult</span><span class="p">&lt;</span><span class="n">IEnumerable</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">&gt;&gt;&gt;</span> <span class="nf">GetAllProducts</span><span class="p">()</span>
-        <span class="p">{</span>
-            <span class="c1">// Start timing the operation</span>
-            <span class="k">using</span> <span class="nn">var</span> <span class="n">timer</span> <span class="p">=</span> <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Timer</span><span class="p">.</span><span class="nf">Time</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">GetAllProductsTimer</span><span class="p">);</span>
-            
-            <span class="k">try</span>
-            <span class="p">{</span>
-                <span class="c1">// Increment API call counter</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">GetAllProductsCounter</span><span class="p">);</span>
-
-                <span class="kt">var</span> <span class="n">products</span> <span class="p">=</span> <span class="k">await</span> <span class="n">_productRepository</span><span class="p">.</span><span class="nf">GetAllAsync</span><span class="p">();</span>
-                
-                <span class="c1">// Update business metrics</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">TotalProductsGauge</span><span class="p">,</span> <span class="n">products</span><span class="p">.</span><span class="nf">Count</span><span class="p">());</span>
-                
-                <span class="c1">// Calculate and update average product price</span>
-                <span class="k">if</span> <span class="p">(</span><span class="n">products</span><span class="p">.</span><span class="nf">Any</span><span class="p">())</span>
-                <span class="p">{</span>
-                    <span class="kt">var</span> <span class="n">averagePrice</span> <span class="p">=</span> <span class="n">products</span><span class="p">.</span><span class="nf">Average</span><span class="p">(</span><span class="n">p</span> <span class="p">=&gt;</span> <span class="n">p</span><span class="p">.</span><span class="n">Price</span><span class="p">);</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">AverageProductPriceGauge</span><span class="p">,</span> <span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="n">averagePrice</span><span class="p">);</span>
-                <span class="p">}</span>
-
-                <span class="c1">// Track response size</span>
-                <span class="kt">var</span> <span class="n">responseJson</span> <span class="p">=</span> <span class="n">JsonSerializer</span><span class="p">.</span><span class="nf">Serialize</span><span class="p">(</span><span class="n">products</span><span class="p">);</span>
-                <span class="kt">var</span> <span class="n">responseSize</span> <span class="p">=</span> <span class="n">System</span><span class="p">.</span><span class="n">Text</span><span class="p">.</span><span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="nf">GetByteCount</span><span class="p">(</span><span class="n">responseJson</span><span class="p">);</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Histogram</span><span class="p">.</span><span class="nf">Update</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ResponseSizeHistogram</span><span class="p">,</span> <span class="n">responseSize</span><span class="p">);</span>
-
-                <span class="c1">// Update API health score (100 for successful operations)</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">100</span><span class="p">);</span>
-
-                <span class="k">return</span> <span class="nf">Ok</span><span class="p">(</span><span class="n">products</span><span class="p">);</span>
-            <span class="p">}</span>
-            <span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span><span class="p">)</span>
-            <span class="p">{</span>
-                <span class="c1">// Track server errors</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ServerErrorCounter</span><span class="p">);</span>
-                
-                <span class="c1">// Update API health score on error</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">0</span><span class="p">);</span>
-                
-                <span class="k">throw</span><span class="p">;</span>
-            <span class="p">}</span>
-        <span class="p">}</span>
-
-        <span class="c1">// GET: api/Product/5</span>
-        <span class="p">[</span><span class="nf">HttpGet</span><span class="p">(</span><span class="s">"{id}"</span><span class="p">)]</span>
-        <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="p">&lt;</span><span class="n">ActionResult</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">&gt;&gt;</span> <span class="nf">GetProduct</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="c1">// Start timing the operation</span>
-            <span class="k">using</span> <span class="nn">var</span> <span class="n">timer</span> <span class="p">=</span> <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Timer</span><span class="p">.</span><span class="nf">Time</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">GetProductByIdTimer</span><span class="p">);</span>
-            
-            <span class="k">try</span>
-            <span class="p">{</span>
-                <span class="c1">// Increment API call counter</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">GetByProductIdCounter</span><span class="p">);</span>
-                
-                <span class="c1">// Track product views for business analytics</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ProductViewsCounter</span><span class="p">);</span>
-
-                <span class="kt">var</span> <span class="n">product</span> <span class="p">=</span> <span class="k">await</span> <span class="n">_productRepository</span><span class="p">.</span><span class="nf">GetByIdAsync</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
-                
-                <span class="k">if</span> <span class="p">(</span><span class="n">product</span> <span class="p">==</span> <span class="k">null</span><span class="p">)</span>
-                <span class="p">{</span>
-                    <span class="c1">// Track not found errors</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ProductNotFoundCounter</span><span class="p">);</span>
-                    
-                    <span class="c1">// Update API health score for client errors (75 - not as bad as server errors)</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">75</span><span class="p">);</span>
-                    
-                    <span class="k">return</span> <span class="nf">NotFound</span><span class="p">();</span>
-                <span class="p">}</span>
-
-                <span class="c1">// Track response size</span>
-                <span class="kt">var</span> <span class="n">responseJson</span> <span class="p">=</span> <span class="n">JsonSerializer</span><span class="p">.</span><span class="nf">Serialize</span><span class="p">(</span><span class="n">product</span><span class="p">);</span>
-                <span class="kt">var</span> <span class="n">responseSize</span> <span class="p">=</span> <span class="n">System</span><span class="p">.</span><span class="n">Text</span><span class="p">.</span><span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="nf">GetByteCount</span><span class="p">(</span><span class="n">responseJson</span><span class="p">);</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Histogram</span><span class="p">.</span><span class="nf">Update</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ResponseSizeHistogram</span><span class="p">,</span> <span class="n">responseSize</span><span class="p">);</span>
-
-                <span class="c1">// Update API health score for successful operations</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">100</span><span class="p">);</span>
-
-                <span class="k">return</span> <span class="nf">Ok</span><span class="p">(</span><span class="n">product</span><span class="p">);</span>
-            <span class="p">}</span>
-            <span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span><span class="p">)</span>
-            <span class="p">{</span>
-                <span class="c1">// Track server errors</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ServerErrorCounter</span><span class="p">);</span>
-                
-                <span class="c1">// Update API health score on server error</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">0</span><span class="p">);</span>
-                
-                <span class="k">throw</span><span class="p">;</span>
-            <span class="p">}</span>
-        <span class="p">}</span>
-
-        <span class="c1">// POST: api/Product</span>
-        <span class="p">[</span><span class="n">HttpPost</span><span class="p">]</span>
-        <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="p">&lt;</span><span class="n">ActionResult</span><span class="p">&lt;</span><span class="n">Product</span><span class="p">&gt;&gt;</span> <span class="nf">CreateProduct</span><span class="p">(</span><span class="n">Product</span> <span class="n">product</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="c1">// Start timing the operation</span>
-            <span class="k">using</span> <span class="nn">var</span> <span class="n">timer</span> <span class="p">=</span> <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Timer</span><span class="p">.</span><span class="nf">Time</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">CreateProductTimer</span><span class="p">);</span>
-            
-            <span class="k">try</span>
-            <span class="p">{</span>
-                <span class="c1">// Increment API call counter</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">CreateProductCounter</span><span class="p">);</span>
-
-                <span class="c1">// Track request size</span>
-                <span class="k">if</span> <span class="p">(</span><span class="n">product</span> <span class="p">!=</span> <span class="k">null</span><span class="p">)</span>
-                <span class="p">{</span>
-                    <span class="kt">var</span> <span class="n">requestJson</span> <span class="p">=</span> <span class="n">JsonSerializer</span><span class="p">.</span><span class="nf">Serialize</span><span class="p">(</span><span class="n">product</span><span class="p">);</span>
-                    <span class="kt">var</span> <span class="n">requestSize</span> <span class="p">=</span> <span class="n">System</span><span class="p">.</span><span class="n">Text</span><span class="p">.</span><span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="nf">GetByteCount</span><span class="p">(</span><span class="n">requestJson</span><span class="p">);</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Histogram</span><span class="p">.</span><span class="nf">Update</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">RequestSizeHistogram</span><span class="p">,</span> <span class="n">requestSize</span><span class="p">);</span>
-                <span class="p">}</span>
-
-                <span class="c1">// Validation checks</span>
-                <span class="k">if</span> <span class="p">(</span><span class="n">product</span> <span class="p">==</span> <span class="k">null</span> <span class="p">||</span> <span class="kt">string</span><span class="p">.</span><span class="nf">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">product</span><span class="p">.</span><span class="n">Name</span><span class="p">))</span>
-                <span class="p">{</span>
-                    <span class="c1">// Track validation errors</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ValidationErrorCounter</span><span class="p">);</span>
-                    
-                    <span class="c1">// Update API health score for validation errors</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">80</span><span class="p">);</span>
-                    
-                    <span class="k">return</span> <span class="nf">BadRequest</span><span class="p">(</span><span class="s">"Product name is required"</span><span class="p">);</span>
-                <span class="p">}</span>
-
-                <span class="kt">var</span> <span class="n">createdProduct</span> <span class="p">=</span> <span class="k">await</span> <span class="n">_productRepository</span><span class="p">.</span><span class="nf">CreateAsync</span><span class="p">(</span><span class="n">product</span><span class="p">);</span>
-                
-                <span class="c1">// Track business metrics</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ProductCreatedTodayCounter</span><span class="p">);</span>
-                
-                <span class="c1">// Update total products count</span>
-                <span class="kt">var</span> <span class="n">allProducts</span> <span class="p">=</span> <span class="k">await</span> <span class="n">_productRepository</span><span class="p">.</span><span class="nf">GetAllAsync</span><span class="p">();</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">TotalProductsGauge</span><span class="p">,</span> <span class="n">allProducts</span><span class="p">.</span><span class="nf">Count</span><span class="p">());</span>
-                
-                <span class="c1">// Update average price</span>
-                <span class="k">if</span> <span class="p">(</span><span class="n">allProducts</span><span class="p">.</span><span class="nf">Any</span><span class="p">())</span>
-                <span class="p">{</span>
-                    <span class="kt">var</span> <span class="n">averagePrice</span> <span class="p">=</span> <span class="n">allProducts</span><span class="p">.</span><span class="nf">Average</span><span class="p">(</span><span class="n">p</span> <span class="p">=&gt;</span> <span class="n">p</span><span class="p">.</span><span class="n">Price</span><span class="p">);</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">AverageProductPriceGauge</span><span class="p">,</span> <span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="n">averagePrice</span><span class="p">);</span>
-                <span class="p">}</span>
-
-                <span class="c1">// Track response size</span>
-                <span class="kt">var</span> <span class="n">responseJson</span> <span class="p">=</span> <span class="n">JsonSerializer</span><span class="p">.</span><span class="nf">Serialize</span><span class="p">(</span><span class="n">createdProduct</span><span class="p">);</span>
-                <span class="kt">var</span> <span class="n">responseSize</span> <span class="p">=</span> <span class="n">System</span><span class="p">.</span><span class="n">Text</span><span class="p">.</span><span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="nf">GetByteCount</span><span class="p">(</span><span class="n">responseJson</span><span class="p">);</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Histogram</span><span class="p">.</span><span class="nf">Update</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ResponseSizeHistogram</span><span class="p">,</span> <span class="n">responseSize</span><span class="p">);</span>
-
-                <span class="c1">// Update API health score for successful operations</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">100</span><span class="p">);</span>
-
-                <span class="k">return</span> <span class="nf">CreatedAtAction</span><span class="p">(</span><span class="k">nameof</span><span class="p">(</span><span class="n">GetProduct</span><span class="p">),</span> <span class="k">new</span> <span class="p">{</span> <span class="n">id</span> <span class="p">=</span> <span class="n">createdProduct</span><span class="p">.</span><span class="n">Id</span> <span class="p">},</span> <span class="n">createdProduct</span><span class="p">);</span>
-            <span class="p">}</span>
-            <span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span><span class="p">)</span>
-            <span class="p">{</span>
-                <span class="c1">// Track server errors</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ServerErrorCounter</span><span class="p">);</span>
-                
-                <span class="c1">// Update API health score on server error</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">0</span><span class="p">);</span>
-                
-                <span class="k">throw</span><span class="p">;</span>
-            <span class="p">}</span>
-        <span class="p">}</span>
-
-        <span class="c1">// PUT: api/Product/5</span>
-        <span class="p">[</span><span class="nf">HttpPut</span><span class="p">(</span><span class="s">"{id}"</span><span class="p">)]</span>
-        <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="p">&lt;</span><span class="n">IActionResult</span><span class="p">&gt;</span> <span class="nf">UpdateProduct</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">,</span> <span class="n">Product</span> <span class="n">product</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="c1">// Start timing the operation</span>
-            <span class="k">using</span> <span class="nn">var</span> <span class="n">timer</span> <span class="p">=</span> <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Timer</span><span class="p">.</span><span class="nf">Time</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">UpdateProductTimer</span><span class="p">);</span>
-            
-            <span class="k">try</span>
-            <span class="p">{</span>
-                <span class="c1">// Increment API call counter</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">UpdateProductCounter</span><span class="p">);</span>
-
-                <span class="c1">// Track request size</span>
-                <span class="k">if</span> <span class="p">(</span><span class="n">product</span> <span class="p">!=</span> <span class="k">null</span><span class="p">)</span>
-                <span class="p">{</span>
-                    <span class="kt">var</span> <span class="n">requestJson</span> <span class="p">=</span> <span class="n">JsonSerializer</span><span class="p">.</span><span class="nf">Serialize</span><span class="p">(</span><span class="n">product</span><span class="p">);</span>
-                    <span class="kt">var</span> <span class="n">requestSize</span> <span class="p">=</span> <span class="n">System</span><span class="p">.</span><span class="n">Text</span><span class="p">.</span><span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="nf">GetByteCount</span><span class="p">(</span><span class="n">requestJson</span><span class="p">);</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Histogram</span><span class="p">.</span><span class="nf">Update</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">RequestSizeHistogram</span><span class="p">,</span> <span class="n">requestSize</span><span class="p">);</span>
-                <span class="p">}</span>
-
-                <span class="c1">// Validation checks</span>
-                <span class="k">if</span> <span class="p">(</span><span class="n">product</span> <span class="p">==</span> <span class="k">null</span> <span class="p">||</span> <span class="n">id</span> <span class="p">!=</span> <span class="n">product</span><span class="p">.</span><span class="n">Id</span><span class="p">)</span>
-                <span class="p">{</span>
-                    <span class="c1">// Track validation errors</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ValidationErrorCounter</span><span class="p">);</span>
-                    
-                    <span class="c1">// Update API health score for validation errors</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">80</span><span class="p">);</span>
-                    
-                    <span class="k">return</span> <span class="nf">BadRequest</span><span class="p">(</span><span class="s">"Product ID mismatch"</span><span class="p">);</span>
-                <span class="p">}</span>
-
-                <span class="k">if</span> <span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="nf">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">product</span><span class="p">.</span><span class="n">Name</span><span class="p">))</span>
-                <span class="p">{</span>
-                    <span class="c1">// Track validation errors</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ValidationErrorCounter</span><span class="p">);</span>
-                    
-                    <span class="c1">// Update API health score for validation errors</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">80</span><span class="p">);</span>
-                    
-                    <span class="k">return</span> <span class="nf">BadRequest</span><span class="p">(</span><span class="s">"Product name is required"</span><span class="p">);</span>
-                <span class="p">}</span>
-
-                <span class="kt">var</span> <span class="n">existingProduct</span> <span class="p">=</span> <span class="k">await</span> <span class="n">_productRepository</span><span class="p">.</span><span class="nf">GetByIdAsync</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
-                <span class="k">if</span> <span class="p">(</span><span class="n">existingProduct</span> <span class="p">==</span> <span class="k">null</span><span class="p">)</span>
-                <span class="p">{</span>
-                    <span class="c1">// Track not found errors</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ProductNotFoundCounter</span><span class="p">);</span>
-                    
-                    <span class="c1">// Update API health score for client errors</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">75</span><span class="p">);</span>
-                    
-                    <span class="k">return</span> <span class="nf">NotFound</span><span class="p">();</span>
-                <span class="p">}</span>
-
-                <span class="kt">var</span> <span class="n">updatedProduct</span> <span class="p">=</span> <span class="k">await</span> <span class="n">_productRepository</span><span class="p">.</span><span class="nf">UpdateAsync</span><span class="p">(</span><span class="n">product</span><span class="p">);</span>
-                
-                <span class="c1">// Update business metrics after successful update</span>
-                <span class="kt">var</span> <span class="n">allProducts</span> <span class="p">=</span> <span class="k">await</span> <span class="n">_productRepository</span><span class="p">.</span><span class="nf">GetAllAsync</span><span class="p">();</span>
-                <span class="k">if</span> <span class="p">(</span><span class="n">allProducts</span><span class="p">.</span><span class="nf">Any</span><span class="p">())</span>
-                <span class="p">{</span>
-                    <span class="kt">var</span> <span class="n">averagePrice</span> <span class="p">=</span> <span class="n">allProducts</span><span class="p">.</span><span class="nf">Average</span><span class="p">(</span><span class="n">p</span> <span class="p">=&gt;</span> <span class="n">p</span><span class="p">.</span><span class="n">Price</span><span class="p">);</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">AverageProductPriceGauge</span><span class="p">,</span> <span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="n">averagePrice</span><span class="p">);</span>
-                <span class="p">}</span>
-
-                <span class="c1">// Update API health score for successful operations</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">100</span><span class="p">);</span>
-
-                <span class="k">return</span> <span class="nf">Ok</span><span class="p">(</span><span class="n">updatedProduct</span><span class="p">);</span>
-            <span class="p">}</span>
-            <span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span><span class="p">)</span>
-            <span class="p">{</span>
-                <span class="c1">// Track server errors</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ServerErrorCounter</span><span class="p">);</span>
-                
-                <span class="c1">// Update API health score on server error</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">0</span><span class="p">);</span>
-                
-                <span class="k">throw</span><span class="p">;</span>
-            <span class="p">}</span>
-        <span class="p">}</span>
-
-        <span class="c1">// DELETE: api/Product/5</span>
-        <span class="p">[</span><span class="nf">HttpDelete</span><span class="p">(</span><span class="s">"{id}"</span><span class="p">)]</span>
-        <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="p">&lt;</span><span class="n">IActionResult</span><span class="p">&gt;</span> <span class="nf">DeleteProduct</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">)</span>
-        <span class="p">{</span>
-            <span class="c1">// Start timing the operation</span>
-            <span class="k">using</span> <span class="nn">var</span> <span class="n">timer</span> <span class="p">=</span> <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Timer</span><span class="p">.</span><span class="nf">Time</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">DeleteProductTimer</span><span class="p">);</span>
-            
-            <span class="k">try</span>
-            <span class="p">{</span>
-                <span class="c1">// Increment API call counter</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">DeleteProductCounter</span><span class="p">);</span>
-
-                <span class="kt">var</span> <span class="n">result</span> <span class="p">=</span> <span class="k">await</span> <span class="n">_productRepository</span><span class="p">.</span><span class="nf">DeleteAsync</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
-                
-                <span class="k">if</span> <span class="p">(!</span><span class="n">result</span><span class="p">)</span>
-                <span class="p">{</span>
-                    <span class="c1">// Track not found errors</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ProductNotFoundCounter</span><span class="p">);</span>
-                    
-                    <span class="c1">// Update API health score for client errors</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">75</span><span class="p">);</span>
-                    
-                    <span class="k">return</span> <span class="nf">NotFound</span><span class="p">();</span>
-                <span class="p">}</span>
-
-                <span class="c1">// Update business metrics after successful deletion</span>
-                <span class="kt">var</span> <span class="n">allProducts</span> <span class="p">=</span> <span class="k">await</span> <span class="n">_productRepository</span><span class="p">.</span><span class="nf">GetAllAsync</span><span class="p">();</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">TotalProductsGauge</span><span class="p">,</span> <span class="n">allProducts</span><span class="p">.</span><span class="nf">Count</span><span class="p">());</span>
-                
-                <span class="c1">// Update average price</span>
-                <span class="k">if</span> <span class="p">(</span><span class="n">allProducts</span><span class="p">.</span><span class="nf">Any</span><span class="p">())</span>
-                <span class="p">{</span>
-                    <span class="kt">var</span> <span class="n">averagePrice</span> <span class="p">=</span> <span class="n">allProducts</span><span class="p">.</span><span class="nf">Average</span><span class="p">(</span><span class="n">p</span> <span class="p">=&gt;</span> <span class="n">p</span><span class="p">.</span><span class="n">Price</span><span class="p">);</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">AverageProductPriceGauge</span><span class="p">,</span> <span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="n">averagePrice</span><span class="p">);</span>
-                <span class="p">}</span>
-                <span class="k">else</span>
-                <span class="p">{</span>
-                    <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">AverageProductPriceGauge</span><span class="p">,</span> <span class="m">0</span><span class="p">);</span>
-                <span class="p">}</span>
-
-                <span class="c1">// Update API health score for successful operations</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">100</span><span class="p">);</span>
-
-                <span class="k">return</span> <span class="nf">NoContent</span><span class="p">();</span>
-            <span class="p">}</span>
-            <span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span><span class="p">)</span>
-            <span class="p">{</span>
-                <span class="c1">// Track server errors</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Counter</span><span class="p">.</span><span class="nf">Increment</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ServerErrorCounter</span><span class="p">);</span>
-                
-                <span class="c1">// Update API health score on server error</span>
-                <span class="n">_metrics</span><span class="p">.</span><span class="n">Measure</span><span class="p">.</span><span class="n">Gauge</span><span class="p">.</span><span class="nf">SetValue</span><span class="p">(</span><span class="n">MetricsRegistry</span><span class="p">.</span><span class="n">ApiHealthScoreGauge</span><span class="p">,</span> <span class="m">0</span><span class="p">);</span>
-                
-                <span class="k">throw</span><span class="p">;</span>
-            <span class="p">}</span>
-        <span class="p">}</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div></div>
-
-<p><strong>Step 8: Configure Program.cs for Metrics, Middleware, and Database</strong>
-Update the <code class="language-plaintext highlighter-rouge">Program.cs</code> file to configure services, middleware, and database context.</p>
-
-<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">using</span> <span class="nn">EcommerceApi.Data</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">EcommerceApi.Repositories</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">Microsoft.EntityFrameworkCore</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">App.Metrics</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">App.Metrics.AspNetCore</span><span class="p">;</span>
-<span class="k">using</span> <span class="nn">App.Metrics.Formatters.Prometheus</span><span class="p">;</span>
-
-<span class="kt">var</span> <span class="n">builder</span> <span class="p">=</span> <span class="n">WebApplication</span><span class="p">.</span><span class="nf">CreateBuilder</span><span class="p">(</span><span class="n">args</span><span class="p">);</span>
-
-<span class="c1">// Configure metrics with Prometheus formatters and web tracking</span>
-<span class="c1">// This enables comprehensive HTTP request monitoring and Prometheus integration for Grafana</span>
-<span class="n">builder</span><span class="p">.</span><span class="n">Host</span><span class="p">.</span><span class="nf">UseMetricsWebTracking</span><span class="p">().</span><span class="nf">UseMetrics</span><span class="p">(</span><span class="n">options</span> <span class="p">=&gt;</span>
-<span class="p">{</span>
-    <span class="n">options</span><span class="p">.</span><span class="n">EndpointOptions</span> <span class="p">=</span> <span class="n">endpointoptions</span> <span class="p">=&gt;</span>
-    <span class="p">{</span>
-        <span class="c1">// Configure Prometheus text formatter for /metrics-text endpoint (human readable)</span>
-        <span class="n">endpointoptions</span><span class="p">.</span><span class="n">MetricsTextEndpointOutputFormatter</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MetricsPrometheusTextOutputFormatter</span><span class="p">();</span>
-        <span class="c1">// Configure Prometheus protobuf formatter for /metrics endpoint (efficient binary format)</span>
-        <span class="n">endpointoptions</span><span class="p">.</span><span class="n">MetricsEndpointOutputFormatter</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MetricsPrometheusProtobufOutputFormatter</span><span class="p">();</span>
-        <span class="c1">// Disable environment info endpoint to reduce security exposure</span>
-        <span class="n">endpointoptions</span><span class="p">.</span><span class="n">EnvironmentInfoEndpointEnabled</span> <span class="p">=</span> <span class="k">false</span><span class="p">;</span>
-    <span class="p">};</span>
-<span class="p">}).</span><span class="nf">UseMetricsWebTracking</span><span class="p">(</span><span class="n">options</span> <span class="p">=&gt;</span>
-<span class="p">{</span>
-    <span class="c1">// Enable Apdex (Application Performance Index) tracking for user satisfaction monitoring</span>
-    <span class="c1">// Apdex measures response time satisfaction: Satisfied/Tolerating/Frustrated requests</span>
-    <span class="n">options</span><span class="p">.</span><span class="n">ApdexTrackingEnabled</span> <span class="p">=</span> <span class="k">true</span><span class="p">;</span>
-    <span class="c1">// Set Apdex T threshold to 0.1 seconds (100ms) - responses faster than this are "satisfied"</span>
-    <span class="n">options</span><span class="p">.</span><span class="n">ApdexTSeconds</span> <span class="p">=</span> <span class="m">0.1</span><span class="p">;</span>
-<span class="p">});</span>
-
-<span class="c1">// Add services to the container.</span>
-<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="nf">AddControllers</span><span class="p">();</span>
-
-<span class="c1">// Add Swagger services</span>
-<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="nf">AddEndpointsApiExplorer</span><span class="p">();</span>
-<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="nf">AddSwaggerGen</span><span class="p">(</span><span class="n">c</span> <span class="p">=&gt;</span>
-<span class="p">{</span>
-    <span class="n">c</span><span class="p">.</span><span class="nf">SwaggerDoc</span><span class="p">(</span><span class="s">"v1"</span><span class="p">,</span> <span class="k">new</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">OpenApi</span><span class="p">.</span><span class="n">Models</span><span class="p">.</span><span class="n">OpenApiInfo</span> 
-    <span class="p">{</span> 
-        <span class="n">Title</span> <span class="p">=</span> <span class="s">"Ecommerce API"</span><span class="p">,</span> 
-        <span class="n">Version</span> <span class="p">=</span> <span class="s">"v1"</span><span class="p">,</span>
-        <span class="n">Description</span> <span class="p">=</span> <span class="s">"A simple ecommerce API for product management"</span>
-    <span class="p">});</span>
-<span class="p">});</span>
-
-<span class="c1">// Configure Entity Framework with In-Memory Database</span>
-<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddDbContext</span><span class="p">&lt;</span><span class="n">EcommerceDbContext</span><span class="p">&gt;(</span><span class="n">options</span> <span class="p">=&gt;</span>
-    <span class="n">options</span><span class="p">.</span><span class="nf">UseInMemoryDatabase</span><span class="p">(</span><span class="s">"EcommerceInMemoryDb"</span><span class="p">));</span>
-
-<span class="c1">// Register Repository</span>
-<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddScoped</span><span class="p">&lt;</span><span class="n">IProductRepository</span><span class="p">,</span> <span class="n">ProductRepository</span><span class="p">&gt;();</span>
-
-<span class="kt">var</span> <span class="n">app</span> <span class="p">=</span> <span class="n">builder</span><span class="p">.</span><span class="nf">Build</span><span class="p">();</span>
-
-<span class="c1">// Ensure the database is created and seeded</span>
-<span class="k">using</span> <span class="p">(</span><span class="kt">var</span> <span class="n">scope</span> <span class="p">=</span> <span class="n">app</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="nf">CreateScope</span><span class="p">())</span>
-<span class="p">{</span>
-    <span class="kt">var</span> <span class="n">context</span> <span class="p">=</span> <span class="n">scope</span><span class="p">.</span><span class="n">ServiceProvider</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="p">&lt;</span><span class="n">EcommerceDbContext</span><span class="p">&gt;();</span>
-    <span class="n">context</span><span class="p">.</span><span class="n">Database</span><span class="p">.</span><span class="nf">EnsureCreated</span><span class="p">();</span>
-<span class="p">}</span>
-
-<span class="c1">// Configure the HTTP request pipeline.</span>
-<span class="k">if</span> <span class="p">(</span><span class="n">app</span><span class="p">.</span><span class="n">Environment</span><span class="p">.</span><span class="nf">IsDevelopment</span><span class="p">())</span>
-<span class="p">{</span>
-    <span class="n">app</span><span class="p">.</span><span class="nf">UseSwagger</span><span class="p">();</span>
-    <span class="n">app</span><span class="p">.</span><span class="nf">UseSwaggerUI</span><span class="p">(</span><span class="n">c</span> <span class="p">=&gt;</span>
-    <span class="p">{</span>
-        <span class="n">c</span><span class="p">.</span><span class="nf">SwaggerEndpoint</span><span class="p">(</span><span class="s">"/swagger/v1/swagger.json"</span><span class="p">,</span> <span class="s">"Ecommerce API v1"</span><span class="p">);</span>
-        <span class="n">c</span><span class="p">.</span><span class="n">RoutePrefix</span> <span class="p">=</span> <span class="s">"swagger"</span><span class="p">;</span>
-    <span class="p">});</span>
-<span class="p">}</span>
-
-<span class="n">app</span><span class="p">.</span><span class="nf">UseHttpsRedirection</span><span class="p">();</span>
-
-<span class="c1">// Enable metrics collection middleware - automatically tracks HTTP requests/responses</span>
-<span class="c1">// This captures timing, status codes, and other HTTP metrics for Grafana monitoring</span>
-<span class="n">app</span><span class="p">.</span><span class="nf">UseMetricsAllMiddleware</span><span class="p">();</span>
-<span class="c1">// Expose metrics endpoints (/metrics, /metrics-text, /ping) for Prometheus scraping</span>
-<span class="n">app</span><span class="p">.</span><span class="nf">UseMetricsAllEndpoints</span><span class="p">();</span>
-
-<span class="c1">// Map controllers</span>
-<span class="n">app</span><span class="p">.</span><span class="nf">MapControllers</span><span class="p">();</span>
-
-<span class="n">app</span><span class="p">.</span><span class="nf">Run</span><span class="p">();</span>
-</code></pre></div></div>
-
-<p>Now you can run your .NET Core API project, and it will expose metrics at the <code class="language-plaintext highlighter-rouge">/metrics</code> endpoint in a Prometheus-compatible format. You can then configure Prometheus to scrape this endpoint and set up Grafana dashboards to visualize the collected metrics.</p>
-
-<p>Example Endpoint:</p>
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Swagger UI: http://localhost:5262/swagger
-Metrics Endpoints (for Grafana):
-http://localhost:5262/metrics - Prometheus protobuf format
-http://localhost:5262/metrics-text - Prometheus text format
-http://localhost:5262/ping - Health check
-</code></pre></div></div>
-
-<p><strong>Step 9: Setting Up Prometheus</strong></p>
-
-<p>To set up Prometheus to scrape metrics from your .NET Core API, follow these steps:</p>
-<ol>
-  <li><strong>Download and Install Prometheus</strong>: You can download Prometheus from the <a href="https://prometheus.io/download/">official website</a>.</li>
-</ol>
-
-<ul>
-  <li>Download the latest stable version (ex. prometheus-3.8.1.windows-amd64.zip) and extract the files to a directory of your choice.</li>
-</ul>
-
-<ol>
-  <li><strong>Configure Prometheus</strong>: After extracting Prometheus, navigate to the directory and you will find a <code class="language-plaintext highlighter-rouge">prometheus.yml</code> file. Modify this file to add your .NET Core API as a scrape target.</li>
-</ol>
-
-<p>Create a <code class="language-plaintext highlighter-rouge">prometheus.yml</code> configuration file with the following content:</p>
-
-<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">global</span><span class="pi">:</span>
-  <span class="na">scrape_interval</span><span class="pi">:</span> <span class="s">15s</span>
-<span class="na">scrape_configs</span><span class="pi">:</span>
-  <span class="pi">-</span> <span class="na">job_name</span><span class="pi">:</span> <span class="s1">'</span><span class="s">ecommerce_api'</span>
-    <span class="na">static_configs</span><span class="pi">:</span>
-      <span class="pi">-</span> <span class="na">targets</span><span class="pi">:</span> <span class="pi">[</span><span class="s1">'</span><span class="s">localhost:5262'</span><span class="pi">]</span>  <span class="c1"># Replace with your API's host and port</span>
-</code></pre></div></div>
-
-<ul>
-  <li>Save and close the file.</li>
-</ul>
-
-<ol>
-  <li><strong>Run Prometheus</strong>: To start Prometheus with the updated configuration, run the following command in the terminal from the directory where Prometheus is located:</li>
-</ol>
-
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.<span class="se">\p</span>rometheus.exe <span class="nt">--config</span>.file<span class="o">=</span>prometheus.yml
-</code></pre></div></div>
-
-<ul>
-  <li>Keep the Prometheus server running to allow it to scrape metrics from your .NET Core API.</li>
-  <li>Now you can access the Prometheus web interface at <code class="language-plaintext highlighter-rouge">http://localhost:9090</code> to query and visualize the metrics being collected.</li>
-</ul>
-
-<p><img src="/assets/images/posts/2025/prometheus_01.png" alt="Prometheus Dashboard" /></p>
-
-<p>As you can see that Prometheus is configured, you can try with different query to verify or move to next step. For example, you can use the following query to see the total number of requests to the <code class="language-plaintext highlighter-rouge">GetAllProducts</code> endpoint:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sum(rate(get_all_products_total[1m]))
-</code></pre></div></div>
-
-<p>And you can use the following query to see the average response time for the <code class="language-plaintext highlighter-rouge">GetProductById</code> endpoint:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>avg(rate(get_product_by_id_duration_sum[1m])) / avg(rate(get_product_by_id_duration_count[1m]))
-</code></pre></div></div>
-
-<p><strong>Step 10: Setting Up Grafana</strong>
-To set up Grafana to visualize the metrics collected by Prometheus, follow these steps:</p>
-
-<ol>
-  <li><strong>Download and Install Grafana</strong>: You can download Grafana from the <a href="https://grafana.com/grafana/download">official website</a>.
-    <ul>
-      <li>Download the latest stable version which match with your OS  (ex. grafana-enterprise_12.3.1_20271043721_windows_amd64.tar.gz) and extract the files to a directory of your choice.</li>
-      <li>Run the Grafana server by executing <code class="language-plaintext highlighter-rouge">grafana-server.exe</code> in bin folder from the extracted directory.</li>
-      <li>Keep the Grafana server running to allow access to the web interface.</li>
-      <li>Now you can access the Grafana web interface at <code class="language-plaintext highlighter-rouge">http://localhost:3000</code>.</li>
-    </ul>
-  </li>
-</ol>
-
-<p><img src="/assets/images/posts/2025/grafana_login_01.png" alt="" /></p>
-
-<ol>
-  <li><strong>Add Prometheus as a Data Source</strong>:
-    <ul>
-      <li>Open Grafana in your web browser (default is <code class="language-plaintext highlighter-rouge">http://localhost:3000</code>).</li>
-      <li>Log in with the default credentials (<code class="language-plaintext highlighter-rouge">admin</code>/<code class="language-plaintext highlighter-rouge">admin</code>).</li>
-      <li>You can either change the password or skip to keep the default user credential.</li>
-      <li>Click on Gear Icon at the top left side and go to “Connections” &gt; “Data Sources” and click “Add data source”.</li>
-      <li>Or, from the dashboard home page, click on “Add data source”.</li>
-      <li>Select “Prometheus” from the list of data sources.</li>
-      <li>Set the URL to <code class="language-plaintext highlighter-rouge">http://localhost:9090</code> (or wherever your Prometheus server is running) and click “Save &amp; Test”.</li>
-    </ul>
-  </li>
-</ol>
-
-<p><img src="/assets/images/posts/2025/prometheus_config_in_grafana_01.png" alt="" /></p>
-
-<p><strong>Step 11: Configure a Custom Dashboards in Grafana</strong></p>
-
-<p><strong>Step i: Create a New Dashboard</strong></p>
-<ol>
-  <li>Click the <code class="language-plaintext highlighter-rouge">+</code> icon at the top right corner</li>
-  <li>Select “Create” → “Dashboard”</li>
-  <li>Click “Add visualization”</li>
-  <li>Select your “Prometheus” data source</li>
-</ol>
-
-<p><strong>Step ii: Add Panels for Your API Metrics</strong></p>
-
-<p>Based on your metrics output from <code class="language-plaintext highlighter-rouge">http://localhost:5262/metrics-text</code>, create these panels:</p>
-
-<p><img src="/assets/images/posts/2025/grafana_panel_setup01.png" alt="" /></p>
-
-<p><strong>Panel 1: Total HTTP Requests</strong></p>
-<ul>
-  <li><strong>Title</strong>: “Total HTTP Requests”</li>
-  <li><strong>Query</strong>: <code class="language-plaintext highlighter-rouge">application_httprequests_transactions_count</code></li>
-  <li><strong>Panel Type</strong>: Stat</li>
-  <li><strong>Description</strong>: Shows total number of requests processed</li>
-  <li><strong>Note</strong>: Select Code option to write query</li>
-  <li>Save the panel and save the dashboard. In my case - “Mahedee’s Dashboard”</li>
-  <li>Now from your dashboard -&gt; Click on Add -&gt; Visualization and the following panels.</li>
-</ul>
-
-<p><strong>Panel 2: Request Rate</strong></p>
-<ul>
-  <li><strong>Title</strong>: “Requests per Second”</li>
-  <li><strong>Query</strong>: <code class="language-plaintext highlighter-rouge">rate(application_httprequests_transactions_count[5m])</code></li>
-  <li><strong>Panel Type</strong>: Time Series</li>
-  <li><strong>Unit</strong>: requests/sec</li>
-</ul>
-
-<p><strong>Panel 3: Average Response Time</strong></p>
-<ul>
-  <li><strong>Title</strong>: “Average Response Time”</li>
-  <li><strong>Query</strong>: <code class="language-plaintext highlighter-rouge">rate(application_httprequests_transactions_sum[5m]) / rate(application_httprequests_transactions_count[5m])</code></li>
-  <li><strong>Panel Type</strong>: Stat</li>
-  <li><strong>Unit</strong>: seconds</li>
-</ul>
-
-<p><strong>Panel 4: Response Time Percentiles</strong></p>
-<ul>
-  <li><strong>Title</strong>: “Response Time Distribution”</li>
-  <li><strong>Queries</strong>:
-    <ul>
-      <li>Alias “50th”: <code class="language-plaintext highlighter-rouge">application_httprequests_transactions{quantile="0.5"}</code></li>
-      <li>Alias “75th”: <code class="language-plaintext highlighter-rouge">application_httprequests_transactions{quantile="0.75"}</code></li>
-      <li>Alias “95th”: <code class="language-plaintext highlighter-rouge">application_httprequests_transactions{quantile="0.95"}</code></li>
-      <li>Alias “99th”: <code class="language-plaintext highlighter-rouge">application_httprequests_transactions{quantile="0.99"}</code></li>
-    </ul>
-  </li>
-  <li><strong>Panel Type</strong>: Time Series</li>
-  <li><strong>Unit</strong>: seconds</li>
-</ul>
-
-<p><strong>Panel 5: Apdex Score</strong></p>
-<ul>
-  <li><strong>Title</strong>: “Application Performance Index (User Satisfaction)”</li>
-  <li><strong>Query</strong>: <code class="language-plaintext highlighter-rouge">application_httprequests_apdex</code></li>
-  <li><strong>Panel Type</strong>: Stat</li>
-  <li><strong>Unit</strong>: percent (0-100)</li>
-  <li><strong>Thresholds</strong>: Green &gt; 85, Yellow &gt; 70, Red &lt; 70</li>
-</ul>
-
-<p><strong>Panel 6: Active Requests</strong></p>
-<ul>
-  <li><strong>Title</strong>: “Currently Active Requests”</li>
-  <li><strong>Query</strong>: <code class="language-plaintext highlighter-rouge">application_httprequests_active</code></li>
-  <li><strong>Panel Type</strong>: Stat</li>
-  <li><strong>Unit</strong>: short</li>
-</ul>
-
-<p><strong>Note: You can add more panels based on the metrics you have implemented in your .NET Core API. Customize the dashboard layout and styles as per your preference.</strong></p>
-
-<p><strong>Optional Steps: Generate Test Data</strong></p>
-
-<p>Before you can see data in your dashboard, generate some API traffic. You can create a shell script using the following commands and run it in your terminal:</p>
-
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Generate sustained traffic to create visible metrics</span>
-<span class="k">for </span>i <span class="k">in</span> <span class="o">{</span>1..100<span class="o">}</span><span class="p">;</span> <span class="k">do
-  </span>curl http://localhost:5262/api/Product
-  curl http://localhost:5262/api/Product/1
-  curl http://localhost:5262/api/Product/2
-  <span class="nb">sleep </span>0.2
-<span class="k">done</span>
-
-<span class="c"># Create some products</span>
-curl <span class="nt">-X</span> POST http://localhost:5262/api/Product <span class="se">\</span>
-  <span class="nt">-H</span> <span class="s2">"Content-Type: application/json"</span> <span class="se">\</span>
-  <span class="nt">-d</span> <span class="s1">'{"name":"Dashboard Test Product","description":"Testing dashboard","price":99.99,"stockQuantity":10}'</span>
-
-<span class="c"># Test 404 errors</span>
-curl http://localhost:5262/api/Product/999
-curl http://localhost:5262/api/Product/888
-</code></pre></div></div>
-
-<p><strong>Step iii: View your dashboard</strong></p>
-<ul>
-  <li>After adding all the panels, save your dashboard. You should now see real-time metrics from your .NET Core API displayed in Grafana.</li>
-</ul>
-
-<p><img src="/assets/images/posts/2025/grafana_custom_dashboard01.png" alt="" /></p>
-
-<p><strong>Step 11: Import Pre-Built Dashboards in Grafana</strong></p>
-
-<ul>
-  <li>Click on the “+” icon on the top right and select “Import Dashboard”.</li>
-  <li>Let’s import a dashboard from Grafana’s dashboard repository. For example, you can use the dashboard ID <code class="language-plaintext highlighter-rouge">4334</code> for a Prometheus overview dashboard it is called - ‘App Metrics - Web Monitoring - Prometheus’.</li>
-  <li>Visit <a href="https://grafana.com/grafana/dashboards">Grafana Dashboards</a> to find more dashboards. If you want to explore more dashboards, you can search for “.NET Core” or “App Metrics” to find relevant dashboards and you will get the dashboard ID from there.</li>
-  <li>Enter <code class="language-plaintext highlighter-rouge">4334</code> in the “Import via grafana.com” field and click “Load”.</li>
-  <li>Select the Prometheus data source you added earlier and click “Import”.</li>
-  <li>Save the dashboard.</li>
-  <li>You will see the following dashboard:</li>
-</ul>
-
-<p><img src="/assets/images/posts/2025/grafana_dashboard_4334.png" alt="" /></p>
-
-<p><strong>Conclusion</strong>
-Implementing metrics and dashboards for your .NET Core APIs using Prometheus and Grafana significantly enhances your application’s observability. By following the steps outlined in this guide, you can effectively monitor your API’s performance, track key metrics, and visualize data through customizable dashboards. This setup not only helps in identifying performance bottlenecks but also aids in proactive issue resolution, ensuring a robust and reliable application.</p>
-
-<p><strong><a href="https://github.com/mahedee/code-sample02/tree/master/grafana-dotnet-core">Source code</a></strong></p>]]></content><author><name>Mahedee Hasan</name></author><category term=".NET Core" /><category term="ASP.NET Core" /><category term="DevOps" /><category term="Monitoring" /><category term="dotnet" /><category term="aspnetcore" /><category term="webapi" /><category term="prometheus" /><category term="grafana" /><category term="monitoring" /><category term="metrics" /><category term="observability" /><category term="devops" /><category term="configuration" /><summary type="html"><![CDATA[Step-by-step tutorial to implement metrics and dashboards for .NET Core APIs using Prometheus and Grafana for effective monitoring.]]></summary></entry></feed>
+<p><strong><a href="https://github.com/mahedee/code-sample02/tree/master/factory-pattern">Source code available on GitHub</a></strong></p>]]></content><author><name>Mahedee Hasan</name></author><category term="OOP" /><category term="C#" /><category term="Design Pattern" /><category term="oop" /><category term="csharp" /><category term="designpattern" /><category term="factory" /><category term="creational" /><category term="reviewed_v02" /><summary type="html"><![CDATA[Learn how to implement the Factory Design Pattern in C# through a practical banking application example. Understand object creation delegation, loose coupling, and extensible design principles.]]></summary></entry></feed>

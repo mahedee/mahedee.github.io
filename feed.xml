@@ -1,4 +1,2743 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://mahedee.net/feed.xml" rel="self" type="application/atom+xml" /><link href="https://mahedee.net/" rel="alternate" type="text/html" /><updated>2026-12-14T20:38:40-05:00</updated><id>https://mahedee.net/feed.xml</id><title type="html">Think Simple</title><subtitle>Think Simple</subtitle><author><name>Mahedee Hasan</name></author><entry><title type="html">Serverless Image Processing with AWS Step Functions, Lambda, Rekognition and C#</title><link href="https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp/" rel="alternate" type="text/html" title="Serverless Image Processing with AWS Step Functions, Lambda, Rekognition and C#" /><published>2026-08-10T00:00:00-04:00</published><updated>2026-08-10T00:00:00-04:00</updated><id>https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp</id><content type="html" xml:base="https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp/"><![CDATA[<p>Serverless workflows let you chain small, single-purpose functions without managing servers. AWS Step Functions orchestrates those functions as a state machine, handling branching, passing data between steps and showing every execution visually. In this tutorial we build a complete event-driven image pipeline: every image uploaded to S3 automatically starts a workflow that detects labels with Amazon Rekognition, saves them to DynamoDB and creates a thumbnail in a second bucket.</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://mahedee.net/feed.xml" rel="self" type="application/atom+xml" /><link href="https://mahedee.net/" rel="alternate" type="text/html" /><updated>2026-12-14T21:36:23-05:00</updated><id>https://mahedee.net/feed.xml</id><title type="html">Think Simple</title><subtitle>Think Simple</subtitle><author><name>Mahedee Hasan</name></author><entry><title type="html">What’s New in C# 15 and .NET 11: A Complete Guide with Practical Examples</title><link href="https://mahedee.net/whats-new-in-csharp15/" rel="alternate" type="text/html" title="What’s New in C# 15 and .NET 11: A Complete Guide with Practical Examples" /><published>2026-11-11T00:00:00-05:00</published><updated>2026-11-11T00:00:00-05:00</updated><id>https://mahedee.net/whats-new-in-csharp15</id><content type="html" xml:base="https://mahedee.net/whats-new-in-csharp15/"><![CDATA[<p>The .NET ecosystem continues to evolve, bringing improvements in programming language capabilities, application performance, developer productivity, cloud-native development, and artificial intelligence integration.</p>
+
+<p>Two important releases in this evolution are:</p>
+
+<ul>
+  <li><strong>C# 15:</strong> The latest version of the C# programming language, introducing new language constructs that make code more expressive, safer, and easier to maintain.</li>
+  <li><strong>.NET 11:</strong> The latest .NET platform, bringing runtime optimizations, new libraries, improved ASP.NET Core capabilities, enhanced developer tooling, and support for modern application architectures.</li>
+</ul>
+
+<p>.NET 11 was announced as generally available on November 10, 2026. C# 15 is its default language version for projects targeting .NET 11.</p>
+
+<p>This article explores the important features of both releases, explains why they matter, and demonstrates how to use them through practical C# examples and expected console output.</p>
+
+<p>We will also explore how these improvements can benefit enterprise applications, microservices, REST APIs, and cloud-native systems built with ASP.NET Core.</p>
+
+<h3 id="what-you-will-learn"><strong>What you will learn</strong></h3>
+
+<p>By the end of this article, you will understand:</p>
+
+<ol>
+  <li>The relationship between C# 15 and .NET 11.</li>
+  <li>New C# 15 language features and their practical applications.</li>
+  <li>Union types and closed hierarchies.</li>
+  <li>Collection expression arguments and extension indexers.</li>
+  <li>Labeled <code class="language-plaintext highlighter-rouge">break</code> and <code class="language-plaintext highlighter-rouge">continue</code> statements.</li>
+  <li>Memory safety improvements.</li>
+  <li>Runtime and performance improvements in .NET 11.</li>
+  <li>New .NET libraries and APIs.</li>
+  <li>Improvements in ASP.NET Core 11.</li>
+  <li>How to create and run a .NET 11 application.</li>
+  <li>How to apply these features in real-world enterprise applications.</li>
+</ol>
+
+<h2 id="2-understanding-c-15-and-net-11"><strong>2. Understanding C# 15 and .NET 11</strong></h2>
+
+<p>Before exploring individual features, it is important to understand the difference between C# and .NET.</p>
+
+<h3 id="21-what-is-c"><strong>2.1 What is C#?</strong></h3>
+
+<p>C# is a modern, object-oriented, strongly typed programming language developed by Microsoft.</p>
+
+<p>It is used to develop:</p>
+
+<ul>
+  <li>Web applications and REST APIs.</li>
+  <li>Enterprise applications.</li>
+  <li>Microservices.</li>
+  <li>Desktop applications.</li>
+  <li>Cloud-native applications.</li>
+  <li>Mobile applications.</li>
+  <li>Games.</li>
+  <li>AI-powered applications.</li>
+</ul>
+
+<p>C# provides language-level features such as classes, interfaces, generics, records, pattern matching, asynchronous programming, and LINQ.</p>
+
+<h3 id="22-what-is-net"><strong>2.2 What is .NET?</strong></h3>
+
+<p>.NET is a development platform that provides the runtime, libraries, SDK, and tools required to build and execute applications.</p>
+
+<p>Its major components include:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>C# compiler</td>
+      <td>Converts C# source code into intermediate language.</td>
+    </tr>
+    <tr>
+      <td>CLR</td>
+      <td>Executes managed application code.</td>
+    </tr>
+    <tr>
+      <td>JIT compiler</td>
+      <td>Converts intermediate language into native machine instructions.</td>
+    </tr>
+    <tr>
+      <td>Base Class Libraries</td>
+      <td>Provides collections, networking, file handling, JSON, and other APIs.</td>
+    </tr>
+    <tr>
+      <td>ASP.NET Core</td>
+      <td>Provides web application and API development capabilities.</td>
+    </tr>
+    <tr>
+      <td>.NET SDK</td>
+      <td>Provides commands and tools for building, testing, and publishing applications.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="23-relationship-between-c-15-and-net-11"><strong>2.3 Relationship between C# 15 and .NET 11</strong></h3>
+
+<p>C# and .NET are released together in a coordinated ecosystem, but they are different products.</p>
+
+<p><img src="/assets/images/posts/2026/csharp-echosystem.png" alt="" /></p>
+
+<p>For example, a project targeting .NET 11 uses the following target framework:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;TargetFramework&gt;net11.0&lt;/TargetFramework&gt;
+</code></pre></div></div>
+
+<p>C# 15 is automatically selected as the default language version for this target.</p>
+
+<p><strong>Important:</strong> You can use many C# 15 language features without using every new .NET 11 API. However, targeting .NET 11 is necessary for APIs that are specifically introduced in the .NET 11 libraries.</p>
+
+<h2 id="3-setting-up-the-net-11-development-environment"><strong>3. Setting Up the .NET 11 Development Environment</strong></h2>
+
+<p>Before trying the examples, install the .NET 11 SDK.</p>
+
+<h3 id="step-1-install-the-net-11-sdk"><strong>Step 1: Install the .NET 11 SDK</strong></h3>
+
+<p>Download the SDK from Microsoft’s official website:</p>
+
+<p><a href="https://dotnet.microsoft.com/download/dotnet/11.0">Download .NET 11</a></p>
+
+<p>You can use:</p>
+
+<ul>
+  <li>Visual Studio 2026.</li>
+  <li>Visual Studio Code.</li>
+  <li>JetBrains Rider.</li>
+  <li>Visual Studio Code with the C# Dev Kit.</li>
+</ul>
+
+<h3 id="step-2-verify-the-installation"><strong>Step 2: Verify the installation</strong></h3>
+
+<p>Open a terminal or command prompt and execute:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet --version
+</code></pre></div></div>
+
+<p>To see all installed SDKs:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet --list-sdks
+</code></pre></div></div>
+
+<p>To check installed runtimes:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet --list-runtimes
+</code></pre></div></div>
+
+<h3 id="step-3-create-a-console-application"><strong>Step 3: Create a console application</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet new console -n CSharp15Demo --framework net11.0
+</code></pre></div></div>
+
+<p>Navigate to the project directory:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cd CSharp15Demo
+</code></pre></div></div>
+
+<h3 id="step-4-check-the-project-file"><strong>Step 4: Check the project file</strong></h3>
+
+<p>Open <code class="language-plaintext highlighter-rouge">CSharp15Demo.csproj</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
+
+  &lt;PropertyGroup&gt;
+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;
+    &lt;TargetFramework&gt;net11.0&lt;/TargetFramework&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+  &lt;/PropertyGroup&gt;
+
+&lt;/Project&gt;
+</code></pre></div></div>
+
+<h3 id="step-5-run-the-application"><strong>Step 5: Run the application</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet run
+</code></pre></div></div>
+
+<p>You now have a working .NET 11 console application.</p>
+
+<h1 id="part-i-whats-new-in-c-15"><strong>Part I: What’s New in C# 15?</strong></h1>
+
+<h2 id="4-overview-of-c-15-features"><strong>4. Overview of C# 15 Features</strong></h2>
+
+<p>C# 15 introduces several important language features.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Collection expression arguments</td>
+      <td>Pass constructor or factory arguments directly inside collection expressions.</td>
+    </tr>
+    <tr>
+      <td>Union types</td>
+      <td>Represent a value that can be one of several explicitly declared types.</td>
+    </tr>
+    <tr>
+      <td>Closed hierarchies</td>
+      <td>Restrict direct inheritance to a known assembly.</td>
+    </tr>
+    <tr>
+      <td>Extension indexers</td>
+      <td>Add indexer functionality to existing types through extension blocks.</td>
+    </tr>
+    <tr>
+      <td>Labeled break and continue</td>
+      <td>Control nested loops using named labels.</td>
+    </tr>
+    <tr>
+      <td>Static interface members</td>
+      <td>Use non-virtual static interface members on older runtimes.</td>
+    </tr>
+    <tr>
+      <td>Memory safety</td>
+      <td>Introduces updated pointer safety rules and new <code class="language-plaintext highlighter-rouge">safe</code> and <code class="language-plaintext highlighter-rouge">unsafe</code> constructs.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Let’s explore each feature with practical examples.</p>
+
+<h2 id="5-collection-expression-arguments"><strong>5. Collection Expression Arguments</strong></h2>
+
+<h3 id="51-what-is-the-problem"><strong>5.1 What is the problem?</strong></h3>
+
+<p>C# 12 introduced collection expressions, allowing developers to initialize collections using a concise syntax.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>int[] numbers = [10, 20, 30, 40];
+
+List&lt;string&gt; names = ["Alice", "Bob", "Charlie"];
+</code></pre></div></div>
+
+<p>However, there was a limitation.</p>
+
+<p>When creating collections such as <code class="language-plaintext highlighter-rouge">List&lt;T&gt;</code> or <code class="language-plaintext highlighter-rouge">HashSet&lt;T&gt;</code>, developers sometimes need to provide additional constructor arguments, such as:</p>
+
+<ul>
+  <li>Initial capacity.</li>
+  <li>Custom equality comparers.</li>
+  <li>Other constructor configuration.</li>
+</ul>
+
+<p>Previously, you needed to use traditional constructors.</p>
+
+<h3 id="52-whats-new-in-c-15"><strong>5.2 What’s new in C# 15?</strong></h3>
+
+<p>C# 15 introduces the <code class="language-plaintext highlighter-rouge">with(...)</code> element in collection expressions.</p>
+
+<p>It allows developers to pass constructor or factory arguments directly inside collection expressions.</p>
+
+<h3 id="53-example-initializing-a-list-with-capacity"><strong>5.3 Example: Initializing a List with Capacity</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>int[] values = [10, 20, 30, 40, 50];
+
+// C# 15 collection expression arguments
+List&lt;int&gt; numbers =
+[
+    with(capacity: values.Length * 2),
+    .. values
+];
+
+numbers.Add(60);
+numbers.Add(70);
+
+Console.WriteLine($"Count: {numbers.Count}");
+Console.WriteLine($"Capacity: {numbers.Capacity}");
+
+Console.WriteLine(string.Join(", ", numbers));
+</code></pre></div></div>
+
+<p><strong>Expected output:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Count: 7
+Capacity: 10
+10, 20, 30, 40, 50, 60, 70
+</code></pre></div></div>
+
+<p><strong>Explanation:</strong></p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">with(capacity: values.Length * 2)</code> creates the list with an initial capacity of 10.</li>
+  <li><code class="language-plaintext highlighter-rouge">.. values</code> spreads the existing array into the new collection.</li>
+  <li>Additional elements can be added normally.</li>
+</ul>
+
+<h3 id="54-example-hashset-with-a-custom-comparer"><strong>5.4 Example: HashSet with a Custom Comparer</strong></h3>
+
+<p>Consider an application that manages user names.</p>
+
+<p>You want to treat <code class="language-plaintext highlighter-rouge">Alice</code>, <code class="language-plaintext highlighter-rouge">ALICE</code>, and <code class="language-plaintext highlighter-rouge">alice</code> as the same value.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HashSet&lt;string&gt; names =
+[
+    with(StringComparer.OrdinalIgnoreCase),
+    "Alice",
+    "ALICE",
+    "Bob",
+    "alice",
+    "Charlie"
+];
+
+Console.WriteLine($"Total unique names: {names.Count}");
+
+foreach (var name in names)
+{
+    Console.WriteLine(name);
+}
+</code></pre></div></div>
+
+<p><strong>Expected output:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Total unique names: 3
+Alice
+Bob
+Charlie
+</code></pre></div></div>
+
+<p>The enumeration order shown follows insertion order in this example.</p>
+
+<p><strong>Real-world application:</strong></p>
+
+<p>This feature is useful when initializing collections that require custom comparers or predefined capacities, particularly in enterprise applications that process large collections of records.</p>
+
+<h2 id="6-union-types"><strong>6. Union Types</strong></h2>
+
+<p>Major C# 15 feature</p>
+
+<p>Union types are among the most interesting additions to C# 15.</p>
+
+<h3 id="61-what-is-a-union-type"><strong>6.1 What is a Union Type?</strong></h3>
+
+<p>A union type represents a value that can be one of several explicitly declared types.</p>
+
+<p>Suppose you are developing a banking application.</p>
+
+<p>When searching for a customer account, the result could be:</p>
+
+<ol>
+  <li>An account was found.</li>
+  <li>The account was not found.</li>
+  <li>Access was denied.</li>
+</ol>
+
+<p>Traditionally, developers might implement this using:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">object</code>.</li>
+  <li>A common base class.</li>
+  <li>An interface.</li>
+  <li>A custom result wrapper.</li>
+  <li>Multiple nullable properties.</li>
+</ul>
+
+<p>These approaches can work, but they may not always provide compiler-enforced handling of every possible outcome.</p>
+
+<p>C# 15 introduces the <code class="language-plaintext highlighter-rouge">union</code> keyword.</p>
+
+<h3 id="62-basic-union-type-syntax"><strong>6.2 Basic Union Type Syntax</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public record class Cat(string Name);
+
+public record class Dog(string Name);
+
+public record class Bird(string Name);
+
+public union Pet(Cat, Dog, Bird);
+</code></pre></div></div>
+
+<p>Here, <code class="language-plaintext highlighter-rouge">Pet</code> can represent a <code class="language-plaintext highlighter-rouge">Cat</code>, <code class="language-plaintext highlighter-rouge">Dog</code>, or <code class="language-plaintext highlighter-rouge">Bird</code>.</p>
+
+<p>The compiler provides implicit conversions from the declared case types.</p>
+
+<h3 id="63-practical-example-banking-account-lookup"><strong>6.3 Practical Example: Banking Account Lookup</strong></h3>
+
+<p>Let’s create a simple account lookup operation.</p>
+
+<p>The result can either be a successful account lookup or an account-not-found result.</p>
+
+<p><strong>Step 1: Create the models</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public sealed record Account(
+    int AccountId,
+    string AccountHolder,
+    decimal Balance);
+
+public sealed record AccountNotFound(int AccountId);
+</code></pre></div></div>
+
+<p><strong>Step 2: Define the union</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public union AccountLookup(
+    Account,
+    AccountNotFound);
+</code></pre></div></div>
+
+<p><strong>Step 3: Implement the service</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public class AccountService
+{
+    private readonly List&lt;Account&gt; accounts =
+    [
+        new(101, "John", 5000),
+        new(102, "David", 7500),
+        new(103, "Sarah", 9000)
+    ];
+
+    public AccountLookup GetAccount(int accountId)
+    {
+        var account = accounts.FirstOrDefault(
+            a =&gt; a.AccountId == accountId);
+
+        return account is not null
+            ? account
+            : new AccountNotFound(accountId);
+    }
+}
+</code></pre></div></div>
+
+<p><strong>Step 4: Consume the result</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var service = new AccountService();
+
+AccountLookup result = service.GetAccount(101);
+
+string message = result switch
+{
+    Account account =&gt;
+        $"Account Holder: {account.AccountHolder}, " +
+        $"Balance: {account.Balance}",
+
+    AccountNotFound missing =&gt;
+        $"Account {missing.AccountId} was not found."
+};
+
+Console.WriteLine(message);
+</code></pre></div></div>
+
+<p><strong>Expected output:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Account Holder: John, Balance: 5000
+</code></pre></div></div>
+
+<p>Now change the account ID:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>AccountLookup result = service.GetAccount(999);
+</code></pre></div></div>
+
+<p><strong>Expected output:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Account 999 was not found.
+</code></pre></div></div>
+
+<h3 id="64-why-are-union-types-important"><strong>6.4 Why are Union Types Important?</strong></h3>
+
+<p>One major advantage is exhaustive pattern matching.</p>
+
+<p>When all union cases are handled in a switch expression, the compiler can verify that every possible case has been considered.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>string message = result switch
+{
+    Account account =&gt; "Account found",
+    AccountNotFound missing =&gt; "Account not found"
+};
+</code></pre></div></div>
+
+<p>If you introduce another case into the union, the compiler can identify switch expressions that no longer handle all possibilities.</p>
+
+<h3 id="65-union-types-vs-traditional-result-patterns"><strong>6.5 Union Types vs Traditional Result Patterns</strong></h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Approach</th>
+      <th>Main characteristic</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">object</code></td>
+      <td>Allows unrelated types but requires runtime type checking.</td>
+    </tr>
+    <tr>
+      <td>Base class</td>
+      <td>Supports polymorphism but requires an inheritance relationship.</td>
+    </tr>
+    <tr>
+      <td>Interface</td>
+      <td>Provides a common contract.</td>
+    </tr>
+    <tr>
+      <td>Custom result class</td>
+      <td>Provides flexibility but requires additional implementation.</td>
+    </tr>
+    <tr>
+      <td>C# 15 union</td>
+      <td>Explicitly declares possible cases and supports exhaustive pattern matching.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Real-world applications:</strong></p>
+
+<ul>
+  <li>Banking transaction results.</li>
+  <li>API response models.</li>
+  <li>Validation results.</li>
+  <li>Payment processing.</li>
+  <li>Order processing.</li>
+  <li>Authentication and authorization outcomes.</li>
+  <li>Domain-driven design.</li>
+</ul>
+
+<p>For enterprise development, union types can help make business outcomes explicit rather than relying on loosely typed return values.</p>
+
+<h2 id="7-closed-hierarchies"><strong>7. Closed Hierarchies</strong></h2>
+
+<h3 id="71-what-is-a-closed-hierarchy"><strong>7.1 What is a Closed Hierarchy?</strong></h3>
+
+<p>Inheritance is one of the fundamental concepts of object-oriented programming.</p>
+
+<p>Traditionally, when you declare a public base class, other assemblies can derive from it unless you restrict inheritance using <code class="language-plaintext highlighter-rouge">sealed</code> or other design mechanisms.</p>
+
+<p>Sometimes, however, you want to define a known set of possible derived types.</p>
+
+<p>For example, a banking application may have the following transaction states:</p>
+
+<ul>
+  <li>Pending.</li>
+  <li>Completed.</li>
+  <li>Failed.</li>
+</ul>
+
+<p>You want to ensure that only the intended types directly derive from the base class.</p>
+
+<p>C# 15 introduces the <code class="language-plaintext highlighter-rouge">closed</code> modifier.</p>
+
+<p>A closed class restricts direct inheritance to types declared within the same assembly.</p>
+
+<h3 id="72-example-transaction-status"><strong>7.2 Example: Transaction Status</strong></h3>
+
+<p><strong>Step 1: Define the base class</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public closed record class TransactionStatus;
+</code></pre></div></div>
+
+<p><strong>Step 2: Define derived classes</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public record class Pending : TransactionStatus;
+
+public record class Completed : TransactionStatus;
+
+public record class Failed : TransactionStatus;
+</code></pre></div></div>
+
+<p><strong>Step 3: Implement a status processor</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public class TransactionService
+{
+    public string GetStatus(TransactionStatus status)
+    {
+        return status switch
+        {
+            Pending =&gt; "Transaction is pending",
+            Completed =&gt; "Transaction completed successfully",
+            Failed =&gt; "Transaction failed"
+        };
+    }
+}
+</code></pre></div></div>
+
+<p><strong>Step 4: Execute the example</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var service = new TransactionService();
+
+TransactionStatus status = new Completed();
+
+Console.WriteLine(service.GetStatus(status));
+</code></pre></div></div>
+
+<p><strong>Expected output:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Transaction completed successfully
+</code></pre></div></div>
+
+<h3 id="73-why-is-it-useful"><strong>7.3 Why Is It Useful?</strong></h3>
+
+<p>The compiler knows the direct descendants of a closed class within its assembly.</p>
+
+<p>This enables exhaustive switch expression checking when all relevant descendants are handled.</p>
+
+<p>You don’t need to add a default case merely to suppress an incomplete pattern warning.</p>
+
+<p>An important distinction: closing a class restricts its direct descendants. A non-closed descendant can still be inherited from in another assembly. If you want to control the hierarchy further down, mark intermediate descendants as <code class="language-plaintext highlighter-rouge">closed</code> too.</p>
+
+<p><strong>Real-world applications:</strong></p>
+
+<ul>
+  <li>Transaction state management.</li>
+  <li>Workflow engines.</li>
+  <li>Order lifecycle management.</li>
+  <li>Payment processing.</li>
+  <li>Domain-driven design.</li>
+  <li>Business rule implementations.</li>
+</ul>
+
+<h3 id="74-closed-hierarchies-vs-sealed-classes"><strong>7.4 Closed Hierarchies vs Sealed Classes</strong></h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th><code class="language-plaintext highlighter-rouge">sealed</code></th>
+      <th><code class="language-plaintext highlighter-rouge">closed</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Can be inherited</td>
+      <td>No</td>
+      <td>Yes, within the declaring assembly</td>
+    </tr>
+    <tr>
+      <td>Can have derived classes</td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Supports a known hierarchy</td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Useful for exhaustive pattern matching</td>
+      <td>Limited</td>
+      <td>Yes</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A sealed class prevents inheritance completely. A closed class allows inheritance within controlled boundaries.</p>
+
+<h2 id="8-extension-indexers"><strong>8. Extension Indexers</strong></h2>
+
+<h3 id="81-what-are-extension-indexers"><strong>8.1 What Are Extension Indexers?</strong></h3>
+
+<p>C# has supported extension methods for a long time.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>string name = "Mahedee";
+
+Console.WriteLine(name.IsValid());
+</code></pre></div></div>
+
+<p>Here, <code class="language-plaintext highlighter-rouge">IsValid()</code> could be an extension method added to the <code class="language-plaintext highlighter-rouge">string</code> type without modifying the original implementation.</p>
+
+<p>However, you could not add an indexer to an existing type using an extension method.</p>
+
+<p>C# 15 introduces extension indexers through extension blocks.</p>
+
+<h3 id="82-example-adding-an-indexer-to-ienumerable"><strong>8.2 Example: Adding an Indexer to IEnumerable</strong></h3>
+
+<p>Suppose you have an <code class="language-plaintext highlighter-rouge">IEnumerable&lt;int&gt;</code> collection.</p>
+
+<p>You want to access an element using an index:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>numbers[2]
+</code></pre></div></div>
+
+<p>Traditionally, you would need to convert the enumerable into a list or use LINQ’s <code class="language-plaintext highlighter-rouge">ElementAt()</code> method.</p>
+
+<p>With C# 15, you can create an extension indexer.</p>
+
+<p><strong>Step 1: Create the extension indexer</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public static class SequenceIndexer
+{
+    extension(IEnumerable&lt;int&gt; sequence)
+    {
+        public int this[int index] =&gt;
+            sequence.ElementAt(index);
+    }
+}
+</code></pre></div></div>
+
+<p><strong>Step 2: Use the extension indexer</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IEnumerable&lt;int&gt; numbers =
+    Enumerable.Range(1, 10);
+
+int first = numbers[0];
+int third = numbers[2];
+int fifth = numbers[4];
+
+Console.WriteLine($"First: {first}");
+Console.WriteLine($"Third: {third}");
+Console.WriteLine($"Fifth: {fifth}");
+</code></pre></div></div>
+
+<p><strong>Expected output:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>First: 1
+Third: 3
+Fifth: 5
+</code></pre></div></div>
+
+<h3 id="83-practical-application"><strong>8.3 Practical Application</strong></h3>
+
+<p>You can use extension indexers to provide convenient access to:</p>
+
+<ul>
+  <li>Collections.</li>
+  <li>Sequences.</li>
+  <li>Domain-specific data structures.</li>
+  <li>Custom data access abstractions.</li>
+</ul>
+
+<p><strong>Important:</strong> The example above uses <code class="language-plaintext highlighter-rouge">ElementAt()</code>, which may require enumerating the sequence. For large or non-indexable collections, consider performance implications. Also, an extension indexer does not change the underlying type or make it inherently indexable.</p>
+
+<h2 id="9-labeled-break-and-continue-statements"><strong>9. Labeled break and continue Statements</strong></h2>
+
+<h3 id="91-what-is-the-problem"><strong>9.1 What Is the Problem?</strong></h3>
+
+<p>Consider a program that processes a collection of customers and their transactions.</p>
+
+<p>You have nested loops:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>foreach (var customer in customers)
+{
+    foreach (var transaction in customer.Transactions)
+    {
+        // Process transaction
+    }
+}
+</code></pre></div></div>
+
+<p>What happens when you want to stop the outer loop based on a condition inside the inner loop?</p>
+
+<p>Traditionally, you might use:</p>
+
+<ul>
+  <li>Boolean flags.</li>
+  <li>Additional conditional statements.</li>
+  <li><code class="language-plaintext highlighter-rouge">goto</code> statements in some situations.</li>
+</ul>
+
+<p>C# 15 introduces labeled <code class="language-plaintext highlighter-rouge">break</code> and <code class="language-plaintext highlighter-rouge">continue</code> statements to make this easier.</p>
+
+<h3 id="92-example-finding-a-suspicious-transaction"><strong>9.2 Example: Finding a Suspicious Transaction</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var customers = new[]
+{
+    new
+    {
+        Name = "John",
+        Transactions = new[] { 100, 200, 300 }
+    },
+    new
+    {
+        Name = "David",
+        Transactions = new[] { 500, 10000, 200 }
+    },
+    new
+    {
+        Name = "Sarah",
+        Transactions = new[] { 150, 250, 350 }
+    }
+};
+
+foreach (var customer in customers)
+{
+    foreach (var amount in customer.Transactions)
+    {
+        Console.WriteLine(
+            $"{customer.Name}: {amount}");
+
+        if (amount &gt;= 10000)
+        {
+            Console.WriteLine(
+                "Suspicious transaction detected!");
+
+            break;
+        }
+    }
+}
+</code></pre></div></div>
+
+<p>The ordinary <code class="language-plaintext highlighter-rouge">break</code> only exits the inner loop.</p>
+
+<p>With C# 15, you can label the outer loop and exit it directly.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>customersLoop:
+foreach (var customer in customers)
+{
+    foreach (var amount in customer.Transactions)
+    {
+        Console.WriteLine(
+            $"{customer.Name}: {amount}");
+
+        if (amount &gt;= 10000)
+        {
+            Console.WriteLine(
+                "Suspicious transaction detected!");
+
+            break customersLoop;
+        }
+    }
+}
+</code></pre></div></div>
+
+<p><strong>Expected output:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>John: 100
+John: 200
+John: 300
+David: 500
+David: 10000
+Suspicious transaction detected!
+</code></pre></div></div>
+
+<p>The Sarah transactions are never processed.</p>
+
+<h3 id="93-labeled-continue"><strong>9.3 Labeled Continue</strong></h3>
+
+<p>The <code class="language-plaintext highlighter-rouge">continue</code> statement can also target an enclosing labeled construct.</p>
+
+<p>This is useful when you want to skip the remainder of the current outer-loop iteration and continue with its next iteration.</p>
+
+<p>For example, when processing transactions, you may want to skip an entire customer if the customer is inactive.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>customersLoop:
+foreach (var customer in customers)
+{
+    if (customer.Name == "David")
+    {
+        continue customersLoop;
+    }
+
+    Console.WriteLine($"Processing: {customer.Name}");
+}
+</code></pre></div></div>
+
+<p><strong>Expected output:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Processing: John
+Processing: Sarah
+</code></pre></div></div>
+
+<p><strong>Real-world application:</strong></p>
+
+<ul>
+  <li>Batch processing.</li>
+  <li>Nested data processing.</li>
+  <li>Fraud detection.</li>
+  <li>Complex workflow execution.</li>
+  <li>Data migration.</li>
+</ul>
+
+<p>Use labeled jumps selectively. For more complex workflows, extracting a method or using a dedicated processing strategy may be easier to maintain.</p>
+
+<h2 id="10-non-virtual-static-interface-members-on-older-runtimes"><strong>10. Non-Virtual Static Interface Members on Older Runtimes</strong></h2>
+
+<h3 id="101-understanding-static-interface-members"><strong>10.1 Understanding Static Interface Members</strong></h3>
+
+<p>Interfaces define contracts that implementing classes must follow.</p>
+
+<p>C# supports static interface members, but some static interface capabilities historically required runtime support for default interface implementations.</p>
+
+<p>C# 15 expands support for non-virtual static interface members, allowing certain static helper methods to be used even when targeting older runtimes.</p>
+
+<p>This does not mean every static interface feature is now supported on every runtime.</p>
+
+<h3 id="102-example"><strong>10.2 Example</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public interface IMeasurement
+{
+    public static double ToMeters(double centimeters)
+    {
+        return centimeters / 100;
+    }
+}
+</code></pre></div></div>
+
+<p>You can call the static method directly through the interface:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>double meters =
+    IMeasurement.ToMeters(250);
+
+Console.WriteLine($"{meters} meters");
+</code></pre></div></div>
+
+<p><strong>Expected output:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2.5 meters
+</code></pre></div></div>
+
+<h3 id="103-why-is-this-useful"><strong>10.3 Why Is This Useful?</strong></h3>
+
+<p>You can keep utility functionality associated with an interface without forcing every implementing class to implement the same helper method.</p>
+
+<p>This can be useful for:</p>
+
+<ul>
+  <li>Mathematical operations.</li>
+  <li>Domain-specific conversion utilities.</li>
+  <li>Common parsing operations.</li>
+  <li>Shared interface-related functionality.</li>
+</ul>
+
+<p>Remember that static abstract and static virtual interface members, instance default implementations, and protected interface members still have their own runtime requirements.</p>
+
+<h2 id="11-memory-safety-improvements"><strong>11. Memory Safety Improvements</strong></h2>
+
+<p>Preview feature – opt-in required</p>
+
+<p>Memory safety is an important topic in systems programming.</p>
+
+<p>C# is generally a memory-safe language, but it also supports low-level programming through pointers and <code class="language-plaintext highlighter-rouge">unsafe</code> code.</p>
+
+<p>Historically, declaring and using pointer-related constructs often required an <code class="language-plaintext highlighter-rouge">unsafe</code> context.</p>
+
+<p>C# 15 introduces an updated memory safety model that aims to make potentially dangerous memory operations more explicit.</p>
+
+<h3 id="111-traditional-unsafe-code"><strong>11.1 Traditional Unsafe Code</strong></h3>
+
+<p>Consider this example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>unsafe
+{
+    int number = 42;
+
+    int* pointer = &amp;number;
+
+    Console.WriteLine(*pointer);
+}
+</code></pre></div></div>
+
+<p><strong>Expected output:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>42
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">unsafe</code> context is required because pointer operations can access unmanaged memory.</p>
+
+<h3 id="112-whats-new"><strong>11.2 What’s New?</strong></h3>
+
+<p>C# 15’s preview memory safety model separates the declaration of pointer-related constructs from operations that actually access pointed-to memory.</p>
+
+<p>For example, with the updated rules enabled, pointer declarations and certain pointer-related operations can appear outside an <code class="language-plaintext highlighter-rouge">unsafe</code> context.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>int number = 42;
+
+int* pointer = &amp;number;
+</code></pre></div></div>
+
+<p>However, dereferencing the pointer still requires an unsafe context.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>unsafe
+{
+    Console.WriteLine(*pointer);
+}
+</code></pre></div></div>
+
+<p><strong>Expected output:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>42
+</code></pre></div></div>
+
+<h3 id="113-new-unsafe-expression"><strong>11.3 New Unsafe Expression</strong></h3>
+
+<p>C# 15 also introduces an <code class="language-plaintext highlighter-rouge">unsafe(expression)</code> construct.</p>
+
+<p>It is useful when an unsafe expression is required in a location where an ordinary unsafe block cannot be used.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>class Header
+{
+    static readonly int Signature =
+        unsafe(ReadSignature());
+
+    static unsafe int ReadSignature()
+    {
+        unsafe
+        {
+            int rawValue = 0x1234;
+            int* pointer = &amp;rawValue;
+
+            return *pointer;
+        }
+    }
+}
+</code></pre></div></div>
+
+<h3 id="114-new-safe-context"><strong>11.4 New Safe Context</strong></h3>
+
+<p>The updated model also introduces the contextual <code class="language-plaintext highlighter-rouge">safe</code> keyword for declarations that can carry a safety contract, including certain <code class="language-plaintext highlighter-rouge">extern</code> members and fields in explicit or extended layout types.</p>
+
+<h3 id="115-how-to-enable-the-preview-feature"><strong>11.5 How to Enable the Preview Feature</strong></h3>
+
+<p>Add the following configuration to your project:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net11.0&lt;/TargetFramework&gt;
+
+    &lt;LangVersion&gt;preview&lt;/LangVersion&gt;
+
+    &lt;AllowUnsafeBlocks&gt;true&lt;/AllowUnsafeBlocks&gt;
+
+    &lt;Features&gt;updated-memory-safety-rules&lt;/Features&gt;
+&lt;/PropertyGroup&gt;
+</code></pre></div></div>
+
+<p>The preview memory safety feature requires opting in. It is not part of the ordinary default C# 15 feature set.</p>
+
+<p><strong>Important:</strong> These changes do not eliminate the risks associated with pointer manipulation. Memory access, pointer dereferencing, and other unsafe operations still require careful review and testing.</p>
+
+<p>For enterprise applications, use this feature only when low-level memory access is justified.</p>
+
+<h1 id="part-ii-whats-new-in-net-11"><strong>Part II: What’s New in .NET 11?</strong></h1>
+
+<h2 id="12-overview-of-net-11-improvements"><strong>12. Overview of .NET 11 Improvements</strong></h2>
+
+<p>.NET 11 introduces improvements across multiple areas.</p>
+
+<p>The most important areas include:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Area</th>
+      <th>What’s improved</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Runtime</td>
+      <td>Runtime-native async, JIT optimizations and NativeAOT improvements.</td>
+    </tr>
+    <tr>
+      <td>SDK</td>
+      <td>Faster CLI commands, NativeAOT CLI host and improved build tooling.</td>
+    </tr>
+    <tr>
+      <td>ASP.NET Core</td>
+      <td>Asynchronous validation, OpenAPI improvements, Blazor and SignalR enhancements.</td>
+    </tr>
+    <tr>
+      <td>Libraries</td>
+      <td>Zstandard compression, improved JSON support, new numeric APIs and LINQ improvements.</td>
+    </tr>
+    <tr>
+      <td>Networking</td>
+      <td>DNS APIs, HTTP improvements and QUIC enhancements.</td>
+    </tr>
+    <tr>
+      <td>Diagnostics</td>
+      <td>Improved tracing, crash reporting and OpenTelemetry support.</td>
+    </tr>
+    <tr>
+      <td>AI development</td>
+      <td>Improved support for AI and agentic application development.</td>
+    </tr>
+    <tr>
+      <td>.NET MAUI</td>
+      <td>CoreCLR as the default runtime and improved development experience.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Let’s examine the most important changes.</p>
+
+<h2 id="13-net-11-runtime-improvements"><strong>13. .NET 11 Runtime Improvements</strong></h2>
+
+<h3 id="131-runtime-native-async"><strong>13.1 Runtime-Native Async</strong></h3>
+
+<p>Asynchronous programming is fundamental to modern .NET applications.</p>
+
+<p>For example, an ASP.NET Core API may need to:</p>
+
+<ul>
+  <li>Call an external REST API.</li>
+  <li>Read data from a database.</li>
+  <li>Process messages from a queue.</li>
+  <li>Access files.</li>
+  <li>Communicate with other microservices.</li>
+</ul>
+
+<p>Traditionally, C# asynchronous methods use <code class="language-plaintext highlighter-rouge">async</code> and <code class="language-plaintext highlighter-rouge">await</code>, supported by compiler-generated state machines and runtime infrastructure.</p>
+
+<p>.NET 11 introduces Runtime Async, which moves more asynchronous execution capabilities into the runtime itself.</p>
+
+<p>It aims to improve:</p>
+
+<ul>
+  <li>Async execution overhead.</li>
+  <li>Stack trace readability.</li>
+  <li>Generated code size.</li>
+  <li>Async continuation performance.</li>
+  <li>Warm-up allocations.</li>
+</ul>
+
+<p>Runtime Async is enabled for projects targeting .NET 11 without requiring the previous preview opt-in.</p>
+
+<h3 id="132-example-asynchronous-api-call"><strong>13.2 Example: Asynchronous API Call</strong></h3>
+
+<p>Consider an application that retrieves account information from an external service.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public class AccountService
+{
+    private readonly HttpClient _httpClient;
+
+    public AccountService(HttpClient httpClient)
+    {
+        _httpClient = httpClient;
+    }
+
+    public async Task&lt;string?&gt; GetAccountAsync(
+        int accountId)
+    {
+        var response = await _httpClient.GetAsync(
+            $"https://example.com/api/accounts/{accountId}");
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadAsStringAsync();
+    }
+}
+</code></pre></div></div>
+
+<p>The code follows the familiar async/await programming model.</p>
+
+<p>.NET 11’s runtime improvements work beneath this programming model. You don’t need to rewrite every asynchronous method to take advantage of them.</p>
+
+<p><strong>Important:</strong> Runtime Async does not mean every asynchronous method automatically becomes faster by a fixed percentage. Actual improvements depend on workload, runtime behavior, and execution patterns.</p>
+
+<h3 id="133-jit-compiler-improvements"><strong>13.3 JIT Compiler Improvements</strong></h3>
+
+<p>The Just-In-Time compiler converts intermediate language into native machine code.</p>
+
+<p>.NET 11 introduces optimizations involving:</p>
+
+<ul>
+  <li>Bounds check elimination.</li>
+  <li>Devirtualization.</li>
+  <li>Switch expression folding.</li>
+  <li>Redundant branch elimination.</li>
+  <li>Constant folding.</li>
+  <li>Improved hardware intrinsic cost modeling.</li>
+</ul>
+
+<p>These improvements can reduce unnecessary instructions and improve application execution performance.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public static int GetTransactionStatus(int status)
+{
+    return status switch
+    {
+        1 =&gt; 200,
+        2 =&gt; 400,
+        3 =&gt; 500,
+        _ =&gt; 404
+    };
+}
+</code></pre></div></div>
+
+<p>The JIT compiler can optimize suitable switch expressions to generate more efficient machine code.</p>
+
+<p>The important point is that developers can benefit from runtime optimizations without changing application code.</p>
+
+<h3 id="134-nativeaot-improvements"><strong>13.4 NativeAOT Improvements</strong></h3>
+
+<p>NativeAOT compiles .NET applications into native machine code ahead of time.</p>
+
+<p>It can help applications achieve:</p>
+
+<ul>
+  <li>Faster startup.</li>
+  <li>Reduced runtime dependencies.</li>
+  <li>Smaller deployment footprints in suitable scenarios.</li>
+  <li>Improved container startup characteristics.</li>
+</ul>
+
+<p>.NET 11 also improves NativeAOT interface dispatch through shared dispatch helpers.</p>
+
+<p>This can reduce binary size at interface call sites and improve throughput in interface-heavy applications.</p>
+
+<p>NativeAOT is particularly interesting for:</p>
+
+<ul>
+  <li>Serverless applications.</li>
+  <li>Command-line tools.</li>
+  <li>Containerized microservices.</li>
+  <li>Lightweight background workers.</li>
+</ul>
+
+<p>However, applications using reflection, dynamic code generation, or libraries that are not trimming/AOT compatible need additional consideration.</p>
+
+<h2 id="14-new-net-11-library-features"><strong>14. New .NET 11 Library Features</strong></h2>
+
+<p>.NET 11 introduces several useful APIs across the base class libraries.</p>
+
+<p>Let’s examine some of the most important ones.</p>
+
+<h3 id="141-zstandard-compression"><strong>14.1 Zstandard Compression</strong></h3>
+
+<p>New library capability</p>
+
+<p>Compression is frequently used in enterprise systems.</p>
+
+<p>For example, consider a banking application that processes large transaction files.</p>
+
+<p>You may need to compress files before:</p>
+
+<ul>
+  <li>Transferring them between systems.</li>
+  <li>Storing them in cloud storage.</li>
+  <li>Archiving historical records.</li>
+  <li>Sending data to external services.</li>
+</ul>
+
+<p>.NET 11 adds built-in Zstandard compression support through <code class="language-plaintext highlighter-rouge">System.IO.Compression</code>.</p>
+
+<p>Zstandard, commonly called Zstd, is designed to provide efficient compression and decompression.</p>
+
+<p><strong>Example: Compressing Data</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>using System.IO.Compression;
+using System.Text;
+
+string originalText =
+    "This is a sample banking transaction file.";
+
+byte[] input = Encoding.UTF8.GetBytes(originalText);
+
+using var output = new MemoryStream();
+
+using (var zstd = new ZstandardStream(
+    output,
+    CompressionMode.Compress,
+    leaveOpen: true))
+{
+    zstd.Write(input);
+}
+
+byte[] compressedData = output.ToArray();
+
+Console.WriteLine($"Original: {input.Length} bytes");
+Console.WriteLine($"Compressed: {compressedData.Length} bytes");
+</code></pre></div></div>
+
+<p>The compressed byte count depends on the input and compression implementation.</p>
+
+<p>For short strings, compression can sometimes produce a larger output because of compression headers and metadata.</p>
+
+<p>The key benefit is that you can use the framework’s built-in Zstandard implementation rather than requiring a separate third-party compression package for this capability.</p>
+
+<h3 id="142-json-improvements"><strong>14.2 JSON Improvements</strong></h3>
+
+<p>JSON is widely used in:</p>
+
+<ul>
+  <li>REST APIs.</li>
+  <li>Microservices.</li>
+  <li>Event-driven systems.</li>
+  <li>Message queues.</li>
+  <li>External integrations.</li>
+</ul>
+
+<p>.NET 11 expands <code class="language-plaintext highlighter-rouge">System.Text.Json</code> with capabilities including:</p>
+
+<ul>
+  <li>Union type support.</li>
+  <li>JSON Lines (JSONL) output.</li>
+  <li>Expanded polymorphism support.</li>
+  <li>Improved source generation.</li>
+  <li>Additional naming and ignore controls.</li>
+  <li>More numeric converters.</li>
+</ul>
+
+<p>One particularly interesting addition is improved support for serializing and deserializing C# union types.</p>
+
+<p>This makes union types more convenient when working with JSON-based APIs and messaging systems.</p>
+
+<p><strong>Example: JSON Serialization</strong></p>
+
+<p>Consider the following models:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public sealed record Product(
+    int Id,
+    string Name);
+
+public sealed record ProductNotFound(
+    int Id);
+
+public union ProductLookup(
+    Product,
+    ProductNotFound);
+</code></pre></div></div>
+
+<p>Create a result:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ProductLookup result =
+    new Product(101, "Laptop");
+</code></pre></div></div>
+
+<p>The .NET 11 JSON serialization infrastructure includes support for C# union types.</p>
+
+<p>For an actual application, use the serializer’s supported union contract and source-generation configuration where applicable, and test the JSON representation as part of your API contract.</p>
+
+<p><strong>Enterprise application benefits:</strong></p>
+
+<ul>
+  <li>Cleaner API response models.</li>
+  <li>Better domain event serialization.</li>
+  <li>Explicit success and failure outcomes.</li>
+  <li>More predictable message contracts.</li>
+</ul>
+
+<h3 id="143-json-lines-jsonl"><strong>14.3 JSON Lines (JSONL)</strong></h3>
+
+<p>JSONL stores multiple independent JSON objects, with one JSON object per line.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{"id":101,"name":"John","amount":5000}
+{"id":102,"name":"David","amount":7500}
+{"id":103,"name":"Sarah","amount":9000}
+</code></pre></div></div>
+
+<p>This format is useful for large data-processing workloads.</p>
+
+<p>Unlike a traditional JSON array, JSONL can be processed incrementally, making it useful for streaming records.</p>
+
+<p>.NET 11 adds additional JSON Lines support, including asynchronous serialization APIs that can stream entries without buffering each complete entry.</p>
+
+<h3 id="144-new-numeric-types-decimal32-decimal64-and-decimal128"><strong>14.4 New Numeric Types: Decimal32, Decimal64 and Decimal128</strong></h3>
+
+<p>.NET 11 introduces IEEE 754 decimal floating-point types:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">Decimal32</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Decimal64</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Decimal128</code></li>
+</ul>
+
+<p>These provide decimal floating-point representations with different precision and range characteristics.</p>
+
+<p>This is particularly interesting for financial, scientific, and numerical workloads.</p>
+
+<p>Traditional C# <code class="language-plaintext highlighter-rouge">decimal</code> remains available and continues to be suitable for many financial calculations.</p>
+
+<p>The new types provide additional options when an application needs IEEE decimal floating-point semantics.</p>
+
+<p>For financial systems, don’t replace existing <code class="language-plaintext highlighter-rouge">decimal</code> usage automatically. Evaluate precision, rounding rules, interoperability, and business requirements before choosing a numeric representation.</p>
+
+<h3 id="145-improved-linq-join-operations"><strong>14.5 Improved LINQ Join Operations</strong></h3>
+
+<p>LINQ is one of the most frequently used features in C#.</p>
+
+<p>.NET 11 adds improved join capabilities, including <code class="language-plaintext highlighter-rouge">FullJoin</code> and tuple-returning overloads for <code class="language-plaintext highlighter-rouge">Join</code> and <code class="language-plaintext highlighter-rouge">GroupJoin</code>.</p>
+
+<p>A full outer join returns:</p>
+
+<ul>
+  <li>Matching records from both collections.</li>
+  <li>Records that exist only in the first collection.</li>
+  <li>Records that exist only in the second collection.</li>
+</ul>
+
+<p>This is particularly useful for data reconciliation.</p>
+
+<p><strong>Example: Banking Transaction Reconciliation</strong></p>
+
+<p>Suppose one collection contains internal transactions and another contains transactions received from an external payment processor.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var internalTransactions = new[]
+{
+    new { Id = 101, Amount = 500 },
+    new { Id = 102, Amount = 700 },
+    new { Id = 103, Amount = 900 }
+};
+
+var externalTransactions = new[]
+{
+    new { Id = 101, Amount = 500 },
+    new { Id = 103, Amount = 900 },
+    new { Id = 104, Amount = 1200 }
+};
+</code></pre></div></div>
+
+<p>With the .NET 11 LINQ <code class="language-plaintext highlighter-rouge">FullJoin</code> API, you can reconcile both collections:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var reconciliation =
+    internalTransactions.FullJoin(
+        externalTransactions,
+        internal =&gt; internal.Id,
+        external =&gt; external.Id,
+        (internal, external, id) =&gt; new
+        {
+            TransactionId = id,
+            InternalAmount = internal?.Amount,
+            ExternalAmount = external?.Amount
+        });
+
+foreach (var item in reconciliation)
+{
+    Console.WriteLine(
+        $"{item.TransactionId}: " +
+        $"Internal={item.InternalAmount}, " +
+        $"External={item.ExternalAmount}");
+}
+</code></pre></div></div>
+
+<p><strong>Expected logical result:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>101: Internal=500, External=500
+102: Internal=700, External=
+103: Internal=900, External=900
+104: Internal=, External=1200
+</code></pre></div></div>
+
+<p>The example illustrates the reconciliation result: transaction 102 exists only internally, while transaction 104 exists only externally.</p>
+
+<p>This is a particularly useful addition for enterprise applications that reconcile records from multiple sources.</p>
+
+<h3 id="146-new-stream-types-for-in-memory-data"><strong>14.6 New Stream Types for In-Memory Data</strong></h3>
+
+<p>.NET 11 introduces new stream types that allow developers to work with existing in-memory data without unnecessary copying.</p>
+
+<p>These include:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ReadOnlyMemoryStream</code></td>
+      <td>Reads from existing memory.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WritableMemoryStream</code></td>
+      <td>Writes to memory.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ReadOnlySequenceStream</code></td>
+      <td>Reads from a sequence of memory segments.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">StringStream</code></td>
+      <td>Reads string content through a stream interface.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These APIs can be useful when building high-throughput applications that process large amounts of data.</p>
+
+<p>For example, an API gateway or document-processing service may need to pass existing memory buffers between different processing components.</p>
+
+<p>Reducing unnecessary copying can help lower memory allocations and improve throughput.</p>
+
+<h3 id="147-equalitycomparercreate"><strong>14.7 EqualityComparer.Create</strong></h3>
+
+<p>.NET 11 introduces a convenient factory method for creating equality comparers using a key selector.</p>
+
+<p>Consider a collection of customers.</p>
+
+<p>You want to compare customers based on their account numbers rather than comparing every property.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public record Customer(
+    int Id,
+    string Name,
+    string AccountNumber);
+</code></pre></div></div>
+
+<p>Create a comparer based on the account number:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var comparer =
+    EqualityComparer&lt;Customer&gt;.Create(
+        (x, y) =&gt;
+            x?.AccountNumber == y?.AccountNumber,
+        x =&gt; x.AccountNumber.GetHashCode());
+
+var customer1 =
+    new Customer(1, "John", "ACC1001");
+
+var customer2 =
+    new Customer(2, "David", "ACC1001");
+
+Console.WriteLine(
+    comparer.Equals(customer1, customer2));
+</code></pre></div></div>
+
+<p><strong>Expected output:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>True
+</code></pre></div></div>
+
+<p>The two objects have different IDs and names, but they are considered equal because their account numbers match.</p>
+
+<p>For production systems, ensure that the equality and hash-code selectors use consistent normalization and comparison rules. For example, decide explicitly whether account numbers are case-sensitive.</p>
+
+<h3 id="148-new-process-apis"><strong>14.8 New Process APIs</strong></h3>
+
+<p>.NET 11 expands process execution capabilities.</p>
+
+<p>New capabilities include:</p>
+
+<ul>
+  <li>Run-and-capture helpers.</li>
+  <li>Fire-and-forget process launches.</li>
+  <li>Improved process handle lifecycle management.</li>
+  <li>Suspended process startup.</li>
+  <li>Safer process lookup.</li>
+  <li>Process signaling on supported platforms.</li>
+</ul>
+
+<p>These additions can simplify applications that need to execute external commands.</p>
+
+<p>For example, an enterprise application might need to:</p>
+
+<ul>
+  <li>Run a shell script.</li>
+  <li>Execute a data migration utility.</li>
+  <li>Invoke a command-line tool.</li>
+  <li>Start an external integration process.</li>
+  <li>Monitor a background process.</li>
+</ul>
+
+<p>The new APIs provide more options for managing these workflows.</p>
+
+<h3 id="149-improved-dns-apis"><strong>14.9 Improved DNS APIs</strong></h3>
+
+<p>.NET 11 expands DNS capabilities through typed DNS record resolution APIs.</p>
+
+<p>The new APIs provide a more structured approach to DNS resolution across supported platforms.</p>
+
+<p>This can be useful when building:</p>
+
+<ul>
+  <li>Network monitoring tools.</li>
+  <li>Service discovery components.</li>
+  <li>Cloud infrastructure utilities.</li>
+  <li>Enterprise network diagnostics.</li>
+  <li>Custom connection-management systems.</li>
+</ul>
+
+<h3 id="1410-security-and-cryptography-improvements"><strong>14.10 Security and Cryptography Improvements</strong></h3>
+
+<p>.NET 11 includes additional security-related capabilities, including:</p>
+
+<ul>
+  <li>X25519 key exchange support.</li>
+  <li>Unpadded AES Key Wrap support.</li>
+  <li>TLS handshake hardening.</li>
+  <li>Improved certificate validation diagnostics.</li>
+  <li>Experimental Hybrid Public Key Encryption APIs.</li>
+</ul>
+
+<p>X25519 is an elliptic-curve Diffie-Hellman key exchange mechanism.</p>
+
+<p>These improvements are useful for applications that need modern cryptographic capabilities.</p>
+
+<p>However, cryptographic APIs should be implemented according to established security standards. Avoid designing custom cryptographic protocols.</p>
+
+<h2 id="15-improvements-in-aspnet-core-11"><strong>15. Improvements in ASP.NET Core 11</strong></h2>
+
+<p>Important for web and API developers</p>
+
+<p>ASP.NET Core is the primary framework for developing modern web applications and REST APIs in .NET.</p>
+
+<p>.NET 11 introduces improvements in several areas.</p>
+
+<p>Some notable enhancements include:</p>
+
+<ul>
+  <li>Asynchronous validation.</li>
+  <li>OpenAPI 3.2 support.</li>
+  <li>Blazor improvements.</li>
+  <li>SignalR enhancements.</li>
+  <li>Minimal API improvements.</li>
+  <li>Improved authentication and authorization.</li>
+  <li>Native OpenTelemetry tracing capabilities.</li>
+</ul>
+
+<p>Let’s explore some of these.</p>
+
+<h3 id="151-asynchronous-model-validation"><strong>15.1 Asynchronous Model Validation</strong></h3>
+
+<p>This is an important improvement for enterprise API development.</p>
+
+<p>Traditionally, ASP.NET Core model validation has primarily been synchronous.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public class CreateAccountRequest
+{
+    [Required]
+    public string AccountNumber { get; set; } = string.Empty;
+
+    [Required]
+    public string AccountHolder { get; set; } = string.Empty;
+}
+</code></pre></div></div>
+
+<p>This works well for straightforward validation.</p>
+
+<p>However, enterprise applications frequently need asynchronous validation.</p>
+
+<p>Examples include:</p>
+
+<ul>
+  <li>Checking whether an account already exists in a database.</li>
+  <li>Validating a customer against an external service.</li>
+  <li>Checking a transaction against a remote system.</li>
+  <li>Verifying an identifier against a third-party API.</li>
+</ul>
+
+<p>.NET 11 introduces asynchronous validation capabilities in the .NET libraries.</p>
+
+<p>These include:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">AsyncValidationAttribute</code></li>
+  <li><code class="language-plaintext highlighter-rouge">IAsyncValidatableObject</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Validator.ValidateObjectAsync()</code></li>
+  <li>Asynchronous options validation through <code class="language-plaintext highlighter-rouge">IAsyncStartupValidator</code></li>
+</ul>
+
+<h4 id="example-asynchronous-account-validation"><strong>Example: Asynchronous Account Validation</strong></h4>
+
+<p>Consider a service that checks whether an account number exists.</p>
+
+<p>First, define the validation model:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>using System.ComponentModel.DataAnnotations;
+
+public class AccountRequest : IAsyncValidatableObject
+{
+    public string AccountNumber { get; set; } = "";
+
+    public async ValueTask&lt;IEnumerable&lt;ValidationResult&gt;&gt;
+        ValidateAsync(
+            ValidationContext validationContext,
+            CancellationToken cancellationToken)
+    {
+        // Resolve the validation service
+        var service = validationContext.GetService(
+            typeof(IAccountValidationService))
+            as IAccountValidationService;
+
+        if (service is null)
+        {
+            throw new InvalidOperationException(
+                "Account validation service not registered.");
+        }
+
+        bool exists = await service.ExistsAsync(
+            AccountNumber,
+            cancellationToken);
+
+        if (!exists)
+        {
+            yield return new ValidationResult(
+                "Account number does not exist.",
+                [nameof(AccountNumber)]);
+        }
+    }
+}
+</code></pre></div></div>
+
+<p>An example service contract:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public interface IAccountValidationService
+{
+    Task&lt;bool&gt; ExistsAsync(
+        string accountNumber,
+        CancellationToken cancellationToken);
+}
+</code></pre></div></div>
+
+<p>You can then use the asynchronous validator:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var request = new AccountRequest
+{
+    AccountNumber = "ACC1001"
+};
+
+var context = new ValidationContext(request)
+{
+    ServiceProvider = serviceProvider
+};
+
+var results = new List&lt;ValidationResult&gt;();
+
+bool isValid = await Validator.ValidateObjectAsync(
+    request,
+    context,
+    results,
+    validateAllProperties: true);
+
+Console.WriteLine($"Valid: {isValid}");
+
+foreach (var result in results)
+{
+    Console.WriteLine(result.ErrorMessage);
+}
+</code></pre></div></div>
+
+<p><strong>Illustrative expected output when the account exists:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Valid: True
+</code></pre></div></div>
+
+<p><strong>Illustrative expected output when the account does not exist:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Valid: False
+Account number does not exist.
+</code></pre></div></div>
+
+<p>The account service implementation and dependency injection configuration must be supplied by the application.</p>
+
+<p><strong>Why is this important?</strong></p>
+
+<p>It provides a more natural validation model when validation requires asynchronous operations.</p>
+
+<p>Instead of forcing every remote or database check into a synchronous validation method, the application can use asynchronous APIs.</p>
+
+<p>For production applications, also consider cancellation, database query efficiency, validation timeouts, and avoiding duplicate database queries.</p>
+
+<h3 id="152-openapi-32-improvements"><strong>15.2 OpenAPI 3.2 Improvements</strong></h3>
+
+<p>OpenAPI is a standard for describing REST APIs.</p>
+
+<p>ASP.NET Core provides OpenAPI document generation capabilities, which are useful for:</p>
+
+<ul>
+  <li>API documentation.</li>
+  <li>Swagger UI integration.</li>
+  <li>API client generation.</li>
+  <li>Contract testing.</li>
+  <li>API governance.</li>
+</ul>
+
+<p>.NET 11 brings OpenAPI 3.2 support.</p>
+
+<p>This helps developers create API contracts using the latest supported OpenAPI specification.</p>
+
+<p>For example, an ASP.NET Core application can define an API endpoint:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+app.MapOpenApi();
+
+app.MapGet("/api/accounts/{id:int}",
+    (int id) =&gt;
+    {
+        return Results.Ok(new
+        {
+            AccountId = id,
+            AccountHolder = "John",
+            Balance = 5000
+        });
+    })
+    .WithName("GetAccount");
+
+app.Run();
+</code></pre></div></div>
+
+<p>The application can expose its generated OpenAPI document through the configured OpenAPI endpoint.</p>
+
+<p><strong>Why is it useful?</strong></p>
+
+<p>It makes API contracts easier to document and integrate into enterprise systems.</p>
+
+<p>Note that the OpenAPI document version and the ASP.NET Core runtime version are different concepts. Configure the desired OpenAPI output version explicitly when your integration requires it.</p>
+
+<h3 id="153-native-opentelemetry-tracing"><strong>15.3 Native OpenTelemetry Tracing</strong></h3>
+
+<p>Observability is essential for distributed applications.</p>
+
+<p>Consider an architecture with multiple microservices:</p>
+
+<p><img src="/assets/images/posts/2026/microservice-tracing.png" alt="" /></p>
+
+<p>Previously, developers commonly used additional instrumentation packages to collect ASP.NET Core request tracing information.</p>
+
+<p>ASP.NET Core 11 adds native OpenTelemetry semantic convention attributes to HTTP server activities.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing =&gt;
+        tracing.AddSource("Microsoft.AspNetCore")
+    );
+</code></pre></div></div>
+
+<p>The framework can provide attributes such as:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">http.request.method</code></li>
+  <li><code class="language-plaintext highlighter-rouge">url.path</code></li>
+  <li><code class="language-plaintext highlighter-rouge">http.response.status_code</code></li>
+  <li><code class="language-plaintext highlighter-rouge">server.address</code></li>
+</ul>
+
+<p>This makes distributed tracing easier to configure.</p>
+
+<p><strong>Real-world benefits:</strong></p>
+
+<ul>
+  <li>Track API request execution.</li>
+  <li>Identify slow endpoints.</li>
+  <li>Investigate failures across microservices.</li>
+  <li>Understand service dependencies.</li>
+  <li>Improve production monitoring.</li>
+</ul>
+
+<p>You still need an exporter or suitable telemetry pipeline to send and visualize the collected traces.</p>
+
+<h3 id="154-improved-output-caching"><strong>15.4 Improved Output Caching</strong></h3>
+
+<p>Output caching is useful for improving API performance.</p>
+
+<p>Consider an endpoint that returns product categories.</p>
+
+<p>If the underlying data changes infrequently, you may not need to execute the same database query for every request.</p>
+
+<p>ASP.NET Core provides output caching policies.</p>
+
+<p>.NET 11 adds <code class="language-plaintext highlighter-rouge">IOutputCachePolicyProvider</code>, which allows applications to implement custom policy selection logic.</p>
+
+<p>This can be useful when caching policies depend on:</p>
+
+<ul>
+  <li>Tenant configuration.</li>
+  <li>External configuration sources.</li>
+  <li>Database settings.</li>
+  <li>Dynamically selected policies.</li>
+</ul>
+
+<p>For example, a multi-tenant application might need different caching policies for different customer groups.</p>
+
+<p>This is more flexible than relying exclusively on static named policies.</p>
+
+<h3 id="155-blazor-and-signalr-improvements"><strong>15.5 Blazor and SignalR Improvements</strong></h3>
+
+<p>.NET 11 also includes improvements in Blazor and SignalR.</p>
+
+<p>Blazor continues to evolve as a framework for building interactive web applications using C#.</p>
+
+<p>SignalR provides real-time communication between servers and clients.</p>
+
+<p>These improvements are useful for:</p>
+
+<ul>
+  <li>Real-time dashboards.</li>
+  <li>Banking transaction monitoring.</li>
+  <li>Notification systems.</li>
+  <li>Live operational monitoring.</li>
+  <li>Collaborative applications.</li>
+</ul>
+
+<p>.NET 11 also introduces experimental Blazor AI components that integrate with the Agent User Interaction Protocol (AG-UI), supporting more advanced agentic web experiences.</p>
+
+<p>Because these AI components are experimental, evaluate their maturity before using them in production applications.</p>
+
+<h2 id="16-whats-new-in-net-sdk-and-developer-tooling"><strong>16. What’s New in .NET SDK and Developer Tooling?</strong></h2>
+
+<p>The .NET SDK is used to build, test, publish, and manage .NET applications.</p>
+
+<p>.NET 11 brings improvements to developer productivity.</p>
+
+<h3 id="161-nativeaot-cli-host"><strong>16.1 NativeAOT CLI Host</strong></h3>
+
+<p>The .NET CLI itself benefits from NativeAOT improvements.</p>
+
+<p>The CLI supports a NativeAOT execution path for its command surface, reducing managed startup overhead.</p>
+
+<p>This is particularly interesting because developers execute CLI commands frequently.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet --info
+dotnet build
+dotnet test
+dotnet publish
+</code></pre></div></div>
+
+<p>Reducing CLI startup overhead can improve the everyday development experience.</p>
+
+<h3 id="162-warm-msbuild-server"><strong>16.2 Warm MSBuild Server</strong></h3>
+
+<p>MSBuild is the build engine used by .NET projects.</p>
+
+<p>.NET 11 enables a warm MSBuild server by default.</p>
+
+<p>The server can remain available between build operations, reducing repeated startup and initialization work.</p>
+
+<p>This is particularly helpful when working with large solutions containing multiple projects.</p>
+
+<h3 id="163-improved-dotnet-test"><strong>16.3 Improved dotnet test</strong></h3>
+
+<p>Testing is an important part of enterprise development.</p>
+
+<p>.NET 11 introduces additional testing capabilities, including:</p>
+
+<ul>
+  <li>Improved test execution options.</li>
+  <li>Better live test progress.</li>
+  <li>Per-assembly test counts.</li>
+  <li>Additional test timeout controls.</li>
+  <li>Improved support for mobile platform testing.</li>
+  <li>Enhanced test filtering and exclusion options.</li>
+</ul>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet test
+</code></pre></div></div>
+
+<p>You can also configure a timeout:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet test --timeout 300
+</code></pre></div></div>
+
+<p>The timeout is expressed in seconds.</p>
+
+<p>This can be useful in CI/CD pipelines where you need to prevent a test suite from running indefinitely.</p>
+
+<h3 id="164-file-based-c-applications"><strong>16.4 File-Based C# Applications</strong></h3>
+
+<p>.NET 11 improves support for file-based applications.</p>
+
+<p>This makes it easier to write small C# applications without maintaining a traditional project structure for every experiment.</p>
+
+<p>File-based apps can use directives such as:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>#:package Newtonsoft.Json
+
+using Newtonsoft.Json;
+
+var customer = new
+{
+    Id = 101,
+    Name = "John"
+};
+
+Console.WriteLine(
+    JsonConvert.SerializeObject(customer));
+</code></pre></div></div>
+
+<p>Save the file as <code class="language-plaintext highlighter-rouge">Customer.cs</code> and run it with:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet run Customer.cs
+</code></pre></div></div>
+
+<p>The SDK supports additional file-based application capabilities, including <code class="language-plaintext highlighter-rouge">#:include</code> for splitting an application across multiple files.</p>
+
+<p>This is useful for:</p>
+
+<ul>
+  <li>Learning C#.</li>
+  <li>Automation scripts.</li>
+  <li>Quick experiments.</li>
+  <li>Developer utilities.</li>
+  <li>Small command-line tools.</li>
+</ul>
+
+<p>For larger enterprise systems, a conventional <code class="language-plaintext highlighter-rouge">.csproj</code>-based project remains the better choice.</p>
+
+<h2 id="17-whats-new-in-net-maui-11"><strong>17. What’s New in .NET MAUI 11?</strong></h2>
+
+<p>.NET MAUI is Microsoft’s cross-platform framework for developing applications using C# and .NET.</p>
+
+<p>It supports applications for:</p>
+
+<ul>
+  <li>Android.</li>
+  <li>iOS.</li>
+  <li>macOS.</li>
+  <li>Windows.</li>
+</ul>
+
+<p>.NET 11 brings several improvements to MAUI.</p>
+
+<p>One important change is that MAUI adopts CoreCLR as its default runtime.</p>
+
+<p>This brings the standard .NET runtime experience more consistently to mobile and desktop application development.</p>
+
+<p>Other improvements include:</p>
+
+<ul>
+  <li>Better XAML iteration.</li>
+  <li>Improved native controls.</li>
+  <li>Development workflow enhancements.</li>
+  <li>NativeAOT-related improvements for supported Apple platforms.</li>
+</ul>
+
+<h3 id="what-does-this-mean-for-developers"><strong>What does this mean for developers?</strong></h3>
+
+<p>If you are building cross-platform applications using .NET MAUI, you can benefit from improved runtime consistency and tooling.</p>
+
+<p>For example, you can use a shared business logic layer:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>BankingApp
+│
+├── BankingApp.Core
+│   ├── Models
+│   ├── Services
+│   └── Interfaces
+│
+├── BankingApp.Mobile
+│   ├── Android
+│   ├── iOS
+│   └── macOS
+│
+└── BankingApp.Windows
+</code></pre></div></div>
+
+<p>The shared business logic can be reused across supported platforms.</p>
+
+<h2 id="18-ai-and-agentic-application-development-in-net-11"><strong>18. AI and Agentic Application Development in .NET 11</strong></h2>
+
+<p>Artificial intelligence and agentic AI are becoming important areas of software engineering.</p>
+
+<p>.NET 11 continues to improve the ecosystem for building AI-powered applications.</p>
+
+<p>Microsoft’s .NET ecosystem includes several important technologies.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Technology</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Microsoft.Extensions.AI</td>
+      <td>Provides abstractions for integrating AI models.</td>
+    </tr>
+    <tr>
+      <td>Model Context Protocol (MCP)</td>
+      <td>Enables AI applications to interact with external tools and resources through a standardized protocol.</td>
+    </tr>
+    <tr>
+      <td>Microsoft Agent Framework</td>
+      <td>Supports building AI agents and workflows.</td>
+    </tr>
+    <tr>
+      <td>.NET Skills</td>
+      <td>Provides .NET-specific guidance for AI-assisted development.</td>
+    </tr>
+    <tr>
+      <td>.NET MAUI DevFlow</td>
+      <td>Helps inspect and test running MAUI applications.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="181-microsoftextensionsai"><strong>18.1 Microsoft.Extensions.AI</strong></h3>
+
+<p>Microsoft.Extensions.AI provides abstractions for integrating AI models into .NET applications.</p>
+
+<p>For example, a banking application might use an AI model to:</p>
+
+<ul>
+  <li>Summarize customer communications.</li>
+  <li>Classify incoming emails.</li>
+  <li>Extract information from unstructured documents.</li>
+  <li>Generate operational summaries.</li>
+  <li>Assist with customer support.</li>
+</ul>
+
+<p>The important benefit is that applications can work with common AI abstractions rather than tightly coupling every component to one provider.</p>
+
+<h3 id="182-model-context-protocol-mcp"><strong>18.2 Model Context Protocol (MCP)</strong></h3>
+
+<p>MCP provides a standardized approach for connecting AI applications with external tools and resources.</p>
+
+<p>For example, an AI assistant could interact with:</p>
+
+<ul>
+  <li>Customer information services.</li>
+  <li>Internal documentation.</li>
+  <li>Case management systems.</li>
+  <li>Transaction lookup services.</li>
+  <li>Monitoring systems.</li>
+</ul>
+
+<p>A typical architecture might look like this:</p>
+
+<p><img src="/assets/images/posts/2026/csharp-mcp.png" alt="" /></p>
+
+<h3 id="183-microsoft-agent-framework"><strong>18.3 Microsoft Agent Framework</strong></h3>
+
+<p>The Microsoft Agent Framework provides capabilities for developing AI agents and workflows.</p>
+
+<p>An agent can use an AI model, invoke approved tools, process results, and coordinate multiple steps.</p>
+
+<p>For example, consider an email-to-alert application:</p>
+
+<ol>
+  <li>Read an incoming email.</li>
+  <li>Extract the account number.</li>
+  <li>Extract the case number.</li>
+  <li>Identify the account holder.</li>
+  <li>Determine the reason for suspicion.</li>
+  <li>Validate the extracted information.</li>
+  <li>Create an alert.</li>
+  <li>Send the result to a case management system.</li>
+</ol>
+
+<p>This is a practical example of applying agentic AI to enterprise workflows.</p>
+
+<p>However, the application should retain deterministic validation, authorization, audit logging, and human approval where required. An AI model should not independently make high-impact banking decisions.</p>
+
+<h1 id="part-iii-building-a-practical-net-11-application"><strong>Part III: Building a Practical .NET 11 Application</strong></h1>
+
+<h2 id="19-practical-project-banking-transaction-processing-api"><strong>19. Practical Project: Banking Transaction Processing API</strong></h2>
+
+<p>Now let’s bring several of the new features together in a small application.</p>
+
+<p>We will create a banking transaction processing example using:</p>
+
+<ul>
+  <li>.NET 11.</li>
+  <li>C# 15.</li>
+  <li>ASP.NET Core Minimal APIs.</li>
+  <li>Union types.</li>
+  <li>Closed hierarchies.</li>
+  <li>Collection expressions.</li>
+  <li>Pattern matching.</li>
+</ul>
+
+<h3 id="191-project-structure"><strong>19.1 Project Structure</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>BankingTransactionApi/
+│
+├── BankingTransactionApi.csproj
+│
+├── Program.cs
+│
+├── Models/
+│   ├── Transaction.cs
+│   └── TransactionResult.cs
+│
+├── Services/
+│   └── TransactionService.cs
+│
+└── README.md
+</code></pre></div></div>
+
+<h3 id="192-create-the-project"><strong>19.2 Create the Project</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet new web -n BankingTransactionApi \
+    --framework net11.0
+
+cd BankingTransactionApi
+</code></pre></div></div>
+
+<h3 id="193-create-the-transaction-model"><strong>19.3 Create the Transaction Model</strong></h3>
+
+<p>File: <code class="language-plaintext highlighter-rouge">Models/Transaction.cs</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>namespace BankingTransactionApi.Models;
+
+public sealed record Transaction(
+    int Id,
+    string AccountNumber,
+    decimal Amount,
+    string Description);
+</code></pre></div></div>
+
+<h3 id="194-create-the-union-result"><strong>19.4 Create the Union Result</strong></h3>
+
+<p>File: <code class="language-plaintext highlighter-rouge">Models/TransactionResult.cs</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>namespace BankingTransactionApi.Models;
+
+public sealed record TransactionSuccess(
+    int TransactionId,
+    decimal Amount);
+
+public sealed record TransactionRejected(
+    string Reason);
+
+public sealed record TransactionNotFound(
+    int TransactionId);
+
+public union TransactionResult(
+    TransactionSuccess,
+    TransactionRejected,
+    TransactionNotFound);
+</code></pre></div></div>
+
+<p>The union represents three possible outcomes of a transaction operation.</p>
+
+<h3 id="195-create-the-transaction-service"><strong>19.5 Create the Transaction Service</strong></h3>
+
+<p>File: <code class="language-plaintext highlighter-rouge">Services/TransactionService.cs</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>using BankingTransactionApi.Models;
+
+namespace BankingTransactionApi.Services;
+
+public class TransactionService
+{
+    private readonly List&lt;Transaction&gt; _transactions =
+    [
+        new(
+            101,
+            "ACC1001",
+            500,
+            "Electricity Bill"),
+
+        new(
+            102,
+            "ACC1002",
+            1500,
+            "Rent Payment"),
+
+        new(
+            103,
+            "ACC1003",
+            250,
+            "Internet Bill")
+    ];
+
+    public TransactionResult Process(
+        int transactionId)
+    {
+        var transaction = _transactions.FirstOrDefault(
+            t =&gt; t.Id == transactionId);
+
+        if (transaction is null)
+        {
+            return new TransactionNotFound(
+                transactionId);
+        }
+
+        if (transaction.Amount &gt; 10000)
+        {
+            return new TransactionRejected(
+                "Transaction exceeds the allowed limit.");
+        }
+
+        return new TransactionSuccess(
+            transaction.Id,
+            transaction.Amount);
+    }
+}
+</code></pre></div></div>
+
+<h3 id="196-configure-the-minimal-api"><strong>19.6 Configure the Minimal API</strong></h3>
+
+<p>File: <code class="language-plaintext highlighter-rouge">Program.cs</code></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>using BankingTransactionApi.Models;
+using BankingTransactionApi.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton&lt;TransactionService&gt;();
+
+var app = builder.Build();
+
+app.MapGet(
+    "/api/transactions/{id:int}",
+    (int id, TransactionService service) =&gt;
+    {
+        TransactionResult result =
+            service.Process(id);
+
+        return result switch
+        {
+            TransactionSuccess success =&gt;
+                Results.Ok(new
+                {
+                    Message = "Transaction processed",
+                    success.TransactionId,
+                    success.Amount
+                }),
+
+            TransactionRejected rejected =&gt;
+                Results.BadRequest(new
+                {
+                    Message = rejected.Reason
+                }),
+
+            TransactionNotFound missing =&gt;
+                Results.NotFound(new
+                {
+                    Message =
+                        $"Transaction {missing.TransactionId} not found."
+                })
+        };
+    });
+
+app.Run();
+</code></pre></div></div>
+
+<h3 id="197-run-the-application"><strong>19.7 Run the Application</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet run
+</code></pre></div></div>
+
+<h3 id="198-test-the-api"><strong>19.8 Test the API</strong></h3>
+
+<p>Use your browser, Postman, or curl.</p>
+
+<p><strong>Request 1: Existing transaction</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GET /api/transactions/101
+</code></pre></div></div>
+
+<p>Expected response:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{
+  "message": "Transaction processed",
+  "transactionId": 101,
+  "amount": 500
+}
+</code></pre></div></div>
+
+<p>HTTP status:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>200 OK
+</code></pre></div></div>
+
+<p><strong>Request 2: Transaction not found</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GET /api/transactions/999
+</code></pre></div></div>
+
+<p>Expected response:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{
+  "message": "Transaction 999 not found."
+}
+</code></pre></div></div>
+
+<p>HTTP status:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>404 Not Found
+</code></pre></div></div>
+
+<h3 id="199-what-have-we-achieved"><strong>19.9 What Have We Achieved?</strong></h3>
+
+<p>In this small example, we used:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>C# 15 / .NET 11 feature</th>
+      <th>Application</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Union types</td>
+      <td>Represent different transaction outcomes.</td>
+    </tr>
+    <tr>
+      <td>Pattern matching</td>
+      <td>Handle all transaction outcomes.</td>
+    </tr>
+    <tr>
+      <td>Collection expressions</td>
+      <td>Initialize transaction collections.</td>
+    </tr>
+    <tr>
+      <td>ASP.NET Core Minimal APIs</td>
+      <td>Expose the REST endpoint.</td>
+    </tr>
+    <tr>
+      <td>Dependency injection</td>
+      <td>Register the transaction service.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>This demonstrates how the newer language features can help create more expressive business logic.</p>
+
+<p><strong>Production consideration:</strong> This example is an in-memory demonstration, not a complete banking transaction engine. A production implementation would need database persistence, authentication, authorization, transaction isolation, idempotency, audit trails, concurrency controls, and proper monetary validation.</p>
+
+<h1 id="part-iv-migration-and-adoption-strategy"><strong>Part IV: Migration and Adoption Strategy</strong></h1>
+
+<h2 id="20-how-to-upgrade-an-existing-net-application-to-net-11"><strong>20. How to Upgrade an Existing .NET Application to .NET 11</strong></h2>
+
+<p>If you already have an application running on .NET 8, .NET 9, or .NET 10, you can plan an upgrade to .NET 11.</p>
+
+<p>Here is a practical upgrade process.</p>
+
+<h3 id="step-1-install-the-net-11-sdk-1"><strong>Step 1: Install the .NET 11 SDK</strong></h3>
+
+<p>Download and install the SDK.</p>
+
+<p>Verify:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet --version
+</code></pre></div></div>
+
+<h3 id="step-2-update-the-target-framework"><strong>Step 2: Update the Target Framework</strong></h3>
+
+<p>Open your existing <code class="language-plaintext highlighter-rouge">.csproj</code> file.</p>
+
+<p>Change:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+</code></pre></div></div>
+
+<p>To:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;TargetFramework&gt;net11.0&lt;/TargetFramework&gt;
+</code></pre></div></div>
+
+<h3 id="step-3-update-nuget-packages"><strong>Step 3: Update NuGet Packages</strong></h3>
+
+<p>Check your existing dependencies:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet list package
+</code></pre></div></div>
+
+<p>Update packages where compatible versions are available.</p>
+
+<p>For example:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet add package Microsoft.EntityFrameworkCore
+</code></pre></div></div>
+
+<p>For enterprise applications, explicitly manage package versions rather than automatically upgrading every dependency.</p>
+
+<h3 id="step-4-restore-dependencies"><strong>Step 4: Restore Dependencies</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet restore
+</code></pre></div></div>
+
+<h3 id="step-5-build-the-application"><strong>Step 5: Build the Application</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet build
+</code></pre></div></div>
+
+<h3 id="step-6-run-unit-tests"><strong>Step 6: Run Unit Tests</strong></h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dotnet test
+</code></pre></div></div>
+
+<h3 id="step-7-check-breaking-changes"><strong>Step 7: Check Breaking Changes</strong></h3>
+
+<p>Review Microsoft’s official .NET 11 breaking changes documentation.</p>
+
+<p>Pay particular attention to:</p>
+
+<ul>
+  <li>Runtime behavior changes.</li>
+  <li>API compatibility.</li>
+  <li>Dependency compatibility.</li>
+  <li>Serialization behavior.</li>
+  <li>ASP.NET Core changes.</li>
+  <li>Native dependencies.</li>
+  <li>Container base images.</li>
+</ul>
+
+<h3 id="step-8-test-performance"><strong>Step 8: Test Performance</strong></h3>
+
+<p>Run performance tests before and after upgrading.</p>
+
+<p>Measure:</p>
+
+<ul>
+  <li>API response time.</li>
+  <li>Throughput.</li>
+  <li>Memory consumption.</li>
+  <li>CPU utilization.</li>
+  <li>Garbage collection.</li>
+  <li>Application startup time.</li>
+</ul>
+
+<p>Do not assume that upgrading the runtime automatically improves every workload.</p>
+
+<h2 id="21-net-10-vs-net-11-comparison"><strong>21. .NET 10 vs .NET 11: Comparison</strong></h2>
+
+<p>.NET 10 and .NET 11 are both important releases, but they serve different upgrade and lifecycle considerations.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Area</th>
+      <th>.NET 10</th>
+      <th>.NET 11</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Release year</td>
+      <td>2025</td>
+      <td>2026</td>
+    </tr>
+    <tr>
+      <td>Support type</td>
+      <td>LTS</td>
+      <td>STS</td>
+    </tr>
+    <tr>
+      <td>Support duration</td>
+      <td>3 years</td>
+      <td>2 years</td>
+    </tr>
+    <tr>
+      <td>C# language version</td>
+      <td>C# 14</td>
+      <td>C# 15</td>
+    </tr>
+    <tr>
+      <td>Runtime</td>
+      <td>Previous runtime generation</td>
+      <td>Runtime-native async and further JIT improvements</td>
+    </tr>
+    <tr>
+      <td>ASP.NET Core</td>
+      <td>.NET 10 capabilities</td>
+      <td>.NET 11 capabilities</td>
+    </tr>
+    <tr>
+      <td>AI development</td>
+      <td>Existing AI ecosystem</td>
+      <td>Further agentic development improvements</td>
+    </tr>
+    <tr>
+      <td>JSON</td>
+      <td>.NET 10 JSON capabilities</td>
+      <td>Expanded JSON and union support</td>
+    </tr>
+    <tr>
+      <td>SDK</td>
+      <td>.NET 10 SDK</td>
+      <td>Improved NativeAOT CLI and MSBuild tooling</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="211-should-you-choose-net-10-or-net-11"><strong>21.1 Should You Choose .NET 10 or .NET 11?</strong></h3>
+
+<p>.NET 11 offers the newest capabilities, but newer does not automatically mean it is the best choice for every enterprise application.</p>
+
+<p>.NET 10 is an LTS release with three years of support.</p>
+
+<p>.NET 11 is an STS release with two years of support.</p>
+
+<p>For enterprise applications requiring longer support periods and fewer major framework upgrades, .NET 10 may be a better choice.</p>
+
+<p>For applications that need C# 15, the latest runtime improvements, or the newest framework capabilities, .NET 11 is worth evaluating.</p>
+
+<p>You should also consider your organization’s support policy, third-party package compatibility, deployment environment, and upgrade schedule.</p>
+
+<h2 id="22-important-considerations-for-enterprise-developers"><strong>22. Important Considerations for Enterprise Developers</strong></h2>
+
+<p>Although C# 15 and .NET 11 introduce exciting features, enterprise adoption requires proper evaluation.</p>
+
+<p>Here are some recommendations.</p>
+
+<h3 id="221-dont-upgrade-everything-at-once"><strong>22.1 Don’t Upgrade Everything at Once</strong></h3>
+
+<p>Start with a small application or service.</p>
+
+<p>Validate the framework upgrade before applying it to your entire system.</p>
+
+<h3 id="222-use-union-types-for-explicit-business-outcomes"><strong>22.2 Use Union Types for Explicit Business Outcomes</strong></h3>
+
+<p>Union types can help model different business outcomes without relying on loosely typed objects.</p>
+
+<p>They are particularly useful for domain-driven design and business-oriented services.</p>
+
+<h3 id="223-use-closed-hierarchies-for-controlled-domain-models"><strong>22.3 Use Closed Hierarchies for Controlled Domain Models</strong></h3>
+
+<p>When your application has a known set of states or variants, closed hierarchies can help enforce the intended domain model.</p>
+
+<h3 id="224-evaluate-runtime-improvements-with-benchmarks"><strong>22.4 Evaluate Runtime Improvements with Benchmarks</strong></h3>
+
+<p>Use tools such as:</p>
+
+<ul>
+  <li>BenchmarkDotNet.</li>
+  <li>dotnet-counters.</li>
+  <li>dotnet-trace.</li>
+  <li>OpenTelemetry.</li>
+  <li>Application performance monitoring platforms.</li>
+</ul>
+
+<p>Measure real application workloads.</p>
+
+<h3 id="225-use-asynchronous-apis-properly"><strong>22.5 Use Asynchronous APIs Properly</strong></h3>
+
+<p>The new asynchronous validation capabilities are useful, but avoid unnecessary asynchronous operations.</p>
+
+<p>Use cancellation tokens, proper error handling, and sensible timeouts.</p>
+
+<h3 id="226-be-careful-with-preview-features"><strong>22.6 Be Careful with Preview Features</strong></h3>
+
+<p>Memory safety and experimental AI-related features should be evaluated separately from generally available functionality.</p>
+
+<p>Do not introduce preview features into critical production systems without understanding their support and compatibility implications.</p>
+
+<h2 id="23-summary-the-most-important-features-to-learn"><strong>23. Summary: The Most Important Features to Learn</strong></h2>
+
+<p>Here is my recommended learning priority for developers working with C# and .NET.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Priority</th>
+      <th>Feature</th>
+      <th>Why learn it?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Union Types</td>
+      <td>Better modeling of business outcomes.</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Closed Hierarchies</td>
+      <td>More controlled inheritance and exhaustive pattern matching.</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Collection Expression Arguments</td>
+      <td>Cleaner collection initialization.</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Async Validation</td>
+      <td>Better enterprise API validation.</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Runtime Async</td>
+      <td>Understand modern async performance improvements.</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>OpenTelemetry</td>
+      <td>Better distributed application observability.</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>JSON and JSONL</td>
+      <td>More efficient integration and data processing.</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>LINQ FullJoin</td>
+      <td>Simplified data reconciliation.</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>Extension Indexers</td>
+      <td>More expressive collection APIs.</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>NativeAOT</td>
+      <td>Efficient deployment and startup scenarios.</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>Memory Safety</td>
+      <td>Better understanding of low-level programming.</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>AI and Agent Framework</td>
+      <td>Build modern AI-powered applications.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="24-conclusion"><strong>24. Conclusion</strong></h2>
+
+<p>C# 15 and .NET 11 bring meaningful improvements to the .NET ecosystem.</p>
+
+<p>C# 15 focuses on making the language more expressive and improving how developers model data and business logic.</p>
+
+<p>Some of its most interesting additions include:</p>
+
+<ul>
+  <li>Union types.</li>
+  <li>Closed hierarchies.</li>
+  <li>Collection expression arguments.</li>
+  <li>Extension indexers.</li>
+  <li>Labeled <code class="language-plaintext highlighter-rouge">break</code> and <code class="language-plaintext highlighter-rouge">continue</code>.</li>
+  <li>Updated memory safety rules.</li>
+</ul>
+
+<p>.NET 11 focuses on improving the underlying platform.</p>
+
+<p>Its important enhancements include:</p>
+
+<ul>
+  <li>Runtime-native async.</li>
+  <li>JIT compiler optimizations.</li>
+  <li>NativeAOT improvements.</li>
+  <li>Zstandard compression.</li>
+  <li>Improved JSON serialization.</li>
+  <li>New numeric APIs.</li>
+  <li>Asynchronous validation.</li>
+  <li>OpenTelemetry improvements.</li>
+  <li>Enhanced developer tooling.</li>
+  <li>Improved AI and agentic application development capabilities.</li>
+</ul>
+
+<p>For developers building enterprise applications, microservices, REST APIs, and cloud-native systems, these improvements provide new opportunities to write cleaner, more maintainable, and more efficient applications.</p>
+
+<p><strong>My recommendation:</strong> Start by learning union types, closed hierarchies, asynchronous validation, and the runtime improvements. Then experiment with the new libraries and AI capabilities using a practical ASP.NET Core application.</p>
+
+<p>The best way to understand a new language or framework release is not simply to read its documentation, but to apply its features to real-world problems.</p>]]></content><author><name>Mahedee Hasan</name></author><category term=".NET" /><category term="C#" /><category term="ASP.NET Core" /><category term="dotnet" /><category term="dotnet11" /><category term="csharp" /><category term="csharp15" /><category term="union-types" /><category term="closed-hierarchies" /><category term="collection-expressions" /><category term="extension-indexers" /><category term="memory-safety" /><category term="aspnetcore" /><summary type="html"><![CDATA[Discover the new features in C# 15 and .NET 11, including union types, closed hierarchies, collection expression arguments, extension indexers, labeled break/continue, memory safety improvements, and more.]]></summary></entry><entry><title type="html">Serverless Image Processing with AWS Step Functions, Lambda, Rekognition and C#</title><link href="https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp/" rel="alternate" type="text/html" title="Serverless Image Processing with AWS Step Functions, Lambda, Rekognition and C#" /><published>2026-08-10T00:00:00-04:00</published><updated>2026-08-10T00:00:00-04:00</updated><id>https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp</id><content type="html" xml:base="https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp/"><![CDATA[<p>Serverless workflows let you chain small, single-purpose functions without managing servers. AWS Step Functions orchestrates those functions as a state machine, handling branching, passing data between steps and showing every execution visually. In this tutorial we build a complete event-driven image pipeline: every image uploaded to S3 automatically starts a workflow that detects labels with Amazon Rekognition, saves them to DynamoDB and creates a thumbnail in a second bucket.</p>
 
 <h2 id="what-well-build">What We’ll Build</h2>
 
@@ -14980,535 +17719,4 @@ jobs:
   <li><strong>GitHub Actions</strong> automates enforcement through CI/CD.</li>
 </ul>
 
-<p>The ultimate goal is to make security and compliance an automated part of development rather than relying entirely on manual reviews before production deployment.</p>]]></content><author><name>Mahedee Hasan</name></author><category term="DevOps" /><category term="Cloud Computing" /><category term="Security" /><category term="policy-as-code" /><category term="terraform" /><category term="github-copilot" /><category term="github-actions" /><category term="compliance" /><category term="infrastructure-as-code" /><category term="cloud-security" /><summary type="html"><![CDATA[Implement automated Terraform security policies using Checkov, tfsec, GitHub Actions and GitHub Copilot. This guide covers built-in and custom checks, policy testing, CI enforcement and an enterprise-ready scanning architecture.]]></summary></entry><entry><title type="html">Policy as Code (PaC) and how to implement it using GitHub Copilot</title><link href="https://mahedee.net/policy-as-code-pac-with-github-copilot/" rel="alternate" type="text/html" title="Policy as Code (PaC) and how to implement it using GitHub Copilot" /><published>2026-04-01T00:00:00-04:00</published><updated>2026-04-01T00:00:00-04:00</updated><id>https://mahedee.net/policy-as-code-pac-with-github-copilot</id><content type="html" xml:base="https://mahedee.net/policy-as-code-pac-with-github-copilot/"><![CDATA[<p><strong>Policy as Code (PaC)</strong> is an approach where you define organizational rules, security requirements, compliance standards, and technical governance policies in code rather than relying on manual reviews or documentation.</p>
-
-<p>These policies are automatically evaluated by software tools and enforced during the development, deployment, or runtime process.</p>
-
-<p>In simple terms:</p>
-
-<blockquote>
-  <p>Instead of telling developers what they should or should not do through documentation, you write executable rules that automatically check whether they are following those rules.</p>
-</blockquote>
-
-<p>GitHub Copilot can help you <strong>design, write, explain, test, and maintain these policies</strong>. However, Copilot is not the policy enforcement engine. You need a policy engine such as Open Policy Agent (OPA) to evaluate and enforce them.</p>
-
-<h2 id="1-why-do-we-need-policy-as-code"><strong>1. Why do we need Policy as Code?</strong></h2>
-
-<p>Imagine you are working on an enterprise banking application.</p>
-
-<p>Your organization has the following security and development policies:</p>
-
-<ul>
-  <li>All APIs must use authentication and authorization.</li>
-  <li>Developers cannot hardcode passwords, API keys, or secrets.</li>
-  <li>Production databases must not be publicly accessible.</li>
-  <li>All REST APIs must implement proper error handling.</li>
-  <li>Every production deployment must pass security checks.</li>
-  <li>All services must have appropriate logging and monitoring.</li>
-  <li>Developers must not deploy unapproved infrastructure.</li>
-</ul>
-
-<p>Traditionally, these policies might exist in Word documents, Confluence pages, or organizational guidelines.</p>
-
-<p>The problem is that developers may forget them, reviewers may miss violations, and different teams may interpret the policies differently.</p>
-
-<p>With Policy as Code, you convert these requirements into executable rules.</p>
-
-<p><strong>Traditional approach vs Policy as Code</strong></p>
-
-<p>Traditional</p>
-
-<p><img src="/assets/images/posts/2026/traditional.jpeg" alt="Traditional" /></p>
-
-<ul>
-  <li>Manual reviews</li>
-  <li>Documentation-based rules</li>
-  <li>Human-dependent enforcement</li>
-  <li>Inconsistent compliance</li>
-</ul>
-
-<p>Policy as Code</p>
-
-<p><img src="/assets/images/posts/2026/policy-as-code.jpeg" alt="Policy as Code" /></p>
-
-<ul>
-  <li>Automated validation</li>
-  <li>Executable rules</li>
-  <li>Consistent enforcement</li>
-  <li>Auditable compliance</li>
-</ul>
-
-<h2 id="2-how-does-policy-as-code-work"><strong>2. How does Policy as Code work?</strong></h2>
-
-<p>A typical Policy as Code architecture looks like this:</p>
-
-<p><img src="/assets/images/posts/2026/policy-as-code-arch.png" alt="Policy as Code Architecture" /></p>
-
-<p>The important point is that policies are checked automatically, consistently, and repeatedly.</p>
-
-<h2 id="3-example-enforce-kubernetes-security-policies"><strong>3. Example: Enforce Kubernetes security policies</strong></h2>
-
-<p>Let’s build a practical example using GitHub Copilot, Open Policy Agent (OPA), Rego, Conftest, and GitHub Actions.</p>
-
-<p>Imagine your banking organization has a policy:</p>
-
-<p><strong>Every Kubernetes application deployment must run containers as a non-root user.</strong></p>
-
-<p>In other words:</p>
-
-<ul>
-  <li>Containers must not run as root.</li>
-  <li>Every container must explicitly set <code class="language-plaintext highlighter-rouge">runAsNonRoot: true</code>.</li>
-  <li>If a developer forgets this configuration, the deployment must fail the CI/CD pipeline.</li>
-</ul>
-
-<p>We will automate this requirement.</p>
-
-<h3 id="step-1-create-the-project-structure"><strong>Step 1: Create the project structure</strong></h3>
-
-<p>Create a GitHub repository called <code class="language-plaintext highlighter-rouge">policy-as-code-demo</code>.</p>
-
-<p>Organize it like this:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>policy-as-code-demo/
-│
-├── .github/
-│   ├── workflows/
-│   │   └── policy-validation.yml
-│   └── copilot-instructions.md
-│
-├── policy/
-│   └── deployment.rego
-│
-├── k8s/
-│   └── deployment.yaml
-│
-└── README.md
-</code></pre></div></div>
-
-<h3 id="step-2-write-the-kubernetes-deployment"><strong>Step 2: Write the Kubernetes deployment</strong></h3>
-
-<p>Create <code class="language-plaintext highlighter-rouge">k8s/deployment.yaml</code>.</p>
-
-<p>Initially, let’s assume a developer creates this deployment:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: banking-api
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: banking-api
-  template:
-    metadata:
-      labels:
-        app: banking-api
-    spec:
-      containers:
-        - name: banking-api
-          image: banking-api:1.0
-          ports:
-            - containerPort: 8080
-</code></pre></div></div>
-
-<p>Notice that the developer has not configured <code class="language-plaintext highlighter-rouge">runAsNonRoot</code>.</p>
-
-<p>This violates our organization’s security policy.</p>
-
-<h3 id="step-3-define-the-policy-using-rego"><strong>Step 3: Define the policy using Rego</strong></h3>
-
-<p>Now create <code class="language-plaintext highlighter-rouge">policy/deployment.rego</code>.</p>
-
-<p>Rego is the declarative policy language used by OPA.</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>package main
-
-deny contains msg if {
-    input.kind == "Deployment"
-
-    some container in input.spec.template.spec.containers
-
-    not container.securityContext.runAsNonRoot
-
-    msg := sprintf(
-        "Container '%s' must set runAsNonRoot to true",
-        [container.name]
-    )
-}
-</code></pre></div></div>
-
-<p>Let’s understand the important parts:</p>
-
-<table>
-  <thead>
-    <tr>
-      <th>Rego statement</th>
-      <th>Purpose</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code class="language-plaintext highlighter-rouge">package main</code></td>
-      <td>Defines the policy package</td>
-    </tr>
-    <tr>
-      <td><code class="language-plaintext highlighter-rouge">input.kind</code></td>
-      <td>Checks the Kubernetes resource type</td>
-    </tr>
-    <tr>
-      <td><code class="language-plaintext highlighter-rouge">some container</code></td>
-      <td>Iterates through containers</td>
-    </tr>
-    <tr>
-      <td><code class="language-plaintext highlighter-rouge">not ...runAsNonRoot</code></td>
-      <td>Detects missing or false configuration</td>
-    </tr>
-    <tr>
-      <td><code class="language-plaintext highlighter-rouge">deny contains msg</code></td>
-      <td>Generates a policy violation message</td>
-    </tr>
-  </tbody>
-</table>
-
-<p>Our policy now knows what is allowed and what is prohibited.</p>
-
-<p>OPA evaluates structured input against these rules and produces policy decisions.</p>
-
-<h3 id="step-4-test-the-policy-locally"><strong>Step 4: Test the policy locally</strong></h3>
-
-<p>We will use <strong>Conftest</strong>, a tool that uses OPA and Rego to test configuration files, including Kubernetes YAML and Terraform configurations. </p>
-
-<p>Install Conftest by following its <a href="https://www.conftest.dev/install/">installation guide</a>.</p>
-
-<p>Run:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>conftest test k8s/deployment.yaml \
-  --policy policy/
-</code></pre></div></div>
-
-<p>Expected result: Failed</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>FAIL - k8s/deployment.yaml -
-Container 'banking-api' must set
-runAsNonRoot to true
-
-1 test, 0 passed, 0 warnings,
-1 failure
-</code></pre></div></div>
-
-<p>Now fix the Kubernetes configuration:</p>
-
-<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">containers</span><span class="pi">:</span>
-  <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">banking-api</span>
-    <span class="na">image</span><span class="pi">:</span> <span class="s">banking-api:1.0</span>
-    <span class="na">securityContext</span><span class="pi">:</span>
-      <span class="na">runAsNonRoot</span><span class="pi">:</span> <span class="kc">true</span>
-    <span class="na">ports</span><span class="pi">:</span>
-      <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">8080</span>
-</code></pre></div></div>
-
-<p>Run the same command again.</p>
-
-<p>Expected result: Passed</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1 test, 1 passed, 0 warnings,
-0 failures
-</code></pre></div></div>
-
-<p>We have successfully implemented our first Policy as Code rule!</p>
-
-<h3 id="step-5-automate-policy-enforcement-with-github-actions"><strong>Step 5: Automate policy enforcement with GitHub Actions</strong></h3>
-
-<p>Now let’s make this automatic.</p>
-
-<p>Whenever a developer creates a pull request or pushes changes, GitHub Actions will validate the Kubernetes deployment against our security policy.</p>
-
-<p>Create <code class="language-plaintext highlighter-rouge">.github/workflows/policy-validation.yml</code>.</p>
-
-<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">name</span><span class="pi">:</span> <span class="s">Policy Validation</span>
-
-<span class="na">on</span><span class="pi">:</span>
-  <span class="na">pull_request</span><span class="pi">:</span>
-  <span class="na">push</span><span class="pi">:</span>
-    <span class="na">branches</span><span class="pi">:</span>
-      <span class="pi">-</span> <span class="s">main</span>
-
-<span class="na">jobs</span><span class="pi">:</span>
-  <span class="na">policy-check</span><span class="pi">:</span>
-    <span class="na">runs-on</span><span class="pi">:</span> <span class="s">ubuntu-latest</span>
-
-    <span class="na">steps</span><span class="pi">:</span>
-      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Checkout repository</span>
-        <span class="na">uses</span><span class="pi">:</span> <span class="s">actions/checkout@v4</span>
-
-      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Setup Go</span>
-        <span class="na">uses</span><span class="pi">:</span> <span class="s">actions/setup-go@v5</span>
-        <span class="na">with</span><span class="pi">:</span>
-          <span class="na">go-version</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1.24'</span>
-
-      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Install Conftest</span>
-        <span class="na">run</span><span class="pi">:</span> <span class="pi">|</span>
-          <span class="s">go install github.com/open-policy-agent/conftest@v0.56.0</span>
-
-      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Validate Kubernetes policies</span>
-        <span class="na">run</span><span class="pi">:</span> <span class="pi">|</span>
-          <span class="s">conftest test k8s/ \</span>
-            <span class="s">--policy policy/</span>
-</code></pre></div></div>
-
-<p>This is an illustrative workflow; pin and maintain action versions and tool versions according to your organization’s dependency-management standards.</p>
-
-<p>The result:</p>
-
-<ul>
-  <li>If the deployment violates the policy, the GitHub Actions job fails.</li>
-  <li>If it satisfies the policy, the job passes.</li>
-  <li>You can configure branch protection to prevent merging until the required check succeeds.</li>
-</ul>
-
-<p><img src="/assets/images/posts/2026/akto-security-check.jpeg" alt="API Security in DevSecOps" /></p>
-
-<p>You now have an automated security governance mechanism in your development workflow.</p>
-
-<h2 id="4-where-does-github-copilot-fit-into-this"><strong>4. Where does GitHub Copilot fit into this?</strong></h2>
-
-<p>This is where things become interesting.</p>
-
-<p>You don’t need to manually write every Rego policy. You can use GitHub Copilot Chat or Agent mode in VS Code to generate the policies, test cases, documentation, and GitHub Actions workflows.</p>
-
-<p>Think of Copilot as your <strong>Policy Development Assistant</strong>.</p>
-
-<p><strong>Policy development workflow using Copilot</strong></p>
-
-<ol>
-  <li>
-    <p><strong>Provide business requirements</strong></p>
-
-    <p>Explain your organization’s security and compliance rules to Copilot.</p>
-  </li>
-  <li>
-    <p><strong>Generate Rego policies</strong></p>
-
-    <p>Copilot translates requirements into executable policy rules.</p>
-  </li>
-  <li>
-    <p><strong>Generate test cases</strong></p>
-
-    <p>Copilot creates positive and negative test scenarios.</p>
-  </li>
-  <li>
-    <p><strong>Generate CI/CD integration</strong></p>
-
-    <p>Copilot creates GitHub Actions workflows to execute the policies.</p>
-  </li>
-  <li>
-    <p><strong>Review and improve</strong></p>
-
-    <p>Copilot helps explain failures, improve policy coverage, and update documentation.</p>
-  </li>
-</ol>
-
-<h3 id="practical-github-copilot-prompts"><strong>Practical GitHub Copilot prompts</strong></h3>
-
-<p>You can use the following prompts directly in Copilot Chat using Agent mode.</p>
-
-<p><strong>Prompt 1: Generate the policy</strong></p>
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create an Open Policy Agent (OPA) Policy as Code implementation using Rego.
-
-Business requirement:
-
-Every Kubernetes Deployment must run all containers as non-root users.
-
-Technical requirements:
-
-- Use Rego.
-- Detect missing securityContext.runAsNonRoot.
-- Reject configurations where runAsNonRoot is false.
-- Generate meaningful violation messages.
-- Follow current Rego syntax.
-- Save the policy under the policy directory.
-- Explain the generated policy.
-</code></pre></div></div>
-
-<p><strong>Prompt 2: Generate policy test cases</strong></p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Analyze all Rego policies in the policy directory.
-
-Generate comprehensive automated tests covering:
-
-1. Valid Kubernetes Deployment.
-2. Missing runAsNonRoot.
-3. runAsNonRoot set to false.
-4. Multiple containers where one violates the policy.
-5. Multiple containers where all comply.
-
-Use OPA's policy testing framework.
-
-Save the test files alongside the policies using the appropriate test naming convention.
-</code></pre></div></div>
-
-<p><strong>Prompt 3: Generate GitHub Actions integration</strong></p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create a production-ready GitHub Actions workflow to enforce all OPA policies in this repository.
-
-Requirements:
-
-- Run on pull requests and pushes to main.
-- Validate all Kubernetes YAML files using Conftest.
-- Run OPA policy unit tests.
-- Fail the pipeline when any policy violation is detected.
-- Pin dependencies and actions to approved versions.
-- Provide meaningful validation logs.
-- Keep the workflow reusable and maintainable.
-</code></pre></div></div>
-
-<h3 id="step-6-give-copilot-permanent-project-level-instructions"><strong>Step 6: Give Copilot permanent project-level instructions</strong></h3>
-
-<p>You can also create <code class="language-plaintext highlighter-rouge">.github/copilot-instructions.md</code>.</p>
-
-<p>This helps Copilot understand your organization’s policy development standards whenever you work in that repository.</p>
-
-<p>Example:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Policy as Code Development Guidelines
-
-- Use Open Policy Agent (OPA) for policy enforcement.
-- Write policies using Rego.
-- Use Conftest for Kubernetes and Terraform validation.
-- Every policy must have positive and negative test cases.
-- Every policy must include meaningful violation messages.
-- Never weaken an existing security policy without approval.
-- All policy changes must include automated tests.
-- Use GitHub Actions for CI/CD enforcement.
-- Follow security and compliance best practices.
-</code></pre></div></div>
-
-<p>GitHub Copilot supports repository-wide custom instructions through this file. However, these instructions guide Copilot; they do not enforce security policies themselves. </p>
-
-<h2 id="5-other-real-world-applications-of-policy-as-code"><strong>5. Other real-world applications of Policy as Code</strong></h2>
-
-<p>PaC is not limited to Kubernetes. You can apply it across different layers of an enterprise application.</p>
-
-<table>
-  <thead>
-    <tr>
-      <th>Area</th>
-      <th>Example policy</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Application security</td>
-      <td>No hardcoded credentials or secrets</td>
-    </tr>
-    <tr>
-      <td>API governance</td>
-      <td>All external APIs require authentication</td>
-    </tr>
-    <tr>
-      <td>Infrastructure</td>
-      <td>No publicly accessible production databases</td>
-    </tr>
-    <tr>
-      <td>Kubernetes</td>
-      <td>Containers cannot run as root</td>
-    </tr>
-    <tr>
-      <td>Database</td>
-      <td>Production databases must use encryption</td>
-    </tr>
-    <tr>
-      <td>CI/CD</td>
-      <td>Production deployment requires approval</td>
-    </tr>
-    <tr>
-      <td>Cloud governance</td>
-      <td>Resources must use approved regions</td>
-    </tr>
-    <tr>
-      <td>Financial compliance</td>
-      <td>Sensitive customer information must be encrypted</td>
-    </tr>
-    <tr>
-      <td>Repository governance</td>
-      <td>Pull requests must have mandatory reviewers</td>
-    </tr>
-  </tbody>
-</table>
-
-<p>Some particularly interesting applications for banking systems:</p>
-
-<p><strong>1. Financial data protection</strong></p>
-
-<p>Prevent developers from logging sensitive customer information, such as account numbers, card numbers, or personal identification details.</p>
-
-<p><strong>2. Access control</strong></p>
-
-<p>Enforce role-based authorization rules across microservices.</p>
-
-<p><strong>3. Deployment governance</strong></p>
-
-<p>Prevent deployments to production without required approvals and successful security checks.</p>
-
-<p><strong>4. Infrastructure governance</strong></p>
-
-<p>Ensure cloud resources comply with organizational security standards.</p>
-
-<p><strong>5. API security</strong></p>
-
-<p>Automatically validate authentication, authorization, and API security configurations.</p>
-
-<h2 id="6-recommended-technology-stack"><strong>6. Recommended technology stack</strong></h2>
-
-<p>Here are the technologies I would recommend exploring:</p>
-
-<table>
-  <thead>
-    <tr>
-      <th>Technology</th>
-      <th>Responsibility</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>GitHub Copilot</td>
-      <td>AI-assisted policy development</td>
-    </tr>
-    <tr>
-      <td>OPA</td>
-      <td>Policy evaluation engine</td>
-    </tr>
-    <tr>
-      <td>Rego</td>
-      <td>Policy programming language</td>
-    </tr>
-    <tr>
-      <td>Conftest</td>
-      <td>Configuration policy testing</td>
-    </tr>
-    <tr>
-      <td>GitHub Actions</td>
-      <td>CI/CD policy enforcement</td>
-    </tr>
-    <tr>
-      <td>Kubernetes</td>
-      <td>Infrastructure policy enforcement</td>
-    </tr>
-    <tr>
-      <td>Terraform</td>
-      <td>Infrastructure as Code</td>
-    </tr>
-  </tbody>
-</table>
-
-<p>Useful official resources:</p>
-
-<ul>
-  <li><a href="https://www.openpolicyagent.org/docs">Open Policy Agent – Official Documentation</a></li>
-  <li><a href="https://www.openpolicyagent.org/docs/policy-language">Rego Policy Language</a></li>
-  <li><a href="https://www.openpolicyagent.org/docs/cicd?trk=article-ssr-frontend-pulse_little-text-block">OPA in CI/CD Pipelines</a></li>
-  <li><a href="https://www.openpolicyagent.org/docs/policy-testing?trk=article-ssr-frontend-pulse_little-text-block">OPA Policy Testing</a></li>
-  <li><a href="https://docs.github.com/en/copilot/reference/customization-cheat-sheet">GitHub Copilot Customization Guide</a></li>
-</ul>]]></content><author><name>Mahedee Hasan</name></author><category term="DevOps" /><category term="Cloud Computing" /><category term="Security" /><category term="github-copilot" /><category term="open-policy-agent" /><category term="kubernetes" /><category term="github-actions" /><category term="compliance" /><category term="devops" /><category term="security" /><summary type="html"><![CDATA[Discover how Policy as Code turns organizational rules into executable checks, and learn how GitHub Copilot can help you author, test and maintain OPA/Rego policies for Kubernetes and CI/CD workflows.]]></summary></entry></feed>
+<p>The ultimate goal is to make security and compliance an automated part of development rather than relying entirely on manual reviews before production deployment.</p>]]></content><author><name>Mahedee Hasan</name></author><category term="DevOps" /><category term="Cloud Computing" /><category term="Security" /><category term="policy-as-code" /><category term="terraform" /><category term="github-copilot" /><category term="github-actions" /><category term="compliance" /><category term="infrastructure-as-code" /><category term="cloud-security" /><summary type="html"><![CDATA[Implement automated Terraform security policies using Checkov, tfsec, GitHub Actions and GitHub Copilot. This guide covers built-in and custom checks, policy testing, CI enforcement and an enterprise-ready scanning architecture.]]></summary></entry></feed>

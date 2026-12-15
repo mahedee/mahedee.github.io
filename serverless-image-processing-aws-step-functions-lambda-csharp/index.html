@@ -1,0 +1,1488 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Serverless Image Processing with AWS Step Functions, Lambda, Rekognition and C# - Think Simple</title>
+<meta name="description" content="Upload an image to S3 and let a Step Functions state machine detect labels with Rekognition, store them in DynamoDB and generate a thumbnail, all with C# Lambda functions.">
+
+
+  <meta name="author" content="Mahedee Hasan">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Think Simple">
+<meta property="og:title" content="Serverless Image Processing with AWS Step Functions, Lambda, Rekognition and C#">
+<meta property="og:url" content="https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp/">
+
+
+  <meta property="og:description" content="Upload an image to S3 and let a Step Functions state machine detect labels with Rekognition, store them in DynamoDB and generate a thumbnail, all with C# Lambda functions.">
+
+
+
+  <meta property="og:image" content="https://mahedee.net/assets/images/post_banner01.jpeg">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-08-10T00:00:00-04:00">
+
+
+
+
+
+  
+
+  
+    <meta property="fb:app_id" content="941049278506928">
+  
+
+
+<link rel="canonical" href="https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "Mahedee Hasan",
+      "url": "https://mahedee.net/"
+    
+  }
+</script>
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="Think Simple Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+<!-- SEO tags -->
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Serverless Image Processing with AWS Step Functions, Lambda, Rekognition and C# | Think Simple</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="Serverless Image Processing with AWS Step Functions, Lambda, Rekognition and C#" />
+<meta name="author" content="Mahedee Hasan" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Upload an image to S3 and let a Step Functions state machine detect labels with Rekognition, store them in DynamoDB and generate a thumbnail, all with C# Lambda functions." />
+<meta property="og:description" content="Upload an image to S3 and let a Step Functions state machine detect labels with Rekognition, store them in DynamoDB and generate a thumbnail, all with C# Lambda functions." />
+<link rel="canonical" href="https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp/" />
+<meta property="og:url" content="https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp/" />
+<meta property="og:site_name" content="Think Simple" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-08-10T00:00:00-04:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Serverless Image Processing with AWS Step Functions, Lambda, Rekognition and C#" />
+<meta name="twitter:site" content="@" />
+<meta name="twitter:creator" content="@Mahedee Hasan" />
+<meta property="fb:app_id" content="941049278506928" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Mahedee Hasan"},"dateModified":"2026-08-10T00:00:00-04:00","datePublished":"2026-08-10T00:00:00-04:00","description":"Upload an image to S3 and let a Step Functions state machine detect labels with Rekognition, store them in DynamoDB and generate a thumbnail, all with C# Lambda functions.","headline":"Serverless Image Processing with AWS Step Functions, Lambda, Rekognition and C#","mainEntityOfPage":{"@type":"WebPage","@id":"https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp/"},"url":"https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+    <!-- start custom head snippets -->
+
+<!-- insert favicons. use https://realfavicongenerator.net/ -->
+
+<!-- end custom head snippets -->
+
+
+
+     
+  </head>
+
+  <body class="layout--single wide">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          Think Simple
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/" >Home</a>
+            </li><li class="masthead__menu-item">
+              <a href="/categories" >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a href="/about/" >About</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+
+
+<div itemscope itemtype="https://schema.org/Person">
+
+  
+    <div class="author__avatar">
+      
+
+      
+        <img src="/assets/images/me.jpg" alt="Mahedee Hasan" itemprop="image">
+      
+    </div>
+  
+
+  <div class="author__content">
+    
+      <h3 class="author__name" itemprop="name">Mahedee Hasan</h3>
+    
+    
+      <div class="author__bio" itemprop="description">
+        <p>I am a Microsoft MVP (12th times), programmer, software developer, software architect, consultant, author, researcher, technical blogger, technical speaker, trainer and learner. I have more than 18 years experience in the field of software design and development.</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+        <li itemprop="homeLocation" itemscope itemtype="https://schema.org/Place">
+          <i class="fas fa-fw fa-map-marker-alt" aria-hidden="true"></i> <span itemprop="name">Toronto, Ontario, Canada</span>
+        </li>
+      
+
+      
+        
+          
+            <li><a href="mailto:mahedee.hasan@gmail.com" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-envelope-square" aria-hidden="true"></i> Email</a></li>
+          
+        
+          
+            <li><a href="https://mahedee.net" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-link" aria-hidden="true"></i> Website</a></li>
+          
+        
+          
+            <li><a href="https://mvp.microsoft.com/en-us/PublicProfile/5001294" rel="nofollow noopener noreferrer"><i class="fas fa-fw fa-award" aria-hidden="true"></i> MVP</a></li>
+          
+        
+          
+            <li><a href="https://www.linkedin.com/in/mahedee/" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i> LinkedIn</a></li>
+          
+        
+          
+            <li><a href="https://twitter.com/mahedeehasan" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-twitter-square" aria-hidden="true"></i> Twitter</a></li>
+          
+        
+          
+            <li><a href="https://facebook.com/mahedee19" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-facebook-square" aria-hidden="true"></i> Facebook</a></li>
+          
+        
+          
+            <li><a href="https://github.com/mahedee" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+          
+        
+          
+        
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      <!--
+  <li>
+    <a href="http://link-to-whatever-social-network.com/user/" itemprop="sameAs" rel="nofollow noopener noreferrer">
+      <i class="fas fa-fw" aria-hidden="true"></i> Custom Social Profile Link
+    </a>
+  </li>
+-->
+    </ul>
+  </div>
+</div>
+
+  
+  </div>
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Serverless Image Processing with AWS Step Functions, Lambda, Rekognition and C#">
+    <meta itemprop="description" content="Upload an image to S3 and let a Step Functions state machine detect labels with Rekognition, store them in DynamoDB and generate a thumbnail, all with C# Lambda functions.">
+    <meta itemprop="datePublished" content="August 10, 2026">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">Serverless Image Processing with AWS Step Functions, Lambda, Rekognition and C#
+</h1>
+          
+            <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  12 minute read
+</p>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+        
+        <p>Serverless workflows let you chain small, single-purpose functions without managing servers. AWS Step Functions orchestrates those functions as a state machine, handling branching, passing data between steps and showing every execution visually. In this tutorial we build a complete event-driven image pipeline: every image uploaded to S3 automatically starts a workflow that detects labels with Amazon Rekognition, saves them to DynamoDB and creates a thumbnail in a second bucket.</p>
+
+<h2 id="what-well-build">What We’ll Build</h2>
+
+<p>A serverless image-processing application made of two C# Lambda functions orchestrated by a Step Functions state machine.</p>
+
+<ul>
+  <li>S3 source bucket - receives uploaded images; each upload emits one <code class="language-plaintext highlighter-rouge">Object Created</code> event</li>
+  <li>EventBridge rule - starts one state machine execution per event</li>
+  <li>Choice state - continues only if the object key ends with an image extension (<code class="language-plaintext highlighter-rouge">.jpg</code>, <code class="language-plaintext highlighter-rouge">.jpeg</code>, <code class="language-plaintext highlighter-rouge">.png</code>, <code class="language-plaintext highlighter-rouge">.webp</code>)</li>
+  <li><code class="language-plaintext highlighter-rouge">ImagePipeLine.LabelDetector</code> Lambda - calls Rekognition and writes one DynamoDB item per label above a confidence threshold</li>
+  <li><code class="language-plaintext highlighter-rouge">ImagePipeLine.ThumbnailGenerator</code> Lambda - resizes the image to fit 200x200 and saves it to a different S3 bucket (avoids recursive triggers)</li>
+</ul>
+
+<h2 id="prerequisites">Prerequisites</h2>
+
+<ul>
+  <li>AWS account and an IAM user allowed to use S3, Lambda, Step Functions, Rekognition, DynamoDB, CloudWatch Logs, EventBridge and IAM</li>
+  <li>.NET 10 SDK (10.0.404 or later) (both projects target <code class="language-plaintext highlighter-rouge">net10.0</code>)</li>
+  <li>AWS CLI configured with <code class="language-plaintext highlighter-rouge">aws configure</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Amazon.Lambda.Tools</code> global tool</li>
+  <li>Visual Studio 2026 (any edition, with the <strong>.NET desktop development</strong> or <strong>ASP.NET and web development</strong> workload) or VS Code</li>
+</ul>
+
+<p>Use one AWS region for everything. This article uses <code class="language-plaintext highlighter-rouge">us-east-2</code>. Replace <code class="language-plaintext highlighter-rouge">&lt;YOUR_ACCOUNT_ID&gt;</code> with your own 12-digit account ID, and make bucket names unique (examples use <code class="language-plaintext highlighter-rouge">mahedee-aws-source</code> and <code class="language-plaintext highlighter-rouge">mahedee-aws-thumb</code>).</p>
+
+<h2 id="project-structure">Project Structure</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>src/
+  ImagePipeLine/
+    ImagePipeLine.slnx
+    ImagePipeLine.LabelDetector/
+      ImagePipeLine.LabelDetector.csproj
+      Function.cs
+      InputModel.cs
+    ImagePipeLine.ThumbnailGenerator/
+      ImagePipeLine.ThumbnailGenerator.csproj
+      Function.cs
+      InputModel.cs
+    state-machine-lab4.json
+    eventbridge-s3-object-created-pattern.json
+    eventbridge-start-execution-policy.json
+    eventbridge-trust-policy.json
+    eventbridge-targets.json
+</code></pre></div></div>
+
+<h2 id="step-1-create-the-s3-buckets">Step 1: Create the S3 Buckets</h2>
+
+<p>Create two buckets in the same region from the S3 console:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Purpose</th>
+      <th>Name</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Source (original uploads)</td>
+      <td><code class="language-plaintext highlighter-rouge">mahedee-aws-source</code></td>
+    </tr>
+    <tr>
+      <td>Thumbnails</td>
+      <td><code class="language-plaintext highlighter-rouge">mahedee-aws-thumb</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<ol>
+  <li>Open S3 and click <strong>Create bucket</strong>.</li>
+  <li>Enter the bucket name and choose your region.</li>
+  <li>Keep <strong>Block all public access</strong> enabled and default SSE-S3 encryption.</li>
+  <li>Click <strong>Create bucket</strong>, then repeat for the second bucket.</li>
+</ol>
+
+<p>Thumbnails must go to a different bucket. If they were written to the source bucket, each thumbnail would raise a new event and start the workflow again, creating a loop. Do not configure any event on the thumbnail bucket.</p>
+
+<p>Next, open the source bucket, go to <strong>Properties &gt; Amazon EventBridge</strong> and turn on <strong>Send notifications to Amazon EventBridge</strong>. Without this, S3 never publishes events to EventBridge and the rule in Step 10 will not fire.</p>
+
+<h2 id="step-2-create-the-dynamodb-table">Step 2: Create the DynamoDB Table</h2>
+
+<ol>
+  <li>Open DynamoDB &gt; <strong>Tables</strong> &gt; <strong>Create table</strong>.</li>
+  <li>Table name: <code class="language-plaintext highlighter-rouge">Lab4ImageLabels</code></li>
+  <li>Partition key: <code class="language-plaintext highlighter-rouge">ImageKey</code> (String)</li>
+  <li>Sort key: <code class="language-plaintext highlighter-rouge">LabelName</code> (String)</li>
+  <li>Keep default settings (on-demand capacity) and click <strong>Create table</strong>.</li>
+</ol>
+
+<p>One image can have many labels, so the pair <code class="language-plaintext highlighter-rouge">ImageKey</code> + <code class="language-plaintext highlighter-rouge">LabelName</code> identifies one item. Only key attributes are defined at creation time; the Lambda adds <code class="language-plaintext highlighter-rouge">Confidence</code>, <code class="language-plaintext highlighter-rouge">BucketName</code>, <code class="language-plaintext highlighter-rouge">ImageUrl</code> and <code class="language-plaintext highlighter-rouge">DetectedAtUtc</code> on each write. An item looks like this:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"ImageKey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"uploads/cat.jpg"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"LabelName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Cat"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"Confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">98.34</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"BucketName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mahedee-aws-source"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"ImageUrl"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://mahedee-aws-source.s3.amazonaws.com/uploads/cat.jpg"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"DetectedAtUtc"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-02T15:10:00Z"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="step-3-create-the-lambda-execution-role">Step 3: Create the Lambda Execution Role</h2>
+
+<ol>
+  <li>Open IAM &gt; <strong>Roles</strong> &gt; <strong>Create role</strong>.</li>
+  <li>Trusted entity: <strong>AWS service</strong>, use case <strong>Lambda</strong>.</li>
+  <li>Attach <code class="language-plaintext highlighter-rouge">AWSLambdaBasicExecutionRole</code> and <code class="language-plaintext highlighter-rouge">AmazonRekognitionReadOnlyAccess</code>.</li>
+  <li>Role name: <code class="language-plaintext highlighter-rouge">Lab4LambdaExecutionRole</code>, then <strong>Create role</strong>.</li>
+  <li>Open the role &gt; <strong>Add permissions</strong> &gt; <strong>Create inline policy</strong> &gt; <strong>JSON</strong>, paste the policy below and name it <code class="language-plaintext highlighter-rouge">Lab4LambdaDataAccessPolicy</code>.</li>
+</ol>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DynamoDbWriteAccess"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"dynamodb:PutItem"</span><span class="p">],</span><span class="w">
+      </span><span class="nl">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:dynamodb:us-east-2:&lt;YOUR_ACCOUNT_ID&gt;:table/Lab4ImageLabels"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SourceBucketReadAccess"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"s3:GetObject"</span><span class="p">],</span><span class="w">
+      </span><span class="nl">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:s3:::mahedee-aws-source/*"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ThumbnailBucketWriteAccess"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"s3:PutObject"</span><span class="p">],</span><span class="w">
+      </span><span class="nl">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:s3:::mahedee-aws-thumb/*"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Permission</th>
+      <th>Used by</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">AWSLambdaBasicExecutionRole</code></td>
+      <td>CloudWatch logging</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">AmazonRekognitionReadOnlyAccess</code></td>
+      <td>Label detector calls <code class="language-plaintext highlighter-rouge">DetectLabels</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dynamodb:PutItem</code></td>
+      <td>Label detector writes items</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">s3:GetObject</code> (source)</td>
+      <td>Thumbnail generator downloads the original; Rekognition also reads the image with the caller’s permissions</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">s3:PutObject</code> (thumb)</td>
+      <td>Thumbnail generator saves the thumbnail</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="step-4-create-the-step-functions-role">Step 4: Create the Step Functions Role</h2>
+
+<ol>
+  <li>IAM &gt; <strong>Roles</strong> &gt; <strong>Create role</strong> &gt; <strong>AWS service</strong> &gt; use case <strong>Step Functions</strong>.</li>
+  <li>Role name: <code class="language-plaintext highlighter-rouge">Lab4StepFunctionsRole</code>.</li>
+  <li>Add an inline policy named <code class="language-plaintext highlighter-rouge">Lab4StepFunctionsInvokePolicy</code>:</li>
+</ol>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"InvokeLab4Lambdas"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"lambda:InvokeFunction"</span><span class="p">],</span><span class="w">
+      </span><span class="nl">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="s2">"arn:aws:lambda:us-east-2:&lt;YOUR_ACCOUNT_ID&gt;:function:Lab04-LabelDetector"</span><span class="p">,</span><span class="w">
+        </span><span class="s2">"arn:aws:lambda:us-east-2:&lt;YOUR_ACCOUNT_ID&gt;:function:Lab04-ThumbnailGenerator"</span><span class="w">
+      </span><span class="p">]</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Verify the trust relationship allows <code class="language-plaintext highlighter-rouge">states.amazonaws.com</code>. Without this role the workflow starts but fails when it tries to invoke the Lambdas.</p>
+
+<h2 id="step-5-create-the-solution-and-projects">Step 5: Create the Solution and Projects</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">New-Item</span><span class="w"> </span><span class="nt">-ItemType</span><span class="w"> </span><span class="nx">Directory</span><span class="w"> </span><span class="nt">-Path</span><span class="w"> </span><span class="o">.</span><span class="nx">\src\ImagePipeLine</span><span class="w"> </span><span class="nt">-Force</span><span class="w">
+</span><span class="n">Set-Location</span><span class="w"> </span><span class="o">.</span><span class="nx">\src\ImagePipeLine</span><span class="w">
+
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">new</span><span class="w"> </span><span class="nx">sln</span><span class="w"> </span><span class="nt">-n</span><span class="w"> </span><span class="nx">ImagePipeLine</span><span class="w">
+
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">new</span><span class="w"> </span><span class="nx">classlib</span><span class="w"> </span><span class="nt">-n</span><span class="w"> </span><span class="nx">ImagePipeLine.LabelDetector</span><span class="w">
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">new</span><span class="w"> </span><span class="nx">classlib</span><span class="w"> </span><span class="nt">-n</span><span class="w"> </span><span class="nx">ImagePipeLine.ThumbnailGenerator</span><span class="w">
+
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">sln</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.LabelDetector\ImagePipeLine.LabelDetector.csproj</span><span class="w">
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">sln</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.ThumbnailGenerator\ImagePipeLine.ThumbnailGenerator.csproj</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Install packages:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dotnet</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.LabelDetector\ImagePipeLine.LabelDetector.csproj</span><span class="w"> </span><span class="nx">package</span><span class="w"> </span><span class="nx">Amazon.Lambda.Core</span><span class="w">
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.LabelDetector\ImagePipeLine.LabelDetector.csproj</span><span class="w"> </span><span class="nx">package</span><span class="w"> </span><span class="nx">Amazon.Lambda.Serialization.SystemTextJson</span><span class="w">
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.LabelDetector\ImagePipeLine.LabelDetector.csproj</span><span class="w"> </span><span class="nx">package</span><span class="w"> </span><span class="nx">AWSSDK.Rekognition</span><span class="w">
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.LabelDetector\ImagePipeLine.LabelDetector.csproj</span><span class="w"> </span><span class="nx">package</span><span class="w"> </span><span class="nx">AWSSDK.DynamoDBv2</span><span class="w">
+
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.ThumbnailGenerator\ImagePipeLine.ThumbnailGenerator.csproj</span><span class="w"> </span><span class="nx">package</span><span class="w"> </span><span class="nx">Amazon.Lambda.Core</span><span class="w">
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.ThumbnailGenerator\ImagePipeLine.ThumbnailGenerator.csproj</span><span class="w"> </span><span class="nx">package</span><span class="w"> </span><span class="nx">Amazon.Lambda.Serialization.SystemTextJson</span><span class="w">
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.ThumbnailGenerator\ImagePipeLine.ThumbnailGenerator.csproj</span><span class="w"> </span><span class="nx">package</span><span class="w"> </span><span class="nx">AWSSDK.S3</span><span class="w">
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.ThumbnailGenerator\ImagePipeLine.ThumbnailGenerator.csproj</span><span class="w"> </span><span class="nx">package</span><span class="w"> </span><span class="nx">SixLabors.ImageSharp</span><span class="w">
+
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">tool</span><span class="w"> </span><span class="nx">install</span><span class="w"> </span><span class="nt">-g</span><span class="w"> </span><span class="nx">Amazon.Lambda.Tools</span><span class="w">
+</span></code></pre></div></div>
+
+<p>The template adds a <code class="language-plaintext highlighter-rouge">Class1.cs</code> to each project. In the next two steps you rename it to <code class="language-plaintext highlighter-rouge">Function.cs</code> and add an <code class="language-plaintext highlighter-rouge">InputModel.cs</code> beside it (one top-level type per file, file name equal to the type name).</p>
+
+<p>Set the target framework to <code class="language-plaintext highlighter-rouge">net10.0</code> and keep implicit usings and nullable types enabled. The finished files look like this. Visual Studio 2026 and the .NET 10 SDK create a <code class="language-plaintext highlighter-rouge">.slnx</code> solution by default and open it natively; older tools generate <code class="language-plaintext highlighter-rouge">.sln</code>, which works the same way.</p>
+
+<p><code class="language-plaintext highlighter-rouge">ImagePipeLine.slnx</code></p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;Solution&gt;</span>
+  <span class="nt">&lt;Project</span> <span class="na">Path=</span><span class="s">"ImagePipeLine.LabelDetector/ImagePipeLine.LabelDetector.csproj"</span> <span class="nt">/&gt;</span>
+  <span class="nt">&lt;Project</span> <span class="na">Path=</span><span class="s">"ImagePipeLine.ThumbnailGenerator/ImagePipeLine.ThumbnailGenerator.csproj"</span> <span class="nt">/&gt;</span>
+<span class="nt">&lt;/Solution&gt;</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">ImagePipeLine.LabelDetector/ImagePipeLine.LabelDetector.csproj</code></p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;Project</span> <span class="na">Sdk=</span><span class="s">"Microsoft.NET.Sdk"</span><span class="nt">&gt;</span>
+
+  <span class="nt">&lt;PropertyGroup&gt;</span>
+    <span class="nt">&lt;TargetFramework&gt;</span>net10.0<span class="nt">&lt;/TargetFramework&gt;</span>
+    <span class="nt">&lt;ImplicitUsings&gt;</span>enable<span class="nt">&lt;/ImplicitUsings&gt;</span>
+    <span class="nt">&lt;Nullable&gt;</span>enable<span class="nt">&lt;/Nullable&gt;</span>
+  <span class="nt">&lt;/PropertyGroup&gt;</span>
+
+  <span class="nt">&lt;ItemGroup&gt;</span>
+    <span class="nt">&lt;PackageReference</span> <span class="na">Include=</span><span class="s">"Amazon.Lambda.Core"</span> <span class="na">Version=</span><span class="s">"3.4.0"</span> <span class="nt">/&gt;</span>
+    <span class="nt">&lt;PackageReference</span> <span class="na">Include=</span><span class="s">"Amazon.Lambda.Serialization.SystemTextJson"</span> <span class="na">Version=</span><span class="s">"3.0.1"</span> <span class="nt">/&gt;</span>
+    <span class="nt">&lt;PackageReference</span> <span class="na">Include=</span><span class="s">"AWSSDK.DynamoDBv2"</span> <span class="na">Version=</span><span class="s">"4.1.0.7"</span> <span class="nt">/&gt;</span>
+    <span class="nt">&lt;PackageReference</span> <span class="na">Include=</span><span class="s">"AWSSDK.Rekognition"</span> <span class="na">Version=</span><span class="s">"4.1.0.6"</span> <span class="nt">/&gt;</span>
+  <span class="nt">&lt;/ItemGroup&gt;</span>
+
+<span class="nt">&lt;/Project&gt;</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">ImagePipeLine.ThumbnailGenerator/ImagePipeLine.ThumbnailGenerator.csproj</code></p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;Project</span> <span class="na">Sdk=</span><span class="s">"Microsoft.NET.Sdk"</span><span class="nt">&gt;</span>
+
+  <span class="nt">&lt;PropertyGroup&gt;</span>
+    <span class="nt">&lt;TargetFramework&gt;</span>net10.0<span class="nt">&lt;/TargetFramework&gt;</span>
+    <span class="nt">&lt;ImplicitUsings&gt;</span>enable<span class="nt">&lt;/ImplicitUsings&gt;</span>
+    <span class="nt">&lt;Nullable&gt;</span>enable<span class="nt">&lt;/Nullable&gt;</span>
+  <span class="nt">&lt;/PropertyGroup&gt;</span>
+
+  <span class="nt">&lt;ItemGroup&gt;</span>
+    <span class="nt">&lt;PackageReference</span> <span class="na">Include=</span><span class="s">"Amazon.Lambda.Core"</span> <span class="na">Version=</span><span class="s">"3.4.0"</span> <span class="nt">/&gt;</span>
+    <span class="nt">&lt;PackageReference</span> <span class="na">Include=</span><span class="s">"Amazon.Lambda.Serialization.SystemTextJson"</span> <span class="na">Version=</span><span class="s">"3.0.1"</span> <span class="nt">/&gt;</span>
+    <span class="nt">&lt;PackageReference</span> <span class="na">Include=</span><span class="s">"AWSSDK.S3"</span> <span class="na">Version=</span><span class="s">"4.1.4.3"</span> <span class="nt">/&gt;</span>
+    <span class="nt">&lt;PackageReference</span> <span class="na">Include=</span><span class="s">"SixLabors.ImageSharp"</span> <span class="na">Version=</span><span class="s">"4.1.4"</span> <span class="nt">/&gt;</span>
+  <span class="nt">&lt;/ItemGroup&gt;</span>
+
+<span class="nt">&lt;/Project&gt;</span>
+</code></pre></div></div>
+
+<h2 id="step-6-implement-the-label-detector-lambda">Step 6: Implement the Label Detector Lambda</h2>
+
+<p>Add <code class="language-plaintext highlighter-rouge">ImagePipeLine.LabelDetector/Function.cs</code> (rename the template’s <code class="language-plaintext highlighter-rouge">Class1.cs</code>):</p>
+
+<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Author: Mahedee Hasan</span>
+<span class="c1">// Description: Lambda function that detects image labels and stores metadata in DynamoDB.</span>
+<span class="k">using</span> <span class="nn">System.Globalization</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">Amazon.DynamoDBv2</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">Amazon.DynamoDBv2.Model</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">Amazon.Lambda.Core</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">Amazon.Rekognition</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">Amazon.Rekognition.Model</span><span class="p">;</span>
+
+<span class="p">[</span><span class="n">assembly</span><span class="p">:</span> <span class="nf">LambdaSerializer</span><span class="p">(</span><span class="k">typeof</span><span class="p">(</span><span class="n">Amazon</span><span class="p">.</span><span class="n">Lambda</span><span class="p">.</span><span class="n">Serialization</span><span class="p">.</span><span class="n">SystemTextJson</span><span class="p">.</span><span class="n">DefaultLambdaJsonSerializer</span><span class="p">))]</span>
+
+<span class="k">namespace</span> <span class="nn">ImagePipeLine.LabelDetector</span><span class="p">;</span>
+
+<span class="k">public</span> <span class="k">class</span> <span class="nc">Function</span>
+<span class="p">{</span>
+    <span class="k">private</span> <span class="k">readonly</span> <span class="n">IAmazonRekognition</span> <span class="n">_rekognition</span><span class="p">;</span>
+    <span class="k">private</span> <span class="k">readonly</span> <span class="n">IAmazonDynamoDB</span> <span class="n">_dynamoDb</span><span class="p">;</span>
+
+    <span class="k">public</span> <span class="nf">Function</span><span class="p">()</span>
+        <span class="p">:</span> <span class="k">this</span><span class="p">(</span><span class="k">new</span> <span class="nf">AmazonRekognitionClient</span><span class="p">(),</span> <span class="k">new</span> <span class="nf">AmazonDynamoDBClient</span><span class="p">())</span>
+    <span class="p">{</span>
+    <span class="p">}</span>
+
+    <span class="k">public</span> <span class="nf">Function</span><span class="p">(</span><span class="n">IAmazonRekognition</span> <span class="n">rekognition</span><span class="p">,</span> <span class="n">IAmazonDynamoDB</span> <span class="n">dynamoDb</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="n">_rekognition</span> <span class="p">=</span> <span class="n">rekognition</span><span class="p">;</span>
+        <span class="n">_dynamoDb</span> <span class="p">=</span> <span class="n">dynamoDb</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="p">&lt;</span><span class="kt">object</span><span class="p">&gt;</span> <span class="nf">FunctionHandler</span><span class="p">(</span><span class="n">InputModel</span> <span class="n">input</span><span class="p">,</span> <span class="n">ILambdaContext</span> <span class="n">context</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="kt">var</span> <span class="n">tableName</span> <span class="p">=</span> <span class="n">Environment</span><span class="p">.</span><span class="nf">GetEnvironmentVariable</span><span class="p">(</span><span class="s">"DDB_TABLE_NAME"</span><span class="p">)</span> <span class="p">??</span> <span class="s">"Lab4ImageLabels"</span><span class="p">;</span>
+
+        <span class="kt">var</span> <span class="n">detectRequest</span> <span class="p">=</span> <span class="k">new</span> <span class="n">DetectLabelsRequest</span>
+        <span class="p">{</span>
+            <span class="n">Image</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Image</span>
+            <span class="p">{</span>
+                <span class="n">S3Object</span> <span class="p">=</span> <span class="k">new</span> <span class="n">S3Object</span>
+                <span class="p">{</span>
+                    <span class="n">Bucket</span> <span class="p">=</span> <span class="n">input</span><span class="p">.</span><span class="n">BucketName</span><span class="p">,</span>
+                    <span class="n">Name</span> <span class="p">=</span> <span class="n">input</span><span class="p">.</span><span class="n">ObjectKey</span>
+                <span class="p">}</span>
+            <span class="p">},</span>
+            <span class="n">MaxLabels</span> <span class="p">=</span> <span class="m">20</span><span class="p">,</span>
+            <span class="n">MinConfidence</span> <span class="p">=</span> <span class="n">input</span><span class="p">.</span><span class="n">ConfidenceThreshold</span>
+        <span class="p">};</span>
+
+        <span class="kt">var</span> <span class="n">detectResponse</span> <span class="p">=</span> <span class="k">await</span> <span class="n">_rekognition</span><span class="p">.</span><span class="nf">DetectLabelsAsync</span><span class="p">(</span><span class="n">detectRequest</span><span class="p">);</span>
+        <span class="kt">var</span> <span class="n">now</span> <span class="p">=</span> <span class="n">DateTime</span><span class="p">.</span><span class="n">UtcNow</span><span class="p">.</span><span class="nf">ToString</span><span class="p">(</span><span class="s">"o"</span><span class="p">,</span> <span class="n">CultureInfo</span><span class="p">.</span><span class="n">InvariantCulture</span><span class="p">);</span>
+        <span class="kt">var</span> <span class="n">imageUrl</span> <span class="p">=</span> <span class="s">$"https://</span><span class="p">{</span><span class="n">input</span><span class="p">.</span><span class="n">BucketName</span><span class="p">}</span><span class="s">.s3.amazonaws.com/</span><span class="p">{</span><span class="n">Uri</span><span class="p">.</span><span class="nf">EscapeDataString</span><span class="p">(</span><span class="n">input</span><span class="p">.</span><span class="n">ObjectKey</span><span class="p">)}</span><span class="s">"</span><span class="p">;</span>
+
+        <span class="kt">var</span> <span class="n">savedCount</span> <span class="p">=</span> <span class="m">0</span><span class="p">;</span>
+
+        <span class="k">foreach</span> <span class="p">(</span><span class="kt">var</span> <span class="n">label</span> <span class="k">in</span> <span class="n">detectResponse</span><span class="p">.</span><span class="n">Labels</span><span class="p">.</span><span class="nf">Where</span><span class="p">(</span><span class="n">l</span> <span class="p">=&gt;</span> <span class="n">l</span><span class="p">.</span><span class="n">Confidence</span><span class="p">.</span><span class="nf">GetValueOrDefault</span><span class="p">()</span> <span class="p">&gt;=</span> <span class="n">input</span><span class="p">.</span><span class="n">ConfidenceThreshold</span><span class="p">))</span>
+        <span class="p">{</span>
+            <span class="kt">var</span> <span class="n">confidence</span> <span class="p">=</span> <span class="n">label</span><span class="p">.</span><span class="n">Confidence</span><span class="p">.</span><span class="nf">GetValueOrDefault</span><span class="p">();</span>
+
+            <span class="kt">var</span> <span class="n">putRequest</span> <span class="p">=</span> <span class="k">new</span> <span class="n">PutItemRequest</span>
+            <span class="p">{</span>
+                <span class="n">TableName</span> <span class="p">=</span> <span class="n">tableName</span><span class="p">,</span>
+                <span class="n">Item</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">,</span> <span class="n">AttributeValue</span><span class="p">&gt;</span>
+                <span class="p">{</span>
+                    <span class="p">[</span><span class="s">"ImageKey"</span><span class="p">]</span> <span class="p">=</span> <span class="k">new</span> <span class="n">AttributeValue</span> <span class="p">{</span> <span class="n">S</span> <span class="p">=</span> <span class="n">input</span><span class="p">.</span><span class="n">ObjectKey</span> <span class="p">},</span>
+                    <span class="p">[</span><span class="s">"LabelName"</span><span class="p">]</span> <span class="p">=</span> <span class="k">new</span> <span class="n">AttributeValue</span> <span class="p">{</span> <span class="n">S</span> <span class="p">=</span> <span class="n">label</span><span class="p">.</span><span class="n">Name</span> <span class="p">},</span>
+                    <span class="p">[</span><span class="s">"Confidence"</span><span class="p">]</span> <span class="p">=</span> <span class="k">new</span> <span class="n">AttributeValue</span> <span class="p">{</span> <span class="n">N</span> <span class="p">=</span> <span class="n">confidence</span><span class="p">.</span><span class="nf">ToString</span><span class="p">(</span><span class="s">"F2"</span><span class="p">,</span> <span class="n">CultureInfo</span><span class="p">.</span><span class="n">InvariantCulture</span><span class="p">)</span> <span class="p">},</span>
+                    <span class="p">[</span><span class="s">"BucketName"</span><span class="p">]</span> <span class="p">=</span> <span class="k">new</span> <span class="n">AttributeValue</span> <span class="p">{</span> <span class="n">S</span> <span class="p">=</span> <span class="n">input</span><span class="p">.</span><span class="n">BucketName</span> <span class="p">},</span>
+                    <span class="p">[</span><span class="s">"ImageUrl"</span><span class="p">]</span> <span class="p">=</span> <span class="k">new</span> <span class="n">AttributeValue</span> <span class="p">{</span> <span class="n">S</span> <span class="p">=</span> <span class="n">imageUrl</span> <span class="p">},</span>
+                    <span class="p">[</span><span class="s">"DetectedAtUtc"</span><span class="p">]</span> <span class="p">=</span> <span class="k">new</span> <span class="n">AttributeValue</span> <span class="p">{</span> <span class="n">S</span> <span class="p">=</span> <span class="n">now</span> <span class="p">}</span>
+                <span class="p">}</span>
+            <span class="p">};</span>
+
+            <span class="k">await</span> <span class="n">_dynamoDb</span><span class="p">.</span><span class="nf">PutItemAsync</span><span class="p">(</span><span class="n">putRequest</span><span class="p">);</span>
+            <span class="n">savedCount</span><span class="p">++;</span>
+        <span class="p">}</span>
+
+        <span class="k">return</span> <span class="k">new</span>
+        <span class="p">{</span>
+            <span class="n">input</span><span class="p">.</span><span class="n">BucketName</span><span class="p">,</span>
+            <span class="n">input</span><span class="p">.</span><span class="n">ObjectKey</span><span class="p">,</span>
+            <span class="n">input</span><span class="p">.</span><span class="n">ThumbnailBucketName</span><span class="p">,</span>
+            <span class="n">input</span><span class="p">.</span><span class="n">ConfidenceThreshold</span><span class="p">,</span>
+            <span class="n">SavedLabels</span> <span class="p">=</span> <span class="n">savedCount</span>
+        <span class="p">};</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Then add the input payload as its own file, <code class="language-plaintext highlighter-rouge">ImagePipeLine.LabelDetector/InputModel.cs</code>:</p>
+
+<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Author: Mahedee Hasan</span>
+<span class="c1">// Description: Input payload passed by Step Functions to the label detector Lambda.</span>
+<span class="k">namespace</span> <span class="nn">ImagePipeLine.LabelDetector</span><span class="p">;</span>
+
+<span class="k">public</span> <span class="k">class</span> <span class="nc">InputModel</span>
+<span class="p">{</span>
+    <span class="k">public</span> <span class="kt">string</span> <span class="n">BucketName</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="p">=</span> <span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
+
+    <span class="k">public</span> <span class="kt">string</span> <span class="n">ObjectKey</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="p">=</span> <span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
+
+    <span class="k">public</span> <span class="kt">string</span> <span class="n">ThumbnailBucketName</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="p">=</span> <span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
+
+    <span class="k">public</span> <span class="kt">float</span> <span class="n">ConfidenceThreshold</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="p">=</span> <span class="m">80.0f</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>How it works:</p>
+
+<ul>
+  <li>The <code class="language-plaintext highlighter-rouge">LambdaSerializer</code> attribute lets Lambda deserialize the Step Functions JSON payload into <code class="language-plaintext highlighter-rouge">InputModel</code>.</li>
+  <li>Rekognition reads the image straight from S3 (<code class="language-plaintext highlighter-rouge">S3Object</code>), so the Lambda downloads no image bytes.</li>
+  <li>Each label above the threshold becomes one <code class="language-plaintext highlighter-rouge">PutItem</code>, matching the <code class="language-plaintext highlighter-rouge">ImageKey</code> + <code class="language-plaintext highlighter-rouge">LabelName</code> key design. The table name comes from the optional <code class="language-plaintext highlighter-rouge">DDB_TABLE_NAME</code> variable and defaults to <code class="language-plaintext highlighter-rouge">Lab4ImageLabels</code>.</li>
+  <li>The returned object keeps <code class="language-plaintext highlighter-rouge">BucketName</code>, <code class="language-plaintext highlighter-rouge">ObjectKey</code> and <code class="language-plaintext highlighter-rouge">ThumbnailBucketName</code>, so the next state receives the data it needs.</li>
+  <li>The second constructor accepts interfaces, which makes the class easy to unit test with mocks.</li>
+</ul>
+
+<h2 id="step-7-implement-the-thumbnail-generator-lambda">Step 7: Implement the Thumbnail Generator Lambda</h2>
+
+<p>Add <code class="language-plaintext highlighter-rouge">ImagePipeLine.ThumbnailGenerator/Function.cs</code> (rename the template’s <code class="language-plaintext highlighter-rouge">Class1.cs</code>):</p>
+
+<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Author: Mahedee Hasan</span>
+<span class="c1">// Description: Lambda function that generates and uploads image thumbnails to S3.</span>
+<span class="k">using</span> <span class="nn">Amazon.Lambda.Core</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">Amazon.S3</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">Amazon.S3.Model</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">SixLabors.ImageSharp</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">SixLabors.ImageSharp.Processing</span><span class="p">;</span>
+
+<span class="p">[</span><span class="n">assembly</span><span class="p">:</span> <span class="nf">LambdaSerializer</span><span class="p">(</span><span class="k">typeof</span><span class="p">(</span><span class="n">Amazon</span><span class="p">.</span><span class="n">Lambda</span><span class="p">.</span><span class="n">Serialization</span><span class="p">.</span><span class="n">SystemTextJson</span><span class="p">.</span><span class="n">DefaultLambdaJsonSerializer</span><span class="p">))]</span>
+
+<span class="k">namespace</span> <span class="nn">ImagePipeLine.ThumbnailGenerator</span><span class="p">;</span>
+
+<span class="k">public</span> <span class="k">class</span> <span class="nc">Function</span>
+<span class="p">{</span>
+    <span class="k">private</span> <span class="k">readonly</span> <span class="n">IAmazonS3</span> <span class="n">_s3</span><span class="p">;</span>
+
+    <span class="k">public</span> <span class="nf">Function</span><span class="p">()</span>
+        <span class="p">:</span> <span class="k">this</span><span class="p">(</span><span class="k">new</span> <span class="nf">AmazonS3Client</span><span class="p">())</span>
+    <span class="p">{</span>
+    <span class="p">}</span>
+
+    <span class="k">public</span> <span class="nf">Function</span><span class="p">(</span><span class="n">IAmazonS3</span> <span class="n">s3</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="n">_s3</span> <span class="p">=</span> <span class="n">s3</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="p">&lt;</span><span class="kt">object</span><span class="p">&gt;</span> <span class="nf">FunctionHandler</span><span class="p">(</span><span class="n">InputModel</span> <span class="n">input</span><span class="p">,</span> <span class="n">ILambdaContext</span> <span class="n">context</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="kt">var</span> <span class="n">getResponse</span> <span class="p">=</span> <span class="k">await</span> <span class="n">_s3</span><span class="p">.</span><span class="nf">GetObjectAsync</span><span class="p">(</span><span class="n">input</span><span class="p">.</span><span class="n">BucketName</span><span class="p">,</span> <span class="n">input</span><span class="p">.</span><span class="n">ObjectKey</span><span class="p">);</span>
+        <span class="k">await</span> <span class="k">using</span> <span class="nn">var</span> <span class="n">sourceStream</span> <span class="p">=</span> <span class="n">getResponse</span><span class="p">.</span><span class="n">ResponseStream</span><span class="p">;</span>
+
+        <span class="k">using</span> <span class="nn">var</span> <span class="n">image</span> <span class="p">=</span> <span class="k">await</span> <span class="n">Image</span><span class="p">.</span><span class="nf">LoadAsync</span><span class="p">(</span><span class="n">sourceStream</span><span class="p">);</span>
+        <span class="n">image</span><span class="p">.</span><span class="nf">Mutate</span><span class="p">(</span><span class="n">x</span> <span class="p">=&gt;</span> <span class="n">x</span><span class="p">.</span><span class="nf">Resize</span><span class="p">(</span><span class="k">new</span> <span class="n">ResizeOptions</span>
+        <span class="p">{</span>
+            <span class="n">Mode</span> <span class="p">=</span> <span class="n">ResizeMode</span><span class="p">.</span><span class="n">Max</span><span class="p">,</span>
+            <span class="n">Size</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">Size</span><span class="p">(</span><span class="m">200</span><span class="p">,</span> <span class="m">200</span><span class="p">)</span>
+        <span class="p">}));</span>
+
+        <span class="k">await</span> <span class="k">using</span> <span class="nn">var</span> <span class="n">outputStream</span> <span class="p">=</span> <span class="k">new</span> <span class="nf">MemoryStream</span><span class="p">();</span>
+        <span class="k">await</span> <span class="n">image</span><span class="p">.</span><span class="nf">SaveAsJpegAsync</span><span class="p">(</span><span class="n">outputStream</span><span class="p">);</span>
+        <span class="n">outputStream</span><span class="p">.</span><span class="n">Position</span> <span class="p">=</span> <span class="m">0</span><span class="p">;</span>
+
+        <span class="kt">var</span> <span class="n">fileName</span> <span class="p">=</span> <span class="n">Path</span><span class="p">.</span><span class="nf">GetFileNameWithoutExtension</span><span class="p">(</span><span class="n">input</span><span class="p">.</span><span class="n">ObjectKey</span><span class="p">);</span>
+        <span class="kt">var</span> <span class="n">thumbKey</span> <span class="p">=</span> <span class="s">$"thumb/</span><span class="p">{</span><span class="n">fileName</span><span class="p">}</span><span class="s">_thumb.jpg"</span><span class="p">;</span>
+
+        <span class="kt">var</span> <span class="n">putRequest</span> <span class="p">=</span> <span class="k">new</span> <span class="n">PutObjectRequest</span>
+        <span class="p">{</span>
+            <span class="n">BucketName</span> <span class="p">=</span> <span class="n">input</span><span class="p">.</span><span class="n">ThumbnailBucketName</span><span class="p">,</span>
+            <span class="n">Key</span> <span class="p">=</span> <span class="n">thumbKey</span><span class="p">,</span>
+            <span class="n">InputStream</span> <span class="p">=</span> <span class="n">outputStream</span><span class="p">,</span>
+            <span class="n">ContentType</span> <span class="p">=</span> <span class="s">"image/jpeg"</span>
+        <span class="p">};</span>
+
+        <span class="k">await</span> <span class="n">_s3</span><span class="p">.</span><span class="nf">PutObjectAsync</span><span class="p">(</span><span class="n">putRequest</span><span class="p">);</span>
+
+        <span class="k">return</span> <span class="k">new</span>
+        <span class="p">{</span>
+            <span class="n">SourceBucket</span> <span class="p">=</span> <span class="n">input</span><span class="p">.</span><span class="n">BucketName</span><span class="p">,</span>
+            <span class="n">SourceKey</span> <span class="p">=</span> <span class="n">input</span><span class="p">.</span><span class="n">ObjectKey</span><span class="p">,</span>
+            <span class="n">ThumbnailBucket</span> <span class="p">=</span> <span class="n">input</span><span class="p">.</span><span class="n">ThumbnailBucketName</span><span class="p">,</span>
+            <span class="n">ThumbnailKey</span> <span class="p">=</span> <span class="n">thumbKey</span>
+        <span class="p">};</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>And the input payload, <code class="language-plaintext highlighter-rouge">ImagePipeLine.ThumbnailGenerator/InputModel.cs</code>:</p>
+
+<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Author: Mahedee Hasan</span>
+<span class="c1">// Description: Input payload passed by Step Functions to the thumbnail generator Lambda.</span>
+<span class="k">namespace</span> <span class="nn">ImagePipeLine.ThumbnailGenerator</span><span class="p">;</span>
+
+<span class="k">public</span> <span class="k">class</span> <span class="nc">InputModel</span>
+<span class="p">{</span>
+    <span class="k">public</span> <span class="kt">string</span> <span class="n">BucketName</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="p">=</span> <span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
+
+    <span class="k">public</span> <span class="kt">string</span> <span class="n">ObjectKey</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="p">=</span> <span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
+
+    <span class="k">public</span> <span class="kt">string</span> <span class="n">ThumbnailBucketName</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="p">=</span> <span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>How it works: the function downloads the original, resizes it with ImageSharp so it fits inside 200x200 while keeping the aspect ratio (<code class="language-plaintext highlighter-rouge">ResizeMode.Max</code>), re-encodes it as JPEG in memory and uploads it as <code class="language-plaintext highlighter-rouge">thumb/&lt;name&gt;_thumb.jpg</code> to the thumbnail bucket. ImageSharp is managed code, so it runs on Lambda without native dependencies. Note that ImageSharp 4.x uses the Six Labors Split License (free for open source and small companies; the build prints a license warning otherwise), so review it at https://sixlabors.com/pricing/ before commercial use.</p>
+
+<p>The code uses 4-space indentation, Allman braces and <code class="language-plaintext highlighter-rouge">System</code> namespaces first, as enforced by the repository <code class="language-plaintext highlighter-rouge">.editorconfig</code>; Visual Studio 2026 applies these rules automatically. Build to check everything compiles (or press <strong>Ctrl+Shift+B</strong> in Visual Studio):</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dotnet</span><span class="w"> </span><span class="nx">build</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.slnx</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="step-8-package-and-publish-the-lambdas">Step 8: Package and Publish the Lambdas</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">New-Item</span><span class="w"> </span><span class="nt">-ItemType</span><span class="w"> </span><span class="nx">Directory</span><span class="w"> </span><span class="nt">-Path</span><span class="w"> </span><span class="o">.</span><span class="nx">\artifacts</span><span class="w"> </span><span class="nt">-Force</span><span class="w">
+
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">lambda</span><span class="w"> </span><span class="nx">package</span><span class="w"> </span><span class="nt">--project-location</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.LabelDetector</span><span class="w"> </span><span class="nt">--configuration</span><span class="w"> </span><span class="nx">Release</span><span class="w"> </span><span class="nt">--framework</span><span class="w"> </span><span class="nx">net10.0</span><span class="w"> </span><span class="nt">--output-package</span><span class="w"> </span><span class="o">.</span><span class="nx">\artifacts\ImagePipeLine.LabelDetector.zip</span><span class="w">
+</span><span class="n">dotnet</span><span class="w"> </span><span class="nx">lambda</span><span class="w"> </span><span class="nx">package</span><span class="w"> </span><span class="nt">--project-location</span><span class="w"> </span><span class="o">.</span><span class="nx">\ImagePipeLine.ThumbnailGenerator</span><span class="w"> </span><span class="nt">--configuration</span><span class="w"> </span><span class="nx">Release</span><span class="w"> </span><span class="nt">--framework</span><span class="w"> </span><span class="nx">net10.0</span><span class="w"> </span><span class="nt">--output-package</span><span class="w"> </span><span class="o">.</span><span class="nx">\artifacts\ImagePipeLine.ThumbnailGenerator.zip</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Create two functions in the Lambda console (<strong>Create function &gt; Author from scratch</strong>):</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setting</th>
+      <th>Label detector</th>
+      <th>Thumbnail generator</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Function name</td>
+      <td><code class="language-plaintext highlighter-rouge">Lab04-LabelDetector</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Lab04-ThumbnailGenerator</code></td>
+    </tr>
+    <tr>
+      <td>Runtime</td>
+      <td>.NET 10</td>
+      <td>.NET 10</td>
+    </tr>
+    <tr>
+      <td>Architecture</td>
+      <td>x86_64 (matches the <code class="language-plaintext highlighter-rouge">linux-x64</code> package)</td>
+      <td>x86_64</td>
+    </tr>
+    <tr>
+      <td>Execution role</td>
+      <td><code class="language-plaintext highlighter-rouge">Lab4LambdaExecutionRole</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Lab4LambdaExecutionRole</code></td>
+    </tr>
+    <tr>
+      <td>Handler</td>
+      <td><code class="language-plaintext highlighter-rouge">ImagePipeLine.LabelDetector::ImagePipeLine.LabelDetector.Function::FunctionHandler</code></td>
+      <td><code class="language-plaintext highlighter-rouge">ImagePipeLine.ThumbnailGenerator::ImagePipeLine.ThumbnailGenerator.Function::FunctionHandler</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Upload each zip under <strong>Code &gt; Upload from &gt; .zip file</strong>. Optionally set <code class="language-plaintext highlighter-rouge">DDB_TABLE_NAME</code> on the label detector.</p>
+
+<p>Test each function with a payload such as:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"BucketName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mahedee-aws-source"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"ObjectKey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"uploads/cat.jpg"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"ThumbnailBucketName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mahedee-aws-thumb"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"ConfidenceThreshold"</span><span class="p">:</span><span class="w"> </span><span class="mi">80</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Upload a real <code class="language-plaintext highlighter-rouge">uploads/cat.jpg</code> to the source bucket first. If the test succeeds, the functions are ready for orchestration.</p>
+
+<h2 id="step-9-create-the-state-machine">Step 9: Create the State Machine</h2>
+
+<p>Save this definition as <code class="language-plaintext highlighter-rouge">src/ImagePipeLine/state-machine-lab4.json</code>:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"Comment"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Lab 4 image processing workflow"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"StartAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PrepareInput"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"States"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"PrepareInput"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"Type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Pass"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+        </span><span class="nl">"bucketName.$"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$.detail.bucket.name"</span><span class="p">,</span><span class="w">
+        </span><span class="nl">"objectKey.$"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$.detail.object.key"</span><span class="p">,</span><span class="w">
+        </span><span class="nl">"thumbnailBucketName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mahedee-aws-thumb"</span><span class="p">,</span><span class="w">
+        </span><span class="nl">"confidenceThreshold"</span><span class="p">:</span><span class="w"> </span><span class="mi">80</span><span class="w">
+      </span><span class="p">},</span><span class="w">
+      </span><span class="nl">"Next"</span><span class="p">:</span><span class="w"> </span><span class="s2">"IsImage"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"IsImage"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"Type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Choice"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Choices"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="p">{</span><span class="w">
+          </span><span class="nl">"Or"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+            </span><span class="p">{</span><span class="w"> </span><span class="nl">"Variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$.objectKey"</span><span class="p">,</span><span class="w"> </span><span class="nl">"StringMatches"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*.jpg"</span><span class="w"> </span><span class="p">},</span><span class="w">
+            </span><span class="p">{</span><span class="w"> </span><span class="nl">"Variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$.objectKey"</span><span class="p">,</span><span class="w"> </span><span class="nl">"StringMatches"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*.jpeg"</span><span class="w"> </span><span class="p">},</span><span class="w">
+            </span><span class="p">{</span><span class="w"> </span><span class="nl">"Variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$.objectKey"</span><span class="p">,</span><span class="w"> </span><span class="nl">"StringMatches"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*.png"</span><span class="w"> </span><span class="p">},</span><span class="w">
+            </span><span class="p">{</span><span class="w"> </span><span class="nl">"Variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$.objectKey"</span><span class="p">,</span><span class="w"> </span><span class="nl">"StringMatches"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*.webp"</span><span class="w"> </span><span class="p">},</span><span class="w">
+            </span><span class="p">{</span><span class="w"> </span><span class="nl">"Variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$.objectKey"</span><span class="p">,</span><span class="w"> </span><span class="nl">"StringMatches"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*.JPG"</span><span class="w"> </span><span class="p">},</span><span class="w">
+            </span><span class="p">{</span><span class="w"> </span><span class="nl">"Variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$.objectKey"</span><span class="p">,</span><span class="w"> </span><span class="nl">"StringMatches"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*.JPEG"</span><span class="w"> </span><span class="p">},</span><span class="w">
+            </span><span class="p">{</span><span class="w"> </span><span class="nl">"Variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$.objectKey"</span><span class="p">,</span><span class="w"> </span><span class="nl">"StringMatches"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*.PNG"</span><span class="w"> </span><span class="p">},</span><span class="w">
+            </span><span class="p">{</span><span class="w"> </span><span class="nl">"Variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$.objectKey"</span><span class="p">,</span><span class="w"> </span><span class="nl">"StringMatches"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*.WEBP"</span><span class="w"> </span><span class="p">}</span><span class="w">
+          </span><span class="p">],</span><span class="w">
+          </span><span class="nl">"Next"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DetectLabels"</span><span class="w">
+        </span><span class="p">}</span><span class="w">
+      </span><span class="p">],</span><span class="w">
+      </span><span class="nl">"Default"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NotImage"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"DetectLabels"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"Type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Task"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:states:::lambda:invoke"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+        </span><span class="nl">"FunctionName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:lambda:us-east-2:&lt;YOUR_ACCOUNT_ID&gt;:function:Lab04-LabelDetector"</span><span class="p">,</span><span class="w">
+        </span><span class="nl">"Payload.$"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$"</span><span class="w">
+      </span><span class="p">},</span><span class="w">
+      </span><span class="nl">"OutputPath"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$.Payload"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Next"</span><span class="p">:</span><span class="w"> </span><span class="s2">"GenerateThumbnail"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"GenerateThumbnail"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"Type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Task"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:states:::lambda:invoke"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+        </span><span class="nl">"FunctionName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:lambda:us-east-2:&lt;YOUR_ACCOUNT_ID&gt;:function:Lab04-ThumbnailGenerator"</span><span class="p">,</span><span class="w">
+        </span><span class="nl">"Payload.$"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$"</span><span class="w">
+      </span><span class="p">},</span><span class="w">
+      </span><span class="nl">"OutputPath"</span><span class="p">:</span><span class="w"> </span><span class="s2">"$.Payload"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"End"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"NotImage"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"Type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Succeed"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>In the Step Functions console choose <strong>Create state machine</strong>, type <strong>Standard</strong>, paste the JSON, select the role <code class="language-plaintext highlighter-rouge">Lab4StepFunctionsRole</code> and name it <code class="language-plaintext highlighter-rouge">Lab4ImageWorkflow</code>.</p>
+
+<p>How it works:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">PrepareInput</code> (Pass) maps the EventBridge S3 event (<code class="language-plaintext highlighter-rouge">$.detail.bucket.name</code>, <code class="language-plaintext highlighter-rouge">$.detail.object.key</code>) to the fields the Lambdas expect and adds the thumbnail bucket and threshold.</li>
+  <li><code class="language-plaintext highlighter-rouge">IsImage</code> (Choice) matches the extension; anything else goes to <code class="language-plaintext highlighter-rouge">NotImage</code> and finishes successfully.</li>
+  <li><code class="language-plaintext highlighter-rouge">OutputPath: $.Payload</code> unwraps the Lambda response so each Lambda output becomes the next state’s input.</li>
+  <li>The Lambda serializer binds JSON property names case-insensitively, so <code class="language-plaintext highlighter-rouge">bucketName</code> maps to <code class="language-plaintext highlighter-rouge">BucketName</code>.</li>
+</ul>
+
+<h2 id="step-10-start-the-workflow-automatically-from-s3">Step 10: Start the Workflow Automatically from S3</h2>
+
+<p>First the event pattern, saved as <code class="language-plaintext highlighter-rouge">eventbridge-s3-object-created-pattern.json</code>:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"source"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"aws.s3"</span><span class="p">],</span><span class="w">
+  </span><span class="nl">"detail-type"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"prefix"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Object Created"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">],</span><span class="w">
+  </span><span class="nl">"detail"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"bucket"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"mahedee-aws-source"</span><span class="p">]</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>The policy that lets EventBridge start the state machine, saved as <code class="language-plaintext highlighter-rouge">eventbridge-start-execution-policy.json</code>:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"Sid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"StartLab4StateMachineExecution"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"states:StartExecution"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:states:us-east-2:&lt;YOUR_ACCOUNT_ID&gt;:stateMachine:Lab4ImageWorkflow"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Create the role:</p>
+
+<ol>
+  <li>IAM &gt; <strong>Roles</strong> &gt; <strong>Create role</strong> &gt; <strong>AWS service</strong> &gt; use case <strong>EventBridge</strong>.</li>
+  <li>Role name: <code class="language-plaintext highlighter-rouge">Lab4EventBridgeStartStepFunctionsRole</code>.</li>
+  <li>Add the policy above as an inline policy. The trust policy must allow <code class="language-plaintext highlighter-rouge">events.amazonaws.com</code> (<code class="language-plaintext highlighter-rouge">eventbridge-trust-policy.json</code>).</li>
+</ol>
+
+<p>Create the rule in the console:</p>
+
+<ol>
+  <li>EventBridge &gt; <strong>Rules</strong> &gt; <strong>Create rule</strong>.</li>
+  <li>Name: <code class="language-plaintext highlighter-rouge">Lab4-S3-PutObject-StartStateMachine</code>, event bus <code class="language-plaintext highlighter-rouge">default</code>, rule type <strong>Rule with an event pattern</strong>.</li>
+  <li>Choose <strong>Custom pattern (JSON editor)</strong> and paste the pattern.</li>
+  <li>Target: <strong>AWS service</strong> &gt; <strong>Step Functions state machine</strong> &gt; <code class="language-plaintext highlighter-rouge">Lab4ImageWorkflow</code>.</li>
+  <li>Execution role: <code class="language-plaintext highlighter-rouge">Lab4EventBridgeStartStepFunctionsRole</code>, then <strong>Create rule</strong>.</li>
+</ol>
+
+<p>Or with the CLI from <code class="language-plaintext highlighter-rouge">src/ImagePipeLine</code>:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ruleName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Lab4-S3-PutObject-StartStateMachine"</span><span class="w">
+</span><span class="nv">$region</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"us-east-2"</span><span class="w">
+</span><span class="nv">$stateMachineArn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"arn:aws:states:us-east-2:&lt;YOUR_ACCOUNT_ID&gt;:stateMachine:Lab4ImageWorkflow"</span><span class="w">
+</span><span class="nv">$eventBridgeRoleArn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"arn:aws:iam::&lt;YOUR_ACCOUNT_ID&gt;:role/Lab4EventBridgeStartStepFunctionsRole"</span><span class="w">
+
+</span><span class="n">aws</span><span class="w"> </span><span class="nx">events</span><span class="w"> </span><span class="nx">put-rule</span><span class="w"> </span><span class="nt">--name</span><span class="w"> </span><span class="nv">$ruleName</span><span class="w"> </span><span class="nt">--event-pattern</span><span class="w"> </span><span class="nx">file://eventbridge-s3-object-created-pattern.json</span><span class="w"> </span><span class="nt">--state</span><span class="w"> </span><span class="nx">ENABLED</span><span class="w"> </span><span class="nt">--region</span><span class="w"> </span><span class="nv">$region</span><span class="w">
+
+</span><span class="n">aws</span><span class="w"> </span><span class="nx">events</span><span class="w"> </span><span class="nx">put-targets</span><span class="w"> </span><span class="nt">--rule</span><span class="w"> </span><span class="nv">$ruleName</span><span class="w"> </span><span class="nt">--targets</span><span class="w"> </span><span class="s2">"Id"</span><span class="o">=</span><span class="s2">"1"</span><span class="p">,</span><span class="s2">"Arn"</span><span class="o">=</span><span class="s2">"</span><span class="nv">$stateMachineArn</span><span class="s2">"</span><span class="p">,</span><span class="s2">"RoleArn"</span><span class="o">=</span><span class="s2">"</span><span class="nv">$eventBridgeRoleArn</span><span class="s2">"</span><span class="w"> </span><span class="nt">--region</span><span class="w"> </span><span class="nv">$region</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="run-the-application">Run the Application</h2>
+
+<p>Upload three files to the source bucket: <code class="language-plaintext highlighter-rouge">cat.jpg</code>, <code class="language-plaintext highlighter-rouge">flower.png</code> and <code class="language-plaintext highlighter-rouge">notes.txt</code>.</p>
+
+<p>Expected behavior:</p>
+
+<ol>
+  <li>S3 emits three <code class="language-plaintext highlighter-rouge">Object Created</code> events and EventBridge starts three executions.</li>
+  <li>The <code class="language-plaintext highlighter-rouge">.txt</code> execution ends at <code class="language-plaintext highlighter-rouge">NotImage</code> (Succeed).</li>
+  <li>The image executions run <code class="language-plaintext highlighter-rouge">DetectLabels</code> then <code class="language-plaintext highlighter-rouge">GenerateThumbnail</code>.</li>
+  <li>DynamoDB contains one item per detected label above 80 percent confidence.</li>
+  <li>The thumbnail bucket contains <code class="language-plaintext highlighter-rouge">thumb/cat_thumb.jpg</code> and <code class="language-plaintext highlighter-rouge">thumb/flower_thumb.jpg</code>.</li>
+</ol>
+
+<p>This project has no automated test project; verification is done with the console checks above.</p>
+
+<h2 id="notes">Notes</h2>
+
+<ul>
+  <li>No execution starts: confirm S3-to-EventBridge notifications are enabled, the rule is enabled, the bucket name in the pattern is exact, and the EventBridge role may call <code class="language-plaintext highlighter-rouge">states:StartExecution</code>.</li>
+  <li>Lambda fails: read the CloudWatch Logs; check handler strings, role permissions and the runtime.</li>
+  <li>No DynamoDB rows: confirm the table name and that the confidence threshold is not too high.</li>
+  <li>Thumbnail loop: thumbnails must only ever be written to the separate bucket.</li>
+  <li>Security: never commit account IDs, keys or credentials; prefer scoped inline policies over <code class="language-plaintext highlighter-rouge">AmazonDynamoDBFullAccess</code>.</li>
+  <li>Cost: delete test objects, the Lambdas, state machine, rule and DynamoDB table when you finish. Rekognition is billed per image.</li>
+</ul>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>You built an event-driven image pipeline: S3 uploads trigger EventBridge, which starts a Step Functions state machine that filters images, labels them with Rekognition into DynamoDB and writes thumbnails to a second bucket, using two small C# Lambdas. Next steps: add retries and <code class="language-plaintext highlighter-rouge">Catch</code> blocks to the task states, run the two Lambdas in parallel, add unit tests with mocked clients, and manage the infrastructure with CloudFormation or Terraform.</p>
+
+<p><a href="https://github.com/mahedee/code-sample02/tree/main/ImagePipeLine">Source code</a></p>
+
+        
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#aws" class="page__taxonomy-item" rel="tag">aws</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#csharp" class="page__taxonomy-item" rel="tag">csharp</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#dotnet" class="page__taxonomy-item" rel="tag">dotnet</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#dynamodb" class="page__taxonomy-item" rel="tag">dynamodb</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#eventbridge" class="page__taxonomy-item" rel="tag">eventbridge</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#lambda" class="page__taxonomy-item" rel="tag">lambda</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#rekognition" class="page__taxonomy-item" rel="tag">rekognition</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#s3" class="page__taxonomy-item" rel="tag">s3</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#serverless" class="page__taxonomy-item" rel="tag">serverless</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#stepfunctions" class="page__taxonomy-item" rel="tag">stepfunctions</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#net" class="page__taxonomy-item" rel="tag">.NET</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/categories/#aws" class="page__taxonomy-item" rel="tag">AWS</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/categories/#serverless" class="page__taxonomy-item" rel="tag">Serverless</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/categories/#step-functions" class="page__taxonomy-item" rel="tag">Step Functions</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time datetime="2026-08-10T00:00:00-04:00">August 10, 2026</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Serverless+Image+Processing+with+AWS+Step+Functions%2C+Lambda%2C+Rekognition+and+C%23%20https%3A%2F%2Fmahedee.net%2Fserverless-image-processing-aws-step-functions-lambda-csharp%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmahedee.net%2Fserverless-image-processing-aws-step-functions-lambda-csharp%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fmahedee.net%2Fserverless-image-processing-aws-step-functions-lambda-csharp%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/build-podcast-management-app-aspnet-core-mvc-sql-server-dynamodb-s3-elastic-beanstalk/" class="pagination--pager" title="Build a Podcast Management App with ASP.NET Core MVC, SQL Server, DynamoDB, S3 and Elastic Beanstalk
+">Previous</a>
+    
+    
+      <a href="#" class="pagination--pager disabled">Next</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">Comments</h4>
+      <div id="fb-root"></div>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v22.0&appId=941049278506928"></script>
+
+<div class="fb-comments" 
+     data-href="https://mahedee.net/serverless-image-processing-aws-step-functions-lambda-csharp/" 
+     data-width="100%" 
+     data-numposts="10"
+     data-colorscheme="light"
+     data-order-by="social"
+     data-mobile="true">
+</div>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+    <div class="page__related">
+      <h4 class="page__related-title">You May Also Enjoy</h4>
+      <div class="grid__wrapper">
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/build-podcast-management-app-aspnet-core-mvc-sql-server-dynamodb-s3-elastic-beanstalk/" rel="permalink">Build a Podcast Management App with ASP.NET Core MVC, SQL Server, DynamoDB, S3 and Elastic Beanstalk
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  47 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Build a podcast management web app with ASP.NET Core 10 MVC that combines SQL Server on RDS (structured data), DynamoDB (comments), S3 (audio/video), Paramet...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/build-wpf-ebook-reader-aws-dynamodb-s3-mvvm/" rel="permalink">Building a eBook Reader using WPF and with AWS DynamoDB and S3 Using MVVM Pattern
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  40 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">A step-by-step tutorial that builds a WPF eBook reader backed by AWS DynamoDB and S3. Users log in, see their bookshelf sorted by most recently read, open PD...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/build-wpf-app-to-manage-aws-s3-buckets-and-objects-csharp-mvvm/" rel="permalink">Building a WPF Desktop App to Manage AWS S3 Buckets and Their Objects using MVVM Pattern
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  32 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Build a .NET 10 WPF desktop application that talks to Amazon S3. You will create IAM access, wire up dependency injection, implement an S3 service with the A...</p>
+  </article>
+</div>
+
+        
+          
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+      <div class="archive__item-teaser">
+        <img src=
+          
+            "/assets/images/post_banner01.jpeg"
+          
+          alt="">
+      </div>
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/azure-cleanup-powershell-script-delete-unused-resources/" rel="permalink">Azure Cost Cleanup Automation: Build a PowerShell Script to Delete Azure Resources and Stop Unnecessary Cloud Bills
+</a>
+      
+    </h2>
+    
+      <p class="page__meta"><i class="far fa-clock" aria-hidden="true"></i> 
+
+
+
+
+  18 minute read
+</p>
+    
+    <p class="archive__item-excerpt" itemprop="description">Learn how to automate Azure resource cleanup using a reusable PowerShell Script with Azure CLI. Includes practical examples for identifying and deleting unus...</p>
+  </article>
+</div>
+
+        
+      </div>
+    </div>
+  
+  
+</div>
+
+
+      <!-- AdSense disabled:
+      <ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-3654930341568980"
+     data-ad-slot="2244980843"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+     -->
+
+    </div>
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="Enter your search term..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    <li><i class="fas fa-fw fa-award" aria-hidden="true"></i> <a href = "https://mvp.microsoft.com/en-us/PublicProfile/5001294">MVP Profile</a></li> 
+    ||<li><i class="fas fa-fw fa-list-alt" aria-hidden="true"></i> <a href = "/categories/">Categories</a></li>
+    ||<li><i class="fas fa-fw fa-code" aria-hidden="true"></i> <a href = "#">Programming</a></li>  
+    ||<li><i class="fas fa-fw fa-globe" aria-hidden="true"></i> <a href = "/categories/#asp-net">ASP.NET</a></li> 
+    ||<li><a href = "#">AI & ML</a></li>
+    ||<li><a href = "#">Javascript</a></li>
+    ||<li><a href = "#">Software Architecture</a></li>
+    ||<li><a href = "#">Database</a></li>
+    ||<li><a href = "#">OOP</a></li>
+    ||<li><a href = "#">Design Pattern</a></li>  
+    ||<li><a href = "#">Algorithm</a></li>
+    ||<li><a href = "#">Interview Tips</a></li>
+    ||<li><a href = "#">Opinions</a></li>
+    ||<li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 Mahedee Hasan. 
+  <!-- Powered by  -->
+  <!-- <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>. -->
+</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script src="https://kit.fontawesome.com/4eee35f757.js"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id="></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', '', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+        <!-- AdSense disabled: Add sense code for all page : added globaly
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3654930341568980"
+        crossorigin="anonymous"></script>
+        -->
+
+  </body>
+</html>
